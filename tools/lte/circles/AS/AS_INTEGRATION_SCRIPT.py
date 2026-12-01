@@ -7300,8 +7300,7 @@ set BWP=SparseSS_UL_100                                     isInitialBwp      fa
 
 
 
-set GNBDUFunction=1,BWPSet=100  allBWPRegularRef GNBDUFunction=1,bwp=DenseSS_DL_100 GNBDUFunction=1,bwp=DenseSS_UL_100 GNBDUFunction=1,bwp=SparseSS_DL_100 GNBDUFunction=1,bwp
-=SparseSS_UL_100
+set GNBDUFunction=1,BWPSet=100  allBWPRegularRef GNBDUFunction=1,bwp=DenseSS_DL_100 GNBDUFunction=1,bwp=DenseSS_UL_100 GNBDUFunction=1,bwp=SparseSS_DL_100 GNBDUFunction=1,bwp=SparseSS_UL_100
 
 set BWPSet=100                                              startBWPDlRef     BWP=DenseSS_DL_100
 set BWPSet=100                                              startBWPUlRef     BWP=DenseSS_UL_100

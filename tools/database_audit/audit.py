@@ -44,7 +44,11 @@ SITE_DATA = {"latitude", "longitude", "altitude", "cellid", "celllocalid", "nci"
              # the cell's own carrier: bandwidth and serving frequency (HSN143-1 40 MHz vs PRE KK-NLMYE883-2 100 MHz:
              # "bSChannelBwDL must be equal to bSChannelBwUL", NRCellCU nRFrequencyRef -> NRCellRelation mismatch)
              "dlchannelbandwidth", "ulchannelbandwidth", "channelbandwidth", "bschannelbwdl", "bschannelbwul",
-             "nrfrequencyref"}
+             "nrfrequencyref",
+             # RF planning / per-neighbour tuning of the site (CTG043-1 vs PRE RJ-NLFENC01-1: cellIndividualOffsetEUtran /
+             # qOffsetCellEUtran of the own-cell relations and cellRange were set to the reference site's values)
+             "cellrange", "cellindividualoffset", "cellindividualoffseteutran", "cellindividualoffsetnr",
+             "qoffsetcell", "qoffsetcelleutran", "qoffsetcellnr", "coverageindicator"}
 # a cross-site value pointing into these is the site's own wiring (SectorCarrier rfBranchRxRef -> its AntennaUnitGroup)
 SITE_REF_TOPS = ("Equipment=", "Transport=", "NodeSupport=", "SystemFunctions=")
 
@@ -360,6 +364,32 @@ def _apply(mos, rules):
     return OrderedDict((_subst(k, rules), _subst(v, rules)) for k, v in mos.items()) if rules else mos
 
 
+# NR resource blocks per channel bandwidth (MHz) at 30 kHz subcarrier spacing (band n78)
+NR_RBS_30KHZ = {10: 24, 15: 38, 20: 51, 25: 65, 30: 78, 40: 106, 50: 133, 60: 162, 70: 189, 80: 217, 90: 245, 100: 273}
+
+
+def _carrier_mhz(mos):
+    """narrowest NRSectorCarrier bSChannelBwDL of a node in MHz (None without NR carriers)"""
+    widths = {int(m.group(1)) for k, v in mos.items() if re.match(r"^GNBDUFunction=[^,]+,NRSectorCarrier=[^,]+$", k)
+              for m in [re.match(r"^\s*(\d+)", text(v.get("bSChannelBwDL", "")))] if m}
+    return min(widths) if widths else None
+
+
+def _size_bwps(mos, a: int, b: int):
+    """PRE carrier a MHz -> POST carrier b MHz: the PRE BWPs of the full carrier width take the POST cell's RB count
+    and the width in their ids follows (BWP=Init_DL_40 -> Init_DL_60, BWPSet=40 -> BWPSet=60, references included);
+    narrower BWPs stay as they are (RJ-NLCTG043-1 60 MHz B42 from RJ-NLFENC01-1 40 MHz: the 40 MHz BWPs fit but leave
+    20 MHz unused, the cell's own 100 MHz ones are refused)"""
+    out = OrderedDict()
+    for k, v in mos.items():
+        if re.match(r"^GNBDUFunction=[^,]+,BWP=[^,]+$", k) and text(v.get("numberOfRBs", "")) == str(NR_RBS_30KHZ[a]):
+            v = OrderedDict(v)
+            v["numberOfRBs"] = str(NR_RBS_30KHZ[b])
+        out[k] = v
+    return _apply(out, [(re.compile(rf"(?i)(BWP=\w*?)_{a}(?![0-9A-Za-z])"), rf"\g<1>_{b}"),
+                        (re.compile(rf"(?i)(BWPSet=){a}(?![0-9A-Za-z])"), rf"\g<1>{b}")])
+
+
 def _drop_bbu_links(mos, enbs: set, gnbs: set):
     """two PRE BBUs on one POST node: what one PRE BBU defines of the other (ExternalENodeBFunction /
     ExternalGNBCUCPFunction with the other BBU's eNBId / gNBId, their subtree, the relations pointing into them) are
@@ -512,6 +542,14 @@ def run_audit(pre, post: KgetData) -> AuditResult:
             parts = [_apply(mos, num_rules) for mos in parts]
             mapping += [ab for ab in nums if ab in ids]
             mapping.append((f"{sum(1 for ab in nums if ab not in ids)} own cell ECI/NCI", "POST values"))
+        # BWPs follow the POST NR carrier (the carrier itself is site data, never corrected cross-site)
+        qw = _carrier_mhz(post.mos)
+        for i, mos in enumerate(parts):
+            pw = _carrier_mhz(mos)
+            if pw and qw and pw != qw and pw in NR_RBS_30KHZ and qw in NR_RBS_30KHZ:
+                parts[i] = _size_bwps(mos, pw, qw)
+                if (f"BWP {pw} MHz", f"{qw} MHz") not in [(x[0].split(' (')[0], x[1].split(' (')[0]) for x in mapping]:
+                    mapping.append((f"BWP {pw} MHz ({NR_RBS_30KHZ[pw]} RBs)", f"{qw} MHz ({NR_RBS_30KHZ[qw]} RBs)"))
     named, diffs = _merge_bbus(parts, [p.node for p in pres]) if len(parts) > 1 else (parts[0], [])
     # an MO whose id differs only in case is the same profile (PRE PrefUeGroupSelectionProfile=QCI6 = POST qci6: the
     # node refuses a second one with the same prefUeGroupId/priority) - PRE takes the POST id, references included

@@ -144,6 +144,17 @@ TEMPLATE_ADDITIONS = {
     "Site_Basic": (("Broker_IP", "ABIS_GW"),),
 }
 
+#: Vi circles (user 2026-11-21): Site_Basic also carries the Bridge configuration the LTE tool's SiteBasic is built from
+#: (MP_Vi mp_vi_site_basic_bridge, as KK / AS / NE / RJ: a bridge only when its VLAN is filled) right after
+#: Bridge_tnPortId, and the BSC broker column is named BSC_Broker_IP (as RJ_Vi, 2026-11-14). Empty unless the circle's
+#: mapping fills them - the plans carry no bridge data, the integrator fills them.
+VI_CIRCLES = {"DEL_VI", "MAG_VI", "MP_VI", "RJ_VI"}
+VI_TEMPLATE_ADDITIONS = {
+    "Site_Basic": (("Bridge_CP_vlan", "Bridge_tnPortId"), ("Bridge_UP_vlan", "Bridge_CP_vlan"),
+                   ("Bridge_OAM_vlan", "Bridge_UP_vlan"), ("Bridge_ABIS_vlan", "Bridge_OAM_vlan")),
+}
+VI_TEMPLATE_RENAMES = {"Site_Basic": {"Broker_IP": "BSC_Broker_IP"}}
+
 
 def with_extra_columns(columns: list[str], extra) -> list[str]:
     """`columns` plus `extra` - names (appended) or (name, after) pairs (inserted after that column, appended when
@@ -224,8 +235,12 @@ def convert_site(site: str, circle: str, input_folder: Path,
         # Columns the reference template lacks: the LTE tool's own (TEMPLATE_ADDITIONS, every circle) and a circle's
         # (mapping EXTRA_COLUMNS, RJ_Vi: BSC, GSM sector names)
         # a circle may name an added column its own way (RJ_Vi: Broker_IP -> BSC_Broker_IP)
-        renames = getattr(mapping, "TEMPLATE_RENAMES", {}).get(sheet, {})
+        vi = circle.strip().upper() in VI_CIRCLES
+        renames = dict(VI_TEMPLATE_RENAMES.get(sheet, {}) if vi else {})
+        renames.update(getattr(mapping, "TEMPLATE_RENAMES", {}).get(sheet, {}))
         additions = tuple((renames.get(name, name), after) for name, after in TEMPLATE_ADDITIONS.get(sheet, ()))
+        if vi:
+            additions += VI_TEMPLATE_ADDITIONS.get(sheet, ())
         columns = with_extra_columns(columns, additions + tuple(getattr(mapping, "EXTRA_COLUMNS", {}).get(sheet, ())))
         rows = mapping.BUILDERS[sheet](data)
         sheet_rows[sheet] = rows
