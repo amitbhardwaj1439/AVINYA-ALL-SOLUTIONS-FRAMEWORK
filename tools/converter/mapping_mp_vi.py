@@ -44,15 +44,26 @@ NUMERIC_SITE_IDS = False
 #: 'NSS ID' and 'ATOM Report' 'NSS_ID'; naming it here is what joins the two.
 #: Sheets carrying neither name no sites, which keeps G900_DT's bare 2G numbers
 #: ('3473', '4470') out of the site list.
-KEY_COLUMNS = ("nss_id", "nss id")
+#: RF_DATA_5G.xlsx (Sheet1, one row per site) names the site 'SAP ID' ('IDMP103103').
+KEY_COLUMNS = ("nss_id", "nss id", "sap id")
 
 # Sheet name fragments, matched case-insensitively.
 FOURG_SHEETS = ("4g rf data",)
 TWOG_SHEETS = ()                 # the 2G tabs carry no field this template wants
-FIVEG_SHEETS = ()                # no 5G tab in this workbook
+#: RF_DATA_5G.xlsx 'Sheet1': two-row header - banner ('5G Cell id', 'PhysicalLayerCellIdGroup', ...) over
+#: 'Sec 1' / 'Sec 2' / 'Sec 3' (ssis keeps the banner as Column.group)
+FIVEG_SHEETS = ("sheet1",)
 IP_SHEETS = ("atom report",)
 
+#: NR cell values RF_DATA_5G does not carry - the same on every Vi MP gNB kget (NO01IDMP103723 / NO01IDMP107838):
+#: AIR 3255 B78AA, NRSectorCarrier = cellLocalId (SEF S<id>_N78), n78 623000 / 50 MHz, SSB 622080, 200 W, nRTAC 0 (NSA)
+NR_DEFAULTS = {"Radio_Type": "AIR 3255 B78AA", "nRTAC": "0", "ssbFrequency": "622080", "arfcnDL": "623000",
+               "arfcnUL": "623000", "bSChannelBwDL/UL": "50", "configuredMaxTxPower": "200000"}
+
 CONFIGURATION_IN_NODE = "LTE"
+
+#: NR_X2CP VLAN of the gNB node (LTE tool mp_vi_nr_scripts), after NR_ENDC_GW
+EXTRA_COLUMNS = {"Site_Basic": (("NR_ENDC_vlan", "NR_ENDC_GW"),)}
 SCRIPT_REQUIRED = "YES"
 
 #: Columns nothing in these two sources can fill, with the reason. Surfaced by
@@ -76,6 +87,7 @@ UNMAPPED = {
         "Anchor NR IP": "ENDC anchoring is not planned in these sources.",
         "NR_PORT": "Transport port naming is not in the ATOM report.",
         "NR_vlan": _NO_5G, "NR_IP": _NO_5G, "NR_GW": _NO_5G,
+        "NR_ENDC_vlan": _NO_5G, "NR_ENDC_IP": _NO_5G, "NR_ENDC_GW": _NO_5G,
     },
     "Radio_HW": {"*": _NO_EQUIPMENT},
     "LTE-CELL": {
@@ -87,7 +99,11 @@ UNMAPPED = {
         "sectorCarrierId": _NO_EQUIPMENT,
         "MME": "The ATOM report carries no MME id or address.",
     },
-    "NR-CELL": {"*": _NO_5G},
+    "NR-CELL": {
+        "Latitude": "RF_DATA_5G carries no coordinates.",
+        "Longitude": "RF_DATA_5G carries no coordinates.",
+        "SetID": "Not in RF_DATA_5G.",
+    },
 }
 
 
@@ -104,7 +120,13 @@ def _rows(data: SiteData, fragments: tuple[str, ...]) -> list[tuple[dict, str]]:
     """
     out = []
     for hit in data.sheets_matching(*fragments):
-        index = {c.name.strip().lower(): c.index for c in hit.sheet.columns}
+        # a column under a banner is also reachable as '<banner>|<name>' ('5g cell id|sec 1'), whitespace collapsed
+        index = {}
+        for c in hit.sheet.columns:
+            name = " ".join(str(c.name).split()).lower()
+            index.setdefault(name, c.index)
+            if getattr(c, "group", None):
+                index["%s|%s" % (" ".join(str(c.group).split()).lower(), name)] = c.index
         for r in hit.rows:
             out.append((
                 {name: (r[i] if i < len(r) else None) for name, i in index.items()},
@@ -295,7 +317,13 @@ def build_site_basic(data: SiteData) -> list[dict]:
     # same two planes, so both families are emitted for S1-C and S1-U.
     s1c_ip_v4, s1c_gw_v4 = _plane_in(ip, "4g", "s1c", "ipv4")
     s1u_ip_v4, s1u_gw_v4 = _plane_in(ip, "4g", "s1u", "ipv4")
+    # MP Vi 5G (reference NO01IDMP103723): the gNB node NO01<site> has its OAM on the 5G OAM plane (router NR_OM),
+    # NR_UP on 5G S1-U (NR_vlan / NR_IP / NR_GW) and NR_X2CP on 5G S1-C (NR_ENDC_vlan / NR_ENDC_IP / NR_ENDC_GW)
     nr_oam_vlan, nr_oam_ip, nr_oam_gw = _plane(ip, "5g", "oam")
+    nr_up_vlan, nr_up_ip, nr_up_gw = _plane(ip, "5g", "s1u")
+    nr_x2_vlan, nr_x2_ip, nr_x2_gw = _plane(ip, "5g", "s1c")
+    nr_cols = {"NR_vlan": nr_up_vlan, "NR_IP": nr_up_ip, "NR_GW": nr_up_gw,
+               "NR_ENDC_vlan": nr_x2_vlan, "NR_ENDC_IP": nr_x2_ip, "NR_ENDC_GW": nr_x2_gw}
 
     rows = []
     if four_g:
@@ -321,16 +349,20 @@ def build_site_basic(data: SiteData) -> list[dict]:
 
     if five_g:
         row = five_g[0][0]
-        node = _get(row, "gnodb name")
+        node = _get(row, "5g site id", "gnodb name")
         rows.append({
             "Site ID": data.key,
             "eNodeBName": node,
             "Fingerprint": node,
             "ENM": _get(row, "enm"),
-            "Phy SiteID/Userlabel": _get(row, "site_id", "site id"),
-            "Configuration_in_Node": "LTENR",
-            "eNBId": _int(_get(row, "gnodeb id")),
-            "NR_vlan": nr_oam_vlan, "NR_IP": nr_oam_ip, "NR_GW": nr_oam_gw,
+            "Phy SiteID/Userlabel": _get(ip, "site_id") or _get(row, "sap id", "site_id", "site id"),
+            # the gNB node carries TDD LTE cells when the plan lists them (LO01<site>T1n / T2n)
+            "Configuration_in_Node": "LTENR" if _get(row, "tdd cell id t2300|sec 1", "tdd cell id t2500|sec 1") else "NR",
+            **vi_defaults.SITE_BASIC,
+            "BB_Type": "6655",
+            "eNBId": _int(_get(row, "gnb id", "gnodeb id")),
+            "OAM_vlan": nr_oam_vlan, "OAM_IP": nr_oam_ip, "OAM_GW": nr_oam_gw,
+            **nr_cols,
         })
 
     # A site the IP plan knows but the RF database does not still gets a row,
@@ -348,7 +380,7 @@ def build_site_basic(data: SiteData) -> list[dict]:
             "LTE_UP_vlan": s1u_vlan, "LTE_UP_IP": s1u_ip, "LTE_UP_GW": s1u_gw,
             "LTE_UP_IP_V4": s1u_ip_v4, "LTE_UP_GW_V4": s1u_gw_v4,
             "ABIS_vlan": abis_vlan, "ABIS_IP": abis_ip, "ABIS_GW": abis_gw,
-            "NR_vlan": nr_oam_vlan, "NR_IP": nr_oam_ip, "NR_GW": nr_oam_gw,
+            **nr_cols,
         })
     return rows
 
@@ -396,23 +428,34 @@ def build_lte_cell(data: SiteData) -> list[dict]:
 
 
 def build_nr_cell(data: SiteData) -> list[dict]:
-    """One row per '5G DB' row."""
+    """One row per planned NR sector of the site's RF_DATA_5G row (Sec 1 / 2 / 3): cell name ('5G Cell id'), local
+    cell id ('5G Cell id Numeric', also the NRSectorCarrier), PCI = 3 x PhysicalLayerCellIdGroup + PhysicalLayerSubCellId,
+    RACH root sequence ('5G' block), the rest as on the Vi MP gNB kgets (NR_DEFAULTS)."""
     rows = []
     for row, _label in _rows(data, FIVEG_SHEETS):
-        cell = _get(row, "cell name")
-        if not cell:
-            continue
-        rows.append({
-            "gNodeBName": _get(row, "gnodb name"),
-            "gUtranCell": cell,
-            "gNBId": _int(_get(row, "gnodeb id")),
-            "cellLocalId": _int(_get(row, "cell id")),
-            "nRPCI": _int(_get(row, "pci")),
-            "nRTAC": _int(_get(row, "tracking area code")),
-            "rachRootSequence": _int(_get(row, "rsi")),
-            "Latitude": _get(row, "lat"),
-            "Longitude": _get(row, "long"),
-        })
+        node = _get(row, "5g site id")
+        for sec in (1, 2, 3):
+            cell = _get(row, "5g cell id|sec %d" % sec)
+            if not cell:
+                continue
+            local = _int(_get(row, "5g cell id numeric|sec %d" % sec))
+            grp = _int(_get(row, "physicallayercellidgroup|sec %d" % sec))
+            sub = _int(_get(row, "physicallayersubcellid|sec %d" % sec))
+            try:
+                pci = str(3 * int(grp) + int(sub))
+            except (TypeError, ValueError):
+                pci = None
+            rows.append({
+                "gNodeBName": node,
+                "gUtranCell": cell,
+                "gNBId": _int(_get(row, "gnb id")),
+                "sectorEquipmentFunctionId": "S%s_N78" % local if local else None,
+                "nRSectorCarrierId": local,
+                "cellLocalId": local,
+                "nRPCI": pci,
+                "rachRootSequence": _int(_get(row, "5g|rach rootsequence sec%d" % sec)),
+                **NR_DEFAULTS,
+            })
     return rows
 
 

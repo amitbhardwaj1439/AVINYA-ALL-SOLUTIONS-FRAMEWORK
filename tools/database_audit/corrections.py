@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape
 
 from tools.lte.amos_netconf.engine import CLOSE, HELLO, NOT_SOFT, SYSTEM_IDS, _kind
 
-from .audit import (CELL_REL, EUTRAN_FREQ, EUTRAN_FREQ_REL, FEATURE, GERAN_FREQ_REL, GUTRAN_FREQ_REL, LTE_GPL, NR_GPL,
+from .audit import (CELL_REL, CELL_RELATIONS, NEIGHBOURS, NR_RBS_30KHZ, EUTRAN_FREQ, EUTRAN_FREQ_REL, FEATURE, GERAN_FREQ_REL, GUTRAN_FREQ_REL, LTE_GPL, NR_GPL,
                     OTHER, RUNTIME, SITE_DATA, SITE_REF_TOPS, SSB_FREQ, CELL_CLASSES, AuditResult, classes_of,
                     section_of, text)
 from .kget_parser import _array_items
@@ -82,6 +82,11 @@ def _creatable(res, ldn) -> str:
         return "cell / sector carrier of the site - not created by the audit"
     if sec == OTHER:
         return "site specific (transport / equipment / system functions) - not scripted"
+    if res.cross_site and set(cls) & (CELL_RELATIONS | NEIGHBOURS):
+        # the reference site's neighbourhood and own carriers (CTG043-1 from RJ-NLFENC01-1: External view of the own
+        # eNB with FENC01's tac 465 / PCI 250, own-NR-cell relations under FENC01's carrier 629952) - ANR builds the
+        # POST site's own; existing relations are still compared and corrected (RF values excluded)
+        return "neighbour / cell relation of the reference site (ANR builds the POST site's own) - not scripted"
     if cls[-1] in RUNTIME:
         return "made by the node from live traffic - not scripted"
     if sec == FEATURE:
@@ -104,8 +109,6 @@ def _creatable(res, ldn) -> str:
     return ""
 
 
-# NR resource blocks per channel bandwidth (MHz) at 30 kHz subcarrier spacing (band n78)
-NR_RBS_30KHZ = {10: 24, 15: 38, 20: 51, 25: 65, 30: 78, 40: 106, 50: 133, 60: 162, 70: 189, 80: 217, 90: 245, 100: 273}
 
 
 def _local(ref: str) -> str:
@@ -403,11 +406,14 @@ def set_value(res, ldn, attr):
 
 
 def create_attrs(res, ldn):
-    """configurable PRE attributes of a missing MO that the POST MOM knows"""
+    """configurable PRE attributes of a missing MO that the POST MOM knows; cross-site without the reference site's own
+    data (SITE_DATA: tac, PCI, cell ids, RF tuning ...) unless the MO cannot be made without it"""
     out = OrderedDict()
     for a, v in res.pre_mos[ldn].items():
         info = _mom_info(res, ldn, a)
         if not info or "readOnly" in info[2] or "key" in info[2]:
+            continue
+        if res.cross_site and a.lower() in SITE_DATA and "mandatory" not in info[2]:
             continue
         cls = classes_of(ldn)[-1]
         if a.lower() == (cls[0].lower() + cls[1:] + "Id").lower():

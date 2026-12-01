@@ -52,8 +52,10 @@ HEADER_SCAN_ROWS = 10
 CACHE_DIR = Path(__file__).resolve().parents[1] / ".cache"
 # Bumped when the parse changes shape: v2 added 'site_id' to KEY_COLUMN_NAMES,
 # so workbooks cached under v1 carry the wrong key column. v3: a header under
-# a band banner row (RJ_Vi RF Data) is taken instead of the banner.
-CACHE_VERSION = 3
+# a band banner row (RJ_Vi RF Data) is taken instead of the banner. v4: a header whose names repeat under a banner
+# that repeats too (MP_Vi RF_DATA_5G 'Sec 1/2/3' under '5G Cell id' ...) is found, and each column keeps its banner
+# group (Column.group).
+CACHE_VERSION = 4
 
 
 def clean(v) -> str | None:
@@ -173,6 +175,7 @@ class Column:
     index: int
     name: str
     mo: str | None          # MO path from row 1, absent on the loose tabs
+    group: str | None = None    # banner above a two-row header ('5G Cell id' over 'Sec 1'), carried right
 
 
 @dataclass
@@ -341,6 +344,12 @@ def _header_row(rows: list[list]) -> int:
                     and _filled(rows[i + 1]) >= 2 * _filled(rows[i])):
                 return i + 1
             return i
+    # No row passes the distinctness test: a two-row header whose banner repeats ('5G', 'TDD') above names that
+    # repeat ('Sec 1', 'Sec 2', ...) - MP_Vi RF_DATA_5G. The widest header-like row is the real header then. Sheets
+    # with a row passing the test above are not affected.
+    loose = [i for i in range(min(3, len(rows))) if _looks_like_header(rows[i], distinct=False)]
+    if loose:
+        return max(loose, key=lambda i: (_filled(rows[i]), -i))
     return 0
 
 
@@ -360,12 +369,19 @@ def _read_sheet(workbook_name: str, sheet_name: str, rows: list[list]) -> Sheet 
     header = rows[header_row]
     mo_row = rows[MO_PATH_ROW] if structured and len(rows) > MO_PATH_ROW else []
 
-    columns = []
+    # banner row right above the header (not on the structured SSIS layout): its value names the columns below it,
+    # carried right until the next banner value
+    banner = rows[header_row - 1] if header_row > 0 and not structured else []
+    if banner and not _looks_like_header(banner, distinct=False):
+        banner = []
+    columns, group = [], None
     for i, h in enumerate(header):
+        if banner and i < len(banner) and banner[i] is not None:
+            group = banner[i]
         if h is None:
             continue
         mo = mo_row[i] if i < len(mo_row) else None
-        columns.append(Column(index=i, name=h, mo=mo))
+        columns.append(Column(index=i, name=h, mo=mo, group=group if banner else None))
     if not columns:
         return None
 
@@ -472,7 +488,7 @@ def _to_plain(wb: Workbook) -> dict:
             "name": s.name,
             "header_row": s.header_row,
             "key_index": s.key_index,
-            "columns": [(c.index, c.name, c.mo) for c in s.columns],
+            "columns": [(c.index, c.name, c.mo, c.group) for c in s.columns],
             "rows": s.rows,
         } for s in wb.sheets],
     }
@@ -483,7 +499,7 @@ def _from_plain(data: dict, path: Path) -> Workbook:
     for s in data["sheets"]:
         wb.sheets.append(Sheet(
             workbook=data["name"], name=s["name"], header_row=s["header_row"],
-            columns=[Column(index=i, name=n, mo=m) for i, n, m in s["columns"]],
+            columns=[Column(index=c[0], name=c[1], mo=c[2], group=c[3] if len(c) > 3 else None) for c in s["columns"]],
             rows=s["rows"], key_index=s["key_index"],
         ))
     return wb
