@@ -3304,8 +3304,10 @@ class ScriptGenerationError(Exception):
     """
 
 
-def generate_integration_scripts(excel_path, circle, output_root, template_path=None):
-    """Generate one site's scripts from an integration workbook and zip them.
+def _generate_one(excel_path, circle, output_root, template_path=None, first=True, last=True, zip_name=None):
+    """Generate one site's scripts from an integration workbook (MNIT2 _generate_integration_scripts).
+
+    first: empty the output folder before; last: zip it after (zip_name: its name, several workbooks).
 
     ``excel_path``    the filled RF/integration workbook
     ``circle``        'KK', 'DEL_Vi', 'MAG_Vi', ... - selects the script templates
@@ -3319,7 +3321,6 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
 
     integration_input_file = str(excel_path) if excel_path else None
     template_path = str(template_path or DEFAULT_TEMPLATE)
-    first, last, zip_name = True, True, None      # one workbook per run (MNIT2: several RF files -> one zip)
 
     if circle is None:
         raise ScriptGenerationError("circle not provided or invalid.")
@@ -8271,3 +8272,29 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
         "zip_path": zip_output_path,
         "scripts_dir": folder_path,
     }
+
+
+def generate_integration_scripts(excel_path, circle, output_root, template_path=None):
+    """Generate the scripts for one or several integration workbooks and zip them (MNIT2 generate_integration_script).
+
+    ``excel_path``    one filled RF/integration workbook, or a list of them - several go into one
+                      Integration_Scripts_<date_time>.zip; the first failing workbook stops the run
+    ``circle``        'KK', 'DEL_Vi', 'MAG_Vi', ... - selects the script templates
+    ``output_root``   where LTE_INTEGRATION_CONFIG_FILES/ and the zip are built
+    ``template_path`` workbook whose columns the input is validated against
+
+    Returns a dict carrying the zip path; raises ScriptGenerationError on bad input.
+    """
+    paths = [excel_path] if isinstance(excel_path, (str, os.PathLike)) or excel_path is None else list(excel_path)
+    if len(paths) <= 1:
+        return _generate_one(paths[0] if paths else None, circle, output_root, template_path)
+    zip_name = f"Integration_Scripts_{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.zip"
+    for n, path in enumerate(paths):
+        try:
+            res = _generate_one(path, circle, output_root, template_path,
+                                first=n == 0, last=n == len(paths) - 1, zip_name=zip_name)
+        except ScriptGenerationError as e:
+            raise ScriptGenerationError(f"{os.path.basename(str(path))}: {e}") from e
+    res["workbooks"] = len(paths)
+    return res
+
