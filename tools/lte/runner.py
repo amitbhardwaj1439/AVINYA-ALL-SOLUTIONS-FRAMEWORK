@@ -559,6 +559,17 @@ def create_script_paths(base_dir, node_name):
 
 ####################################################### --- TN circle code for generating scripts GNBDU and GNBCUCP ----- #############################################################################################################
 # -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+def group_site_folders(base_path_url, site):
+    """Several RF files in one zip: move the node folders the current file made (the *_Integration_Sripts folders
+    still at the top level - the earlier files' are already grouped) into <site>/, so a site's BBUs stay together."""
+    site_dir = os.path.join(base_path_url, site or "Site")
+    os.makedirs(site_dir, exist_ok=True)
+    for name in os.listdir(base_path_url):
+        path = os.path.join(base_path_url, name)
+        if name.endswith("_Integration_Sripts") and os.path.isdir(path):
+            shutil.move(path, os.path.join(site_dir, name))
+
+
 def _derive_site_id(lte_df, nr_cell_df, site_basic_df):
     """The bare site id, e.g. 'GOTR03', from whichever sheet carries it.
 
@@ -8240,6 +8251,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
     lte_amos_two_scripts(base_path_url, circle)
     # Add CIRCLES specific script generation logic here if needed
     ########################################################## MAKING THE ZIP FILE #############################################################
+    if zip_name:        # several RF files: this file's node folders (one per BBU) together in a folder named after the site
+        group_site_folders(base_path_url, site_id_name or os.path.basename(str(getattr(integration_input_file, "name", integration_input_file))).split("_")[0])
     if not last:        # several RF files: the zip is made after the last one
         return None
     folder_path = os.path.join(MEDIA_ROOT, "LTE_INTEGRATION_CONFIG_FILES")
