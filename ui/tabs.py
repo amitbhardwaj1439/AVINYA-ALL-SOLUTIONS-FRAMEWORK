@@ -302,13 +302,13 @@ class IntegrationScriptingTab(ToolTab):
     """Integration workbook -> commissioning + integration scripts, zipped."""
 
     name = "Integration Scripting"
-    description = ("Generate integration and commissioning scripts for every node in an "
-                   "integration workbook, packaged as a zip.")
+    description = ("Generate integration and commissioning scripts for every node in one or "
+                   "several integration workbooks, packaged as one zip.")
     run_label = "Generate Scripts"
 
     def build(self, parent) -> None:
         self._header(parent, self.description)
-        self.workbook = PathRow(parent, "Integration file", mode="open",
+        self.workbook = PathRow(parent, "Integration file(s)", mode="open_multi",
                                 patterns=EXCEL_PATTERNS)
         self.workbook.pack(fill="x", pady=(0, 6))
 
@@ -323,23 +323,32 @@ class IntegrationScriptingTab(ToolTab):
         self._output_note(parent)
 
     def validate(self) -> None:
-        workbook = self.workbook.get()
-        if not workbook or not Path(workbook).is_file():
-            raise ValueError("Choose the filled integration workbook.")
+        workbooks = self.workbook.get_paths()
+        if not workbooks:
+            raise ValueError("Choose the filled integration workbook(s).")
+        missing = [w for w in workbooks if not Path(w).is_file()]
+        if missing:
+            raise ValueError("File not found: " + ", ".join(missing))
         if not self.circle.get():
             raise ValueError("Select a circle.")
 
     def collect(self) -> dict:
-        return {"workbook": self.workbook.get(), "circle": self.circle.get(),
+        return {"workbooks": self.workbook.get_paths(), "circle": self.circle.get(),
                 "out_dir": str(downloads_dir()), "template": self.template.get() or None}
 
     def run(self, params: dict, log) -> Result:
         from tools.lte.runner import generate_integration_scripts
+        workbooks = params["workbooks"]
+        if len(workbooks) > 1:
+            log(f"{len(workbooks)} workbooks -> one zip: " + ", ".join(Path(w).name for w in workbooks))
         res = generate_integration_scripts(
-            params["workbook"], params["circle"], params["out_dir"],
+            workbooks if len(workbooks) > 1 else workbooks[0], params["circle"], params["out_dir"],
             template_path=params["template"])
         zip_path = Path(res["zip_path"])
-        log(f"Site {res['site_id']} - scripts written to {res['scripts_dir']}")
+        if len(workbooks) > 1:
+            log(f"{len(workbooks)} workbooks - scripts written to {res['scripts_dir']}")
+        else:
+            log(f"Site {res['site_id']} - scripts written to {res['scripts_dir']}")
         return Result(f"{res['message']} ({zip_path.name})", zip_path)
 
 

@@ -104,7 +104,8 @@ class FilePanel(ctk.CTkFrame):
 class PathRow(ctk.CTkFrame):
     """One labelled path entry with a Browse button.
 
-    `mode` picks the dialog: an existing file, a directory, or a save target.
+    `mode` picks the dialog: an existing file ("open", or several with
+    "open_multi"), a directory, or a save target.
     """
 
     def __init__(self, parent, label: str, mode: str = "open",
@@ -141,6 +142,10 @@ class PathRow(ctk.CTkFrame):
             path = filedialog.asksaveasfilename(
                 title="Select output file", defaultextension=".xlsx",
                 filetypes=self._patterns, initialfile=self._initialfile)
+        elif self.mode == "open_multi":
+            # several files in one go (Ctrl/Shift-click); shown "; "-separated
+            paths = filedialog.askopenfilenames(title="Select file(s)", filetypes=self._patterns)
+            path = "; ".join(paths) if paths else ""
         else:
             path = filedialog.askopenfilename(title="Select file", filetypes=self._patterns)
         if path:
@@ -148,6 +153,10 @@ class PathRow(ctk.CTkFrame):
 
     def get(self) -> str:
         return self.var.get().strip()
+
+    def get_paths(self) -> list[str]:
+        """The chosen paths of an "open_multi" row (also accepts one typed or pasted path)."""
+        return [p.strip().strip('"') for p in self.var.get().split(";") if p.strip().strip('"')]
 
 
 class LabeledCombo(ctk.CTkFrame):
