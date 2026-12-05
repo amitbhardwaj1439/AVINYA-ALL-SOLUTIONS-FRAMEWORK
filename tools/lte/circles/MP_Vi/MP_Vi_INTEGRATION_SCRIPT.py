@@ -313,20 +313,7 @@ set QciTable=default,QciProfilePredefined=qci3$ schedulingAlgorithm 0
 set QciTable=default,QciProfilePredefined=qci4$ schedulingAlgorithm 0
 
 
-################ SCTP ####################
-
-set Transport=1,SctpProfile=1 assocMaxRtx 10
-set Transport=1,SctpProfile=1 heartbeatInterval 3000
-set Transport=1,SctpProfile=1 initRto 400
-set Transport=1,SctpProfile=1 maxRto 3000
-set Transport=1,SctpProfile=1 maxInStreams 16
-set Transport=1,SctpProfile=1 maxInitRt 5
-set Transport=1,SctpProfile=1 maxOutStreams 16
-set Transport=1,SctpProfile=1 transmitBufferSize 256
-set Transport=1,SctpProfile=1 minRto 150
-set Transport=1,SctpProfile=1 pathMaxRtx 10
-set Transport=1,SctpProfile=1 hbMaxBurst 1
-set Transport=1,SctpProfile=1 maxSctpPduSize 1380
+# SctpProfile=1: created by the 01 LTE_Config (IPv4 / dual-stack or IPv6-only set)
 
 ##########  DRX Profile ##############
 
@@ -522,8 +509,8 @@ set ENodeBFunction=1,EUtranCell.DD=.* pdcchTargetBlerVolte 6
 set ENodeBFunction=1,EUtranCell.DD=.* alpha 10
 set L900 pZeroNominalPucch -110
 set L1800 pZeroNominalPucch -110
-set TDD40 pZeroNominalPucch -117
-set TDD41 pZeroNominalPucch -117
+set TDD40 pZeroNominalPucch -110
+set TDD41 pZeroNominalPucch -110
 set ENodeBFunction=1,EUtranCell.DD=.* cfraEnable true
 set ENodeBFunction=1,EUtranCell.DD=.* changeNotification changeNotificationSIB15=false
 set ENodeBFunction=1,EUtranCell.DD=.* changeNotification changeNotificationSIB16=false
@@ -637,8 +624,8 @@ set TDD40 qQualMin 0
 set TDD41 qQualMin 0
 set L900 qRxLevMin -124
 set L1800 qRxLevMin -124
-set TDD40 qRxLevMin -140
-set TDD41 qRxLevMin -140
+set TDD40 qRxLevMin -124
+set TDD41 qRxLevMin -124
 set ENodeBFunction=1,EUtranCell.DD=.* srvccDelayTimer 3000
 set L900 dlInterferenceManagementActive true
 set L1800 dlInterferenceManagementActive true
@@ -705,8 +692,8 @@ set ENodeBFunction=1,EUtranCellTDD=.* ulMaxMuMimoLayers 0
 set ENodeBFunction=1,EUtranCellTDD=.* subframeAssignment 2
 set ENodeBFunction=1,EUtranCellTDD=.* timePhaseMaxDeviationTddIndex 0
 set ENodeBFunction=1,EUtranCellTDD=.* commonSrPeriodicity 20
-set ENodeBFunction=1,EUtranCellTDD=.* mappingInfo mappingInfoSIB7=0
-set ENodeBFunction=1,EUtranCellTDD=.* pZeroNominalPusch -103
+set ENodeBFunction=1,EUtranCellTDD=.* mappingInfo mappingInfoSIB7=5
+set ENodeBFunction=1,EUtranCellTDD=.* pZeroNominalPusch -100
 set ENodeBFunction=1,EUtranCellTDD=.* crsGain 0
 set TDD40 pdschTypeBGain 0
 set TDD41 pdschTypeBGain 1
@@ -720,7 +707,7 @@ set ENodeBFunction=1,EUtranCellTDD=.* systemInformationBlock3 sNonIntraSearch=10
 set ENodeBFunction=1,EUtranCellTDD=.* systemInformationBlock3 sNonIntraSearchQ=0
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1$ inhibitB2RsrqConfig false
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA2CriticalRsrp 10
-set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ a3offsetAnrDelta 3
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ a3offsetAnrDelta 0
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5=1$ timeToTriggerA5 480
 set ENodeBFunction=1,EUtranCellTDD=.* alpha 10
 set ENodeBFunction=1,EUtranCellTDD=.* cellCapMaxCellSubCap 18000
@@ -738,25 +725,25 @@ set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ b2T
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Utra=1$ hysteresisB2 20
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Utra=1$ timeToTriggerB2 480
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 160
-set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ timeToTriggerA3 640
-set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigEUtraIFBestCell=1$ timeToTriggerA3 40
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ timeToTriggerA3 160
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigEUtraIFBestCell=1$ timeToTriggerA3 480
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1$ ueMeasurementsActive true
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Search 40
 set ENodeBFunction=1,EUtranCellTDD=.* advCellSupAction 0
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ timeToTriggerB2 640
 set ENodeBFunction=1,EUtranCellTDD=.* dlBlerTargetEnabled true
 set ENodeBFunction=1,EUtranCellTDD=.* pdcchCovImproveDtx true
-set ENodeBFunction=1,EUtranCellTDD=.* ulHarqVolteBlerTarget 5
+set ENodeBFunction=1,EUtranCellTDD=.* ulHarqVolteBlerTarget 2
 set ENodeBFunction=1,EUtranCellTDD=.* ns05FullBandUsersInCellThres 10
 set ENodeBFunction=1,EUtranCellTDD=.* puschNcpChannelEstWindowSize 0
-set ENodeBFunction=1,EUtranCellTDD=.* noOfEnhAdptReTxCand 0
+set ENodeBFunction=1,EUtranCellTDD=.* noOfEnhAdptReTxCand -1
 set ENodeBFunction=1,EUtranCellTDD=.* dynUlResourceAllocEnabled false
 set ENodeBFunction=1,EUtranCellTDD=.* acBarringInfoPresent false
-set ENodeBFunction=1,EUtranCellTDD=.* eUlFssSwitchThresh 100
+set ENodeBFunction=1,EUtranCellTDD=.* eUlFssSwitchThresh 30
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5EndcHo=1$ a5Threshold1Rsrp -44
-set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5EndcHo=1$ a5Threshold1Rsrq -30
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5EndcHo=1$ a5Threshold1Rsrq -195
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5EndcHo=1$ a5Threshold2Rsrp -112
-set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5EndcHo=1$ a5Threshold2Rsrq -150
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5EndcHo=1$ a5Threshold2Rsrq -195
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB1GUtra=1$ b1ThresholdRsrq -430
 set ENodeBFunction=1,EUtranCellTDD=.* cellSubscriptionCapacity 12000
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ a1a2SearchThresholdRsrp -110
@@ -808,13 +795,13 @@ done
 
 for $mo in TDD40
  $mordn = rdn($mo)
- set $mordn,EUtranFreqRelation=3626$ tReselectionEutra 2
+ set $mordn,EUtranFreqRelation=3626$ tReselectionEutra 3
  set $mordn,EUtranFreqRelation=1301$ pMax 27
 done
 
 for $mo in TDD41
  $mordn = rdn($mo)
- set $mordn,EUtranFreqRelation=3626$ tReselectionEutra 2
+ set $mordn,EUtranFreqRelation=3626$ tReselectionEutra 3
  set $mordn,EUtranFreqRelation=1301$ pMax 27
 done
 
@@ -824,7 +811,7 @@ done
 set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=.*$ threshXHigh 12
 
 
-set ENodeBFunction=1,EUtranCellTDD=.*,GeranFreqGroupRelation=1$ threshXLow 0
+set ENodeBFunction=1,EUtranCellTDD=.*,GeranFreqGroupRelation=1$ threshXLow 10
 set ENodeBFunction=1,EUtranCellFDD=.*,GeranFreqGroupRelation=1$ threshXLow 10
 
 set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=1301$ threshXLow 12
@@ -832,6 +819,7 @@ set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=3626$ threshXLow 16
 set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=39400$ threshXLow 12
 set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=40940$ threshXLow 12
 set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=.*$ threshXLow 12
+set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=3626$ threshXLow 16
 
 
 ##################### UeMeasControl=1 ##############################
@@ -928,36 +916,36 @@ done
 
 for $mo in TDD40
  $mordn = rdn($mo)
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA1Search 640
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Critical 40
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Search 40
- set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 160
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA1Search 480
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Critical 320
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Search 480
+ set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 128
  set $mordn,UeMeasControl=1,ReportConfigEUtraInterFreqLb=1$ hysteresisA5 20
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThrQci1RsrpOffset 0
- set $mordn,UeMeasControl=1$ sMeasure 0
- set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold2Geran -110
- set $mordn,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold1Rsrp -116
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThrQci1RsrpOffset 2
+ set $mordn,UeMeasControl=1$ sMeasure -80
+ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold2Geran -95
+ set $mordn,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold1Rsrp -122
  set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThrQci1RsrqOffset 0
- set $mordn,UeMeasControl=1$ inhibitB2RsrqConfig false
- set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold1Rsrp -140
- set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ hysteresisB2 10
+ set $mordn,UeMeasControl=1$ inhibitB2RsrqConfig true
+ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold1Rsrp -124
+ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ hysteresisB2 0
 done
 
 for $mo in TDD41
  $mordn = rdn($mo)
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA1Search 640
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Critical 40
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Search 40
- set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 160
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA1Search 480
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Critical 320
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Search 480
+ set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 128
  set $mordn,UeMeasControl=1,ReportConfigEUtraInterFreqLb=1$ hysteresisA5 20
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThrQci1RsrpOffset 0
- set $mordn,UeMeasControl=1$ sMeasure 0
- set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold2Geran -110
- set $mordn,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold1Rsrp -116
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThrQci1RsrpOffset 2
+ set $mordn,UeMeasControl=1$ sMeasure -80
+ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold2Geran -95
+ set $mordn,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold1Rsrp -122
  set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThrQci1RsrqOffset 0
- set $mordn,UeMeasControl=1$ inhibitB2RsrqConfig false
- set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold1Rsrp -140
- set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ hysteresisB2 10
+ set $mordn,UeMeasControl=1$ inhibitB2RsrqConfig true
+ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold1Rsrp -124
+ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ hysteresisB2 0
 done
 
 ######################  AnrFunction=1 ############################
@@ -1243,14 +1231,14 @@ done
 
 for $mo in TDD40
  $mordn = rdn($mo)
- set $mordn,GeranFreqGroupRelation=1$ csFallbackPrioEC 1
- set $mordn,GeranFreqGroupRelation=1$ pMaxGeran 1000
+ set $mordn,GeranFreqGroupRelation=1$ csFallbackPrioEC 4
+ set $mordn,GeranFreqGroupRelation=1$ pMaxGeran 23
 done
 
 for $mo in TDD41
  $mordn = rdn($mo)
- set $mordn,GeranFreqGroupRelation=1$ csFallbackPrioEC 1
- set $mordn,GeranFreqGroupRelation=1$ pMaxGeran 1000
+ set $mordn,GeranFreqGroupRelation=1$ csFallbackPrioEC 4
+ set $mordn,GeranFreqGroupRelation=1$ pMaxGeran 23
 done
 
 ##################  Power Savings Features ###########################
@@ -1482,12 +1470,12 @@ done
 
 for $mo in TDD40
  $mordn = rdn($mo)
- set $mordn,GeranFreqGroupRelation=1$ cellReselectionPriority 1
+ set $mordn,GeranFreqGroupRelation=1$ cellReselectionPriority 2
 done
 
 for $mo in TDD41
  $mordn = rdn($mo)
- set $mordn,GeranFreqGroupRelation=1$ cellReselectionPriority 1
+ set $mordn,GeranFreqGroupRelation=1$ cellReselectionPriority 2
 done
 
 ### common ###
@@ -1515,12 +1503,12 @@ done
 
 for $mo in TDD40
  $mordn = rdn($mo)
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA1A2SearchRsrq 15
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA1A2SearchRsrq 20
 done
 
 for $mo in TDD41
  $mordn = rdn($mo)
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA1A2SearchRsrq 15
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA1A2SearchRsrq 20
 done
 
 ### RSRP ###
@@ -1528,7 +1516,7 @@ done
 set ENodeBFunction=1,EUtranCellFDD=.*,UeMeasControl=1,ReportConfigSearch=1$ a1a2SearchThresholdRsrp -110
 
 set ENodeBFunction=1,EUtranCellFDD=.*,UeMeasControl=1,ReportConfigA5=1$ a5Threshold1Rsrp -114
-set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5=1$ a5Threshold1Rsrp -44
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5=1$ a5Threshold1Rsrp -114
 
 set ENodeBFunction=1,EUtranCellFDD=.*,UeMeasControl=1,ReportConfigA5=1$ a5Threshold2Rsrp -114
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5=1$ a5Threshold2Rsrp -114
@@ -1607,39 +1595,99 @@ set RfPort=R$ vswrSupervisionActive false
 $date = `date +%y%m%d_%H%M`
 cvms Pre_Vi_Features_$date
 
-set Lm=1,FeatureState=CXC4010614$ featureState 1    # CDMA2000 Session Continuity Coverage-Triggered
-set Lm=1,FeatureState=CXC4011262$ featureState 1    # Dual Layer Beamforming Performance Package
-set Lm=1,FeatureState=CXC4011266$ featureState 1    # Coverage Triggered TD-SCDMA Session Continuity
-set Lm=1,FeatureState=CXC4011326$ featureState 1    # TM7 Mode Switching
-set Lm=1,FeatureState=CXC4011377$ featureState 1    # CS Fallback to CDMA 1X
-set Lm=1,FeatureState=CXC4011513$ featureState 1    # Enhanced CS Fallback to CDMA 1X
-set Lm=1,FeatureState=CXC4011567$ featureState 1    # SUPPLEMENTARY DL ONLY CELL
-set Lm=1,FeatureState=CXC4011700$ featureState 1    # Cross DU Carrier Aggregation
-set Lm=1,FeatureState=CXC4011944$ featureState 1    # Load-Based Distribution at Release
-set Lm=1,FeatureState=CXC4011980$ featureState 1    # 4CC DL Carrier Aggregation Extension
-set Lm=1,FeatureState=CXC4011984$ featureState 1    # Ericsson Lean Carrier
-set Lm=1,FeatureState=CXC4011996$ featureState 1    # TM8 Mode Switching
-set Lm=1,FeatureState=CXC4012023$ featureState 1    # UpPTS Interference Reporting
-set Lm=1,FeatureState=CXC4012104$ featureState 1    # AssistedTimeHoldover
-set Lm=1,FeatureState=CXC4012131$ featureState 1    # Packet Capture
-set Lm=1,FeatureState=CXC4012157$ featureState 1    # High Power UE
-set Lm=1,FeatureState=CXC4012199$ featureState 1    # ASGH Performance Package
-set Lm=1,FeatureState=CXC4012297$ featureState 1    # Machine Intelligence Enabled Mobility
-set Lm=1,FeatureState=CXC4012333$ featureState 1    # Volte Rate Recommendation
-set Lm=1,FeatureState=CXC4012453$ featureState 1    # VoLTE Inactivity Timer Extension
-set Lm=1,FeatureState=CXC4012454$ featureState 1    # Instant Downlink 256-QAM Activation
-set Lm=1,FeatureState=CXC4012485$ featureState 1    # Optimized RRC Connection Release Control
-set Lm=1,FeatureState=CXC4012563$ featureState 1    # Optimized PDCCH
-set Lm=1,FeatureState=CXC4012603$ featureState 1    # Uplink-Triggered VoLTE Mobility
-set Lm=1,FeatureState=CXC4012687$ featureState 1    # LTE Load-Based Uplink RLC Retransmission Threshold
-set Lm=1,FeatureState=CXC4012704$ featureState 1    # LTE Inter-Frequency Handover to Higher Priority
-set Lm=1,FeatureState=CXC4012712$ featureState 1    # Downlink-Triggered VoLTE Mobility
-set Lm=1,FeatureState=CXC4012721$ featureState 1    # Robust Ul Link Adaptation For Volte
-set Lm=1,FeatureState=CXC4012732$ featureState 1    # LTE Decoupled Downlink and Uplink PDCCH Link Adaptation
-set Lm=1,FeatureState=CXC4040007$ featureState 1    # PTP Slave for Frequency Synchronization
-set Lm=1,FeatureState=CXC4040011$ featureState 1    # Synchronous Ethernet
-set Lm=1,FeatureState=CXC4040016$ featureState 1    # Two-Way Active Measurement Protocol Initiator
-set Lm=1,FeatureState=CXC4040019$ featureState 1    # Multiple GNSS Support
+# CDMA2000 Session Continuity Coverage-Triggered
+set Lm=1,FeatureState=CXC4010614$ featureState 1
+# Dual Layer Beamforming Performance Package
+set Lm=1,FeatureState=CXC4011262$ featureState 1
+# Coverage Triggered TD-SCDMA Session Continuity
+set Lm=1,FeatureState=CXC4011266$ featureState 1
+# TM7 Mode Switching
+set Lm=1,FeatureState=CXC4011326$ featureState 1
+# CS Fallback to CDMA 1X
+set Lm=1,FeatureState=CXC4011377$ featureState 1
+# Enhanced CS Fallback to CDMA 1X
+set Lm=1,FeatureState=CXC4011513$ featureState 1
+# SUPPLEMENTARY DL ONLY CELL
+set Lm=1,FeatureState=CXC4011567$ featureState 1
+# Cross DU Carrier Aggregation
+set Lm=1,FeatureState=CXC4011700$ featureState 1
+# Load-Based Distribution at Release
+set Lm=1,FeatureState=CXC4011944$ featureState 1
+# 4CC DL Carrier Aggregation Extension
+set Lm=1,FeatureState=CXC4011980$ featureState 1
+# Ericsson Lean Carrier
+set Lm=1,FeatureState=CXC4011984$ featureState 1
+# TM8 Mode Switching
+set Lm=1,FeatureState=CXC4011996$ featureState 1
+# UpPTS Interference Reporting
+set Lm=1,FeatureState=CXC4012023$ featureState 1
+# AssistedTimeHoldover
+set Lm=1,FeatureState=CXC4012104$ featureState 1
+# Packet Capture
+set Lm=1,FeatureState=CXC4012131$ featureState 1
+# High Power UE
+set Lm=1,FeatureState=CXC4012157$ featureState 1
+# ASGH Performance Package
+set Lm=1,FeatureState=CXC4012199$ featureState 1
+# Machine Intelligence Enabled Mobility
+set Lm=1,FeatureState=CXC4012297$ featureState 1
+# Volte Rate Recommendation
+set Lm=1,FeatureState=CXC4012333$ featureState 1
+# VoLTE Inactivity Timer Extension
+set Lm=1,FeatureState=CXC4012453$ featureState 1
+# Instant Downlink 256-QAM Activation
+set Lm=1,FeatureState=CXC4012454$ featureState 1
+# Optimized RRC Connection Release Control
+set Lm=1,FeatureState=CXC4012485$ featureState 1
+# Optimized PDCCH
+set Lm=1,FeatureState=CXC4012563$ featureState 1
+# Uplink-Triggered VoLTE Mobility
+set Lm=1,FeatureState=CXC4012603$ featureState 1
+# LTE Load-Based Uplink RLC Retransmission Threshold
+set Lm=1,FeatureState=CXC4012687$ featureState 1
+# LTE Inter-Frequency Handover to Higher Priority
+set Lm=1,FeatureState=CXC4012704$ featureState 1
+# Downlink-Triggered VoLTE Mobility
+set Lm=1,FeatureState=CXC4012712$ featureState 1
+# Robust Ul Link Adaptation For Volte
+set Lm=1,FeatureState=CXC4012721$ featureState 1
+# LTE Decoupled Downlink and Uplink PDCCH Link Adaptation
+set Lm=1,FeatureState=CXC4012732$ featureState 1
+# PTP Slave for Frequency Synchronization
+set Lm=1,FeatureState=CXC4040007$ featureState 1
+# Synchronous Ethernet
+set Lm=1,FeatureState=CXC4040011$ featureState 1
+# Two-Way Active Measurement Protocol Initiator
+set Lm=1,FeatureState=CXC4040016$ featureState 1
+# Multiple GNSS Support
+set Lm=1,FeatureState=CXC4040019$ featureState 1
+
+################ TDD cells: values as the Vi MP TDD nodes NO01IDMP107838 / NO01IDMP102943 / NO01IDMP108331 ####(kgets 2026-11-21 / 2026-12-03); after the generic EUtranCell.DD and Vi TDD cell template values
+
+# node with TDD cells: time and phase sync critical (all Vi MP TDD nodes; FDD-only nodes keep false)
+pr ENodeBFunction=1,EUtranCellTDD=
+if $nr_of_mos > 0
+ set ENodeBFunction=1$ timeAndPhaseSynchCritical true
+fi
+
+set TDD40 acBarringSkipForMmtelVideo false
+set TDD40 acBarringSkipForMmtelVoice false
+set TDD40 acBarringSkipForSms false
+set TDD40 advCellSupSensitivity 25
+set TDD40 covTriggerdBlindHoAllowed false
+set TDD40 noOfPucchCqiUsers 420
+set TDD40 noOfPucchSrUsers 420
+set TDD40 pMaxServingCell 27
+set TDD40 threshServingLow 4
+set TDD41 acBarringSkipForMmtelVideo false
+set TDD41 acBarringSkipForMmtelVoice false
+set TDD41 acBarringSkipForSms false
+set TDD41 advCellSupSensitivity 25
+set TDD41 covTriggerdBlindHoAllowed false
+set TDD41 noOfPucchCqiUsers 420
+set TDD41 noOfPucchSrUsers 420
+set TDD41 pMaxServingCell 27
+set TDD41 threshServingLow 4
 
 $date = `date +%y%m%d_%H%M`
 cvms Post_Vi_Features_$date
@@ -1729,6 +1777,7 @@ minRto 100
 pathMaxRtx 10
 primaryPathMaxRtx 0
 sackTimer 10
+thrTransmitBuffer 48
 transmitBufferSize 64
 userLabel SCTP
 end
@@ -2290,20 +2339,20 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ pdb 300
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ pdbOffset 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ rlcMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ pdcpSNLength 12
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ priority 6
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ priority 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ priorityFraction 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ qciACTuning 1000
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ qciSubscriptionQuanta 100
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ relativePriority 60
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ relativePriority 40
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ resourceAllocationStrategy 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ rlcSNLength 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ rlfPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ rlfProfileRef ENodeBFunction=1,RlfProfile=0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ rohcEnabled false
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ rohcForUlDataEnabled false
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ rohcForUlDataEnabled true
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ serviceType 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ schedulingAlgorithm 3
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ srsAllocationStrategy 0
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ srsAllocationStrategy 1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ timerPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ tReorderingDl 35
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ tReorderingUl 35
@@ -2320,7 +2369,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci65$ aqmMode 2
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci65$ bitRateRecommendationEnabled false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci65$ caOffloadingEnabled false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci65$ counterActiveMode false
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci65$ dataFwdPerQciEnabled false
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci65$ dataFwdPerQciEnabled true
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci65$ dlMaxHARQTxQci 5
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci65$ dlMaxWaitingTime 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci65$ dlMinBitRate 0
@@ -2370,7 +2419,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci66$ aqmMode 2
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci66$ bitRateRecommendationEnabled false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci66$ caOffloadingEnabled false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci66$ counterActiveMode false
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci66$ dataFwdPerQciEnabled false
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci66$ dataFwdPerQciEnabled true
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci66$ dlMaxHARQTxQci 5
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci66$ dlMaxWaitingTime 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci66$ dlMinBitRate 0
@@ -2420,7 +2469,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci69$ aqmMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci69$ bitRateRecommendationEnabled false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci69$ caOffloadingEnabled false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci69$ counterActiveMode false
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci69$ dataFwdPerQciEnabled false
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci69$ dataFwdPerQciEnabled true
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci69$ dlMaxHARQTxQci 5
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci69$ dlMaxWaitingTime 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci69$ dlMinBitRate 0
@@ -2490,7 +2539,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ pdb 100
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ pdbOffset 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ rlcMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ pdcpSNLength 12
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ priority 7
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ priority 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ priorityFraction 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ qciACTuning 1000
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ qciSubscriptionQuanta 100
@@ -2500,10 +2549,10 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ rlcSNLength 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ rlfPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ rlfProfileRef ENodeBFunction=1,RlfProfile=0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ rohcEnabled false
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ rohcForUlDataEnabled false
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ rohcForUlDataEnabled true
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ serviceType 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ schedulingAlgorithm 3
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ srsAllocationStrategy 0
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ srsAllocationStrategy 1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ timerPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ tReorderingDl 35
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ tReorderingUl 35
@@ -2520,14 +2569,14 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ aqmMode 1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ bitRateRecommendationEnabled false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ caOffloadingEnabled false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ counterActiveMode false
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dataFwdPerQciEnabled false
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dataFwdPerQciEnabled true
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dlMaxHARQTxQci 5
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dlMaxWaitingTime 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dlMinBitRate 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dlResourceAllocationStrategy 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ drxPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ drxProfileRef ENodeBFunction=1,DrxProfile=0
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dscp 38
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dscp 34
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ endcProfileRef ENodeBFunction=1,EndcProfilePredefined=1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ essResourceAllocationMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ harqPriority 0
@@ -2590,20 +2639,20 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ pdb 300
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ pdbOffset 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ rlcMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ pdcpSNLength 12
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ priority 8
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ priority 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ priorityFraction 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ qciACTuning 1000
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ qciSubscriptionQuanta 100
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ relativePriority 20
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ relativePriority 40
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ resourceAllocationStrategy 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ rlcSNLength 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ rlfPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ rlfProfileRef ENodeBFunction=1,RlfProfile=0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ rohcEnabled false
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ rohcForUlDataEnabled false
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ rohcForUlDataEnabled true
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ serviceType 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ schedulingAlgorithm 3
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ srsAllocationStrategy 0
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ srsAllocationStrategy 1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ timerPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ tReorderingDl 35
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ tReorderingUl 35
@@ -2640,20 +2689,20 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ pdb 300
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ pdbOffset 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ rlcMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ pdcpSNLength 12
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ priority 9
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ priority 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ priorityFraction 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ qciACTuning 1000
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ qciSubscriptionQuanta 100
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ relativePriority 20
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ relativePriority 40
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ resourceAllocationStrategy 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ rlcSNLength 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ rlfPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ rlfProfileRef ENodeBFunction=1,RlfProfile=0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ rohcEnabled false
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ rohcForUlDataEnabled false
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ rohcForUlDataEnabled true
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ serviceType 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ schedulingAlgorithm 3
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ srsAllocationStrategy 0
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ srsAllocationStrategy 1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ timerPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ tReorderingDl 35
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ tReorderingUl 35
@@ -2697,7 +2746,7 @@ gs-
 
 gs+
 
-crn ENodeBFunction=1,TermPointToMme=INVIMP03BPL3MMEX02ER
+crn ENodeBFunction=1,TermPointToMme=ErcMME3
 administrativeState 1
 ipAddress1 112.110.102.176
 ipAddress2 112.110.102.177
@@ -2705,7 +2754,7 @@ ipv6Address1 2402:8100:12:9::100b
 ipv6Address2 2402:8100:12:9::100c
 end
 
-crn ENodeBFunction=1,TermPointToMme=INVIMP03BPL3MMEX03ER
+crn ENodeBFunction=1,TermPointToMme=ERICMMEBPL3
 administrativeState 1
 ipAddress1 112.110.67.172
 ipAddress2 112.110.67.173
@@ -2729,7 +2778,7 @@ ipv6Address1 2402:8100:0012:0009:0000:0000:0000:162e
 ipv6Address2 2402:8100:0012:0009:0000:0000:0000:162f
 end
 
-crn ENodeBFunction=1,TermPointToMme=MMEBHOTTNESG01
+crn ENodeBFunction=1,TermPointToMme=ERICMMEPOOL2
 administrativeState 1
 ipAddress1 203.88.10.245
 ipAddress2 203.88.10.246

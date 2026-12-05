@@ -16,6 +16,7 @@ import shutil
 import numpy as np
 import socket
 import ipaddress
+import glob
 import os
 import json
 import re
@@ -92,6 +93,7 @@ from tools.lte.universal_SCRIPTS.UNIVERSAL_SCRIPTS import (
     SiteEquipment_6631,
     SiteEquipment_6651,
     SiteEquipment_6655,
+    SiteEquipment_6355,
     SiteEquipment_6648,
     SiteEquipment_R503,
     ABIS_Site_Basic_script,
@@ -665,6 +667,21 @@ def drop_dual_stack_ipv4(site_basic_text, node=""):
     return site_basic_text
 
 
+def vi_ptp_grandmaster(site_basic_text, row):
+    """Vi SiteBasic PtpBcOcPort associatedGrandmaster from the Site_Basic PTP_GM_IP column (the GM differs per site -
+    RJ ENM dump 2026-12-02: 5 GMs on one OAM range). Blank / missing column / not an IP address: the template's GM."""
+    gm = _site_value(row, "PTP_GM_IP")
+    if not gm or "<associatedGrandmaster>" not in site_basic_text:
+        return site_basic_text
+    try:
+        ipaddress.ip_address(gm)
+    except ValueError:
+        print(f"{row.get('eNodeBName', '')}: PTP_GM_IP={gm!r} is not an IP address - template grandmaster kept")
+        return site_basic_text
+    return re.sub(r"<associatedGrandmaster>[^<]*</associatedGrandmaster>",
+                  f"<associatedGrandmaster>{gm}</associatedGrandmaster>", site_basic_text)
+
+
 def vi_dual_stack_sctp(row):
     """01 TN script line adding the IPv4 CP address to SctpEndpoint=1 - only when the 6631 IPv6 SiteBasic creates
     that address (BB 6631, IPv6 OAM, valid LTE_S1_IP_V4/GW_V4). Anything else would make the set fail."""
@@ -817,7 +834,7 @@ def amos_stop_check(mo, why="was not created"):
     """AMOS: stop the run when `mo` does not exist - 'return' ends the run file, 'q' right after it quits AMOS in
     case 'return' did not end the whole run (it is never reached when 'return' works)"""
     return [f"pr {mo}$", "if $nr_of_mos = 0",
-            f'l echo "STOP: {mo} {why} - 04 LTE_Complete_Configuration stopped here, fix it and re-run"',
+            f'l echo "STOP: {mo} {why} - 01 LTE_Config stopped here, fix it and re-run"',
             "return", "q", "fi"]
 
 
@@ -907,30 +924,90 @@ def rj_vi_sector_carrier_rf_branches(node, cell_def_path, node_cells_df, sef_bra
     return len(refs)
 
 
-def rj_vi_complete_configuration(node, lte_dir, current_time, circle="RJ_Vi"):
-    """04_<node>_LTE_Complete_Configuration: the node's 01 TN_RN_GPS_MME, 02 Cell_Def and 03 GPL_LMS in that order, in
-    one run, stopping at the first key MO that does not exist (add_stop_checks); first checks the SiteBasic /
-    SiteEquipment MOs they depend on (the addresses the 01 refers to, the 02's SectorEquipmentFunctions)"""
-    parts = [("01", _newest(lte_dir, "01_", "TN_RN_GPS_MME")), ("02", _newest(lte_dir, "02_", "Cell_Def")),
-             ("03", _newest(lte_dir, "03_", "GPL_LMS"))]
-    texts = {}
-    for tag, path in parts:
-        if not path:
-            print(f"{circle}: {node} has no {tag} script - no 04 LTE_Complete_Configuration")
-            return None
-        with open(path, encoding="utf-8", errors="surrogateescape") as file:
-            texts[tag] = file.read()
-    created = set(re.findall(r"^crn\s+(\S+)$", texts["01"], flags=re.M))
+#: L900 radios (Radio_HW Radio_Type, spaces / case ignored) on which LTE + GSM do not fit at 2 Tx: RRUS 02 B0A = 100 W =
+#: 2 x 50 W (user 2026-12-04: L900 + GSM on an RRUS 02 always 1 Tx, no rfBranch refs). Other L900 radios keep the RF Tx.
+RJ_VI_L900_GSM_1TX_RADIOS = ("RRUS02",)
+
+
+def rj_vi_l900_gsm_single_tx(node, cell_def_path, node_cells_df, rru_hw_df, circle="RJ_Vi"):
+    """RJ_Vi 02 Cell_Def: an L900 SectorCarrier whose radio also carries GSM (cell with a GSM_Sector_Name) is an RRUS 02
+    (Radio_HW Radio_Type) -> noOfTxAntennas 1 and no rfBranchRxRef / rfBranchTxRef (the node takes the SEF branches), as on the live
+    RRUS 02 B0A nodes LO01INRJ002227 / LO01IDRJ106914: LTE 40 W on one branch, GSM 2 x 20 W on the other. With 2 Tx
+    (20 W per branch) + GSM 40 W on one 50 W branch the Trx stay FAILED NOT_INSTALLED, 'Resource Allocation Failure'
+    (LO01INRJ002565, 2026-12-03). Returns the carriers changed (rj_vi_sector_carrier_rf_branches leaves them out)."""
+    if not cell_def_path or node_cells_df is None or node_cells_df.empty:
+        return set()
+    radios = {}
+    if rru_hw_df is not None and {"sectorEquipmentFunctionId", "Radio_Type"} <= set(rru_hw_df.columns):
+        hw = rru_hw_df[rru_hw_df["eNodeBName"] == node] if "eNodeBName" in rru_hw_df else rru_hw_df
+        radios = {str(s).strip(): str(t) for s, t in zip(hw["sectorEquipmentFunctionId"], hw["Radio_Type"])}
+    carriers, gsm_cells = set(), set()
+    for _, row in node_cells_df.iterrows():
+        try:
+            earfcn = int(float(row.get("earfcndl")))
+        except (TypeError, ValueError):
+            continue
+        if not 3450 <= earfcn <= 3799 or not _site_value(row, "GSM_Sector_Name"):
+            continue
+        gsm_cells.add(str(row.get("eUtranCellFDDId", "")).strip())
+        sef = str(row.get("sectorEquipmentFunctionId", "")).strip()
+        radio = radios.get(sef, "")
+        if not any(r in radio.replace(" ", "").upper() for r in RJ_VI_L900_GSM_1TX_RADIOS):
+            continue
+        carriers.add(str(_xml_value(row["sectorCarrierId"])))
+    if not carriers and not gsm_cells:
+        return carriers
+    with open(cell_def_path, encoding="utf-8", errors="surrogateescape") as file:
+        text = file.read()
+
+    def gsm_split(m):
+        # L900 cell sharing its band with GSM: LTE 88 % from 10 % (all live Vi RJ nodes), set at creation so it holds
+        # even when the 03 GPL runs on unlocked cells
+        if m.group(2) not in gsm_cells or "FrequencyAllocationProportion" in m.group(1):
+            return m.group(0)
+        return m.group(1) + ("dlFrequencyAllocationProportion 88\nulFrequencyAllocationProportion 88\n"
+                             "dlConfigurableFrequencyStart 10\nulConfigurableFrequencyStart 10\n") + m.group(3)
+
+    text = re.sub(r"(crn ENodeBFunction=1,EUtranCellFDD=([^\s,]+)\n(?:(?!end\n).*\n)*?)(end\n)", gsm_split, text)
+
+    def one_tx(m):
+        if m.group(2) not in carriers:
+            return m.group(0)
+        block = re.sub(r"(?m)^noOfTxAntennas \d+$", "noOfTxAntennas 1", m.group(1))
+        block = re.sub(r"(?m)^rfBranch(Rx|Tx)Ref .*\n", "", block)
+        return block + m.group(3)
+
+    text = re.sub(r"(crn ENodeBFunction=1,SectorCarrier=(\w+)\n(?:(?!end\n).*\n)*?)(end\n)", one_tx, text)
+    with open(cell_def_path, "w", encoding="utf-8", errors="surrogateescape") as file:
+        file.write(text)
+    if gsm_cells:
+        print(f"{circle}: {node} L900 cells {sorted(gsm_cells)} share the band with GSM - frequency start 10 / 88 %")
+    if carriers:
+        print(f"{circle}: {node} L900 SectorCarrier {sorted(carriers)} share an RRUS 02 with GSM - 1 Tx, no rfBranch refs")
+    return carriers
+
+
+#: Circles whose 01 LTE_Config carries the validator (pre-checks + stop checks); the others get 01 + 02 clubbed as they
+#: are (user 2026-12-04: RJ_Vi + MP_Vi, the other circles one by one later)
+LTE_CONFIG_VALIDATOR_CIRCLES = {"RJ_Vi", "MP_Vi"}
+_SCRIPT_STAMP = re.compile(r"_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})\.txt$")
+
+
+def lte_config_validated(node, tn_text, cell_def_text, tn_name, cell_def_name):
+    """RJ_Vi 01 LTE_Config body: pre-checks of the SiteBasic / SiteEquipment MOs the scripts need (the addresses the
+    TN_RN_GPS_MME's important MOs are created with, the Cell_Def's SectorEquipmentFunctions), then TN_RN_GPS_MME and
+    Cell_Def with a stop check after each important MO (add_stop_checks / RJ_VI_STOP_MOS)"""
+    created = set(re.findall(r"^crn\s+(\S+)$", tn_text, flags=re.M))
     # SiteBasic addresses the important MOs are created with (SctpEndpoint localIpAddress, ENodeBFunction
     # upIpAddressRef) - not the ones only a 'set' uses (IPv4 LTE_CP / LTE_UP of a dual stack: an IPv6 only SiteBasic
     # must not stop the run)
     keys = [re.compile(k + "$") for k in RJ_VI_STOP_MOS]
-    important = "".join(body for mo, body in re.findall(r"^crn\s+(\S+)\n(.*?)^end$", texts["01"], flags=re.M | re.S)
+    important = "".join(body for mo, body in re.findall(r"^crn\s+(\S+)\n(.*?)^end$", tn_text, flags=re.M | re.S)
                         if any(k.match(mo) for k in keys))
     addresses = [a for a in dict.fromkeys(re.findall(
         r"Transport=1,Router=[^,\s]+,InterfaceIPv[46]=[^,\s]+,AddressIPv[46]=[^,\s]+", important)) if a not in created]
-    sefs = list(dict.fromkeys(re.findall(r"NodeSupport=1,SectorEquipmentFunction=[^,\s]+", texts["02"])))
-    lines = ["#" * 110, f"# 04 LTE Complete Configuration - {node}: 01 TN_RN_GPS_MME + 02 Cell_Def + 03 GPL_LMS in one run",
+    sefs = list(dict.fromkeys(re.findall(r"NodeSupport=1,SectorEquipmentFunction=[^,\s]+", cell_def_text)))
+    lines = ["#" * 110, f"# 01 LTE Config - {node}: TN_RN_GPS_MME + Cell_Def in one run (then run 02 GPL_LMS)",
              "# Stops only at an important MO (SctpProfile / SctpEndpoint, RadioEquipmentClock, ENodeBFunction, SectorCarrier,",
              "# EUtranCell, BtsFunction / GsmSector) that does not exist after its creation: it prints STOP and 'return'",
              "# ends the run ('q' after it quits AMOS if 'return' did not end the whole run). Any other MO that fails",
@@ -942,16 +1019,57 @@ def rj_vi_complete_configuration(node, lte_dir, current_time, circle="RJ_Vi"):
     for mo in sefs:
         lines += amos_stop_check(mo, "does not exist (02 SiteEquipment)")
     total = 0
-    for tag, path in parts:
-        body, n = add_stop_checks(texts[tag])
+    for name, text in ((tn_name, tn_text), (cell_def_name, cell_def_text)):
+        if not text:
+            continue
+        body, n = add_stop_checks(text)
         total += n
-        lines += ["", "", "#" * 110, f"# {tag}: {os.path.basename(path)}", "#" * 110, "", body.rstrip("\n")]
-    lines += ["", f'l echo "04 LTE_Complete_Configuration of {node} completed"', ""]
-    path = os.path.join(lte_dir, f"04_{node}_LTE_Complete_Configuration_{current_time}.txt")
-    with open(path, "w", encoding="utf-8", errors="surrogateescape") as file:
-        file.write("\n".join(lines))
-    print(f"{circle}: {node} 04 LTE_Complete_Configuration - {len(addresses) + len(sefs)} pre-checks, {total} stop checks")
-    return path
+        lines += ["", "", "#" * 110, f"# {name}", "#" * 110, "", body.rstrip("\n")]
+    lines += ["", f'l echo "01 LTE_Config of {node} completed"', ""]
+    print(f"{node}: 01 LTE_Config - {len(addresses) + len(sefs)} pre-checks, {total} stop checks")
+    return "\n".join(lines)
+
+
+def lte_amos_two_scripts(base_path_url, circle):
+    """LTE_4G AMOS of every node as two scripts (user 2026-12-04, all circles):
+        01_<node>_LTE_Config_<time>.txt   = TN_RN_GPS_MME + Cell_Def (RJ_Vi: with the validator, LTE_CONFIG_VALIDATOR_CIRCLES)
+        02_<node>_GPL_LMS_script_<time>.txt = the GPL_LMS script
+    Runs after all generation (the per-circle steps still read / patch 01 TN_RN_GPS_MME, 02 Cell_Def, 03 GPL_LMS by
+    name); the old 04 LTE_Complete_Configuration is dropped. Nodes already converted are left as they are."""
+    pattern = os.path.join(base_path_url, "*_Integration_Sripts", "*_Remote_Integration_Scripts", "LTE_4G")
+    for lte_dir in glob.glob(pattern):
+        names = os.listdir(lte_dir)
+        tns = [n for n in names if n.startswith("01_") and "TN_RN_GPS_MME" in n]
+        cds = [n for n in names if n.startswith("02_") and "Cell_Def" in n]
+        gpls = [n for n in names if n.startswith("03_") and "GPL_LMS" in n]
+        if not (tns or cds or gpls):
+            continue
+        node = os.path.basename(os.path.dirname(os.path.dirname(lte_dir))).rsplit("_Integration_Sripts", 1)[0]
+        tn, cd, gpl = (_newest(lte_dir, "01_", "TN_RN_GPS_MME"), _newest(lte_dir, "02_", "Cell_Def"),
+                       _newest(lte_dir, "03_", "GPL_LMS"))
+        stamp = next((m.group(1) for p in (tn, cd, gpl) if p for m in [_SCRIPT_STAMP.search(p)] if m),
+                     datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
+        if tn or cd:
+            texts = {}
+            for key, path in (("tn", tn), ("cd", cd)):
+                texts[key] = ""
+                if path:
+                    with open(path, encoding="utf-8", errors="surrogateescape") as file:
+                        texts[key] = file.read()
+            if circle in LTE_CONFIG_VALIDATOR_CIRCLES and tn and cd:
+                text = lte_config_validated(node, texts["tn"], texts["cd"], "TN_RN_GPS_MME", "Cell_Def")
+            else:
+                parts = [("TN_RN_GPS_MME", texts["tn"]), ("Cell_Def", texts["cd"])]
+                text = "\n".join(f"\n{'#' * 110}\n# {name}\n{'#' * 110}\n\n{body.rstrip()}\n" for name, body in parts if body)
+            with open(os.path.join(lte_dir, f"01_{node}_LTE_Config_{stamp}.txt"), "w", encoding="utf-8",
+                      errors="surrogateescape") as file:
+                file.write(text)
+        if gpl:
+            os.replace(gpl, os.path.join(lte_dir, f"02_{node}_GPL_LMS_script_{stamp}.txt"))
+        for name in tns + cds + gpls + [n for n in names if n.startswith("04_") and "LTE_Complete_Configuration" in n]:
+            path = os.path.join(lte_dir, name)
+            if os.path.exists(path):
+                os.remove(path)
 
 
 def rj_vi_cell_def_frequencies(cell_def_path, freq_amos=None):
@@ -979,6 +1097,8 @@ MP_VI_ENM_PROFILES = {
         "snmp": ("2400:5200:a000:0:0:4:f00:2de", "2402:8100:4000:0000:0000:0004:0f01:029A"),
         "ntp1": ("2400:5200:a000::4:f00:242", "2402:8100:4000:0000:0000:0004:0f01:0252"),
         "ntp2": ("2400:5200:a000::4:f00:241", "2402:8100:4000:0000:0000:0004:0f01:0253"),
+        # TermPointToMme names on this ENM (same MME IPs as the network names of the other MP nodes)
+        "mme": {"ErcMME3": "INVIMP03BPL3MMEX02ER", "ERICMMEBPL3": "INVIMP03BPL3MMEX03ER", "ERICMMEPOOL2": "MMEBHOTTNESG01"},
     },
 }
 
@@ -1001,6 +1121,58 @@ def mp_vi_enm_profile(text, row, gnb=False):
     return text
 
 
+
+# MP_Vi SctpProfile=1 (Vi MP kgets 2026-11/12): the 01 LTE_Config creates the IPv4 / dual-stack set (S1 with IPv4:
+# LO01IDMP108744 IPv4 only, LO01INMP607316 dual stack); an IPv6-only S1 (LO02INMP601904, NO01IDMP107838 / 103723 /
+# 102943 / 108331) has these values instead
+MP_VI_SCTP_IPV6_ONLY = {
+    "assocMaxRtx": "10", "bundlingTimer": "10", "heartbeatInterval": "3000", "initARWnd": "32768",
+    "initialHeartbeatInterval": "3000", "initRto": "400", "maxActivateThr": "1", "maxInitRt": "5",
+    "maxInStreams": "16", "maxOutStreams": "16", "maxRto": "3000", "maxSctpPduSize": "1380", "minRto": "150",
+    "primaryPathMaxRtx": "10", "sackTimer": "100", "thrTransmitBuffer": "192", "transmitBufferSize": "256",
+    "userLabel": None,      # no userLabel on the IPv6-only nodes
+}
+
+
+def mp_vi_s1_has_ipv4(row):
+    """S1 (LTE_CP) carries IPv4: LTE_S1_IP is IPv4, or a valid dual-stack LTE_S1_IP_V4 / LTE_S1_GW_V4 is given"""
+    value = str(_site_value(row, "LTE_S1_IP") or "").split("/")[0].strip()
+    try:
+        if ipaddress.ip_address(value).version == 4:
+            return True
+    except ValueError:
+        pass
+    return bool(vi_dual_stack_values(row, warn=False)["LTE_S1_IP_V4"])
+
+
+def mp_vi_sctp_profile(text, row):
+    """01 LTE_Config SctpProfile=1: kept as the IPv4 / dual-stack set when S1 has IPv4, else the IPv6-only set"""
+    if mp_vi_s1_has_ipv4(row):
+        return text
+    m = re.search(r"crn Transport=1,SctpProfile=1\n(.*?)\nend\n", text, flags=re.S)
+    if not m:
+        return text
+    lines = []
+    for line in m.group(1).split("\n"):
+        attr = line.split(" ", 1)[0]
+        if attr in MP_VI_SCTP_IPV6_ONLY:
+            if MP_VI_SCTP_IPV6_ONLY[attr] is None:
+                continue
+            line = f"{attr} {MP_VI_SCTP_IPV6_ONLY[attr]}"
+        lines.append(line)
+    print(f"MP_Vi: {row.get('eNodeBName')} S1 IPv6 only - SctpProfile=1 with the IPv6-only values")
+    return text[:m.start(1)] + "\n".join(lines) + text[m.end(1):]
+
+
+def mp_vi_enm_mme(text, row):
+    """01 LTE_Config TermPointToMme names of the site's ENM (MP_VI_ENM_PROFILES 'mme'); default = network names"""
+    enm = (_site_value(row, "ENM") or "").upper().replace(" ", "")
+    prof = next((v for k, v in MP_VI_ENM_PROFILES.items() if k in enm), None)
+    for old, new in ((prof or {}).get("mme") or {}).items():
+        text = text.replace(f"TermPointToMme={old}\n", f"TermPointToMme={new}\n")
+    return text
+
+
 def mp_vi_no01_without_lte(text):
     """NO01 SiteBasic of a gNB node without LTE cells (vendor commissioning NO01IDMP105737): no LTE_CP / LTE_UP routers,
     VlanPorts and routes, no PTP (it runs over LTE_CP); the FDD node's CP / UP are only bridged (Bridge_CP/UP_vlan)"""
@@ -1008,6 +1180,48 @@ def mp_vi_no01_without_lte(text):
     text = re.sub(r'\s*<Router xmlns="urn:com:ericsson:ecim:RtnL3Router">\s*<routerId>LTE_(?:CP|UP)</routerId>(?:(?!</Router>).)*</Router>',
                   "", text, flags=re.S)
     return re.sub(r'\s*<VlanPort xmlns="urn:com:ericsson:ecim:RtnL2VlanPort">\s*<vlanPortId>LTE_(?:CP|UP)</vlanPortId>.*?</VlanPort>',
+                  "", text, flags=re.S)
+
+# MP_Vi 01 LTE_Config: router interface references on the IP version of the plane's Site_Basic address (LTE_CP =
+# LTE_S1_IP, LTE_UP = LTE_UP_IP, LTE_OM = OAM_IP). The template is IPv6 (LO02INMP601904); an IPv4 node
+# (LO01IDMP108744, kget 2026-12-03) has SctpEndpoint / TwampResponder / upIpAddressRef / egressQosMarking on
+# InterfaceIPv4=<plane>,AddressIPv4=<plane>.
+def mp_vi_lte_config_ip_version(text, row):
+    for plane, col in (("LTE_CP", "LTE_S1_IP"), ("LTE_UP", "LTE_UP_IP"), ("LTE_OM", "OAM_IP")):
+        value = str(_site_value(row, col) or "").split("/")[0].strip()
+        try:
+            v4 = ipaddress.ip_address(value).version == 4
+        except ValueError:
+            v4 = False
+        if v4:
+            text = text.replace(f"InterfaceIPv6={plane}", f"InterfaceIPv4={plane}").replace(
+                f"AddressIPv6={plane}", f"AddressIPv4={plane}")
+    return text
+
+
+def mp_vi_gps_only(row):
+    """BB 6355 without a valid Site_Basic PTP_GM_IP: GNSS only, no PTP (Vi MP 6355 nodes NO01IDMP102943 /
+    NO01IDMP108331: RadioEquipmentClockReference=1 on TimeSyncIO=1 only, no Ptp=1)"""
+    if "6355" not in str(_site_value(row, "BB_Type") or ""):
+        return False
+    gm = str(_site_value(row, "PTP_GM_IP") or "").strip()
+    try:
+        ipaddress.ip_address(gm)
+        return False
+    except ValueError:
+        return True
+
+
+def mp_vi_drop_ptp_site_basic(text):
+    """SiteBasic without its Ptp (BoundaryOrdinaryClock PTP1 + PtpBcOcPort)"""
+    return re.sub(r'\s*<Ptp xmlns="urn:com:ericsson:ecim:RsyncPtp">.*?</Ptp>', "", text, flags=re.S)
+
+
+def mp_vi_drop_ptp_clock_reference(text):
+    """01 LTE_Config without the RadioEquipmentClockReference whose encapsulation is the PTP clock"""
+    return re.sub(r"crn Transport=1,Synchronization=1,RadioEquipmentClock=1,RadioEquipmentClockReference=(\w+)\n"
+                  r"(?:(?!\nend\n).)*?encapsulation Transport=1,Ptp=1,BoundaryOrdinaryClock=[^\n]*\n.*?\nend\n"
+                  r"#END Transport=1,Synchronization=1,RadioEquipmentClock=1,RadioEquipmentClockReference=\1 -+\n",
                   "", text, flags=re.S)
 
 
@@ -1148,7 +1362,7 @@ def rj_vi_gsm_amos(node, site_row, node_cells_df, gsm=None):
     else:
         print(f"{node}: no BSC broker IP for BSC {bsc or '?'} (Site_Basic BSC_Broker_IP / Broker_IP / {g['circle']} broker table) - AbisIp left locked")
     lines = ["", "####################### GSM on the L900 radios: BtsFunction / GsmSector / AbisIp / Trx "
-             f"(as {g['ref']}; Abis transport Router=GSM_ABIS from the 01 SiteBasic) #######################", "",
+             "(Abis transport: Router=GSM_ABIS from the 01 SiteBasic) #######################", "",
              "confbd+", "gs+", ""]
     lines += [f"set FeatureState={f} featureState 1" for f in g["features"]]
     lines += ["", "pr BtsFunction=1$", "if $nr_of_mos = 0", "crn BtsFunction=1", "end", "fi"]
@@ -1479,7 +1693,7 @@ def write_kk_lte_config_xml(lte_dir, node, enb_id, node_cells_df, current_time, 
     xml_text = "".join(parts)
     if kk_site_basic_has_dns_client(commissioning_dir):     # SiteBasic made it: only set dscp (merge), keep its servers
         xml_text = xml_text.replace('<DnsClient xc:operation="create">', "<DnsClient>")
-    with open(os.path.join(lte_dir, f"04_{node}_LTE_Config_{current_time}.xml"), "w") as file:
+    with open(os.path.join(lte_dir, f"{node}_LTE_Config_{current_time}.xml"), "w") as file:
         file.write(_kk_lte_config_rpc_order(xml_text))
 
 
@@ -1517,7 +1731,7 @@ def _kk_lte_config_rpc_order(xml_text):
 
 
 def write_kk_5g_config_xml(base_path_url, node, current_time, system="KK"):
-    """NR 01..06 converted to NETCONF (replayed on commissioning + 04 LTE_Config), in three XMLs run in this order:
+    """NR 01..06 converted to NETCONF (replayed on commissioning + the LTE_Config XML), in three XMLs run in this order:
     04_{node}_5G_Config (NR 01-03), 05_{node}_5G_SA_Config (SA 04/05 + 06 without RIM), 06_{node}_5G_RIM_Activation
     (RIM part of 06; KK: 06_{node}_RIM_&_VONR_Activation, VoNR activation in its own section at the bottom). The SA
     inputs 04/05/06 are only inputs of the conversion and are removed afterwards."""
@@ -1532,7 +1746,11 @@ def write_kk_5g_config_xml(base_path_url, node, current_time, system="KK"):
         found = [os.path.join(folder, f) for f in os.listdir(folder) if f.startswith(prefix)] if os.path.isdir(folder) else []
         return max(found, key=os.path.getmtime) if found else None
 
-    initial = [p for p in (script(paths["commissioning"], "01_"), script(paths["commissioning"], "02_"), script(paths["lte"], "04_")) if p]
+    # the LTE NETCONF XML (<node>_LTE_Config_<time>.xml, no number since the LTE AMOS became 01 LTE_Config + 02 GPL)
+    lte_xml = [os.path.join(paths["lte"], f) for f in os.listdir(paths["lte"]) if "_LTE_Config_" in f and f.endswith(".xml")] \
+        if os.path.isdir(paths["lte"]) else []
+    lte_xml = max(lte_xml, key=os.path.getmtime) if lte_xml else None
+    initial = [p for p in (script(paths["commissioning"], "01_"), script(paths["commissioning"], "02_"), lte_xml) if p]
     steps, sa_inputs = [], []
     for number, kind in (("01", "amos"), ("02", "amos"), ("03", "amos"), ("04", "xml"), ("05", "xml"), ("06", "amos")):
         path = script(paths["nr"], number + "_")
@@ -1613,7 +1831,7 @@ def kk_rim_vonr_parts(node, initial, steps, system="KK"):
 
 
 def write_lte_config_xml(base_path_url, node, current_time, system, anchor=None, extras=None, nr_cell_df=None):
-    """04_{node}_LTE_Config: LTE 01 TN_RN_GPS_MME + 02 Cell_Def + 03 GPL_LMS converted to NETCONF by the engine
+    """{node}_LTE_Config (XML): LTE 01 TN_RN_GPS_MME + 02 Cell_Def + 03 GPL_LMS converted to NETCONF by the engine
     (replayed on the commissioning XMLs; AS / NE - KK has its own 04 LTE_Config templates)"""
     paths = create_script_paths(base_path_url, node)
 
@@ -1643,7 +1861,7 @@ def write_lte_config_xml(base_path_url, node, current_time, system, anchor=None,
         cut = xml_text.find('<rpc message-id="Closing"')
         cut = cut if cut >= 0 else len(xml_text)
         xml_text = xml_text[:cut] + "".join(rpcs) + xml_text[cut:]
-    with open(os.path.join(paths["lte"], f"04_{node}_LTE_Config_{stamp.group(1) if stamp else current_time}.xml"), "w",
+    with open(os.path.join(paths["lte"], f"{node}_LTE_Config_{stamp.group(1) if stamp else current_time}.xml"), "w",
               encoding="utf-8") as file:
         file.write(xml_text)
 
@@ -2930,6 +3148,9 @@ def generate_lte_cell_def_scripts(lte_df, directories, node_name, current_time, 
     # keeps the shared ones.
     if is_vi_circle(circle):
         fdd_template, tdd_template = Vi_fdd_cell_script, Vi_tdd_cell_script
+        if str(circle) == "MP_Vi":
+            # MP_Vi (user 2026-12-04): rachRootSequence from the RF (Vi MP kgets: own value per cell), not the fixed 120
+            fdd_template = Vi_fdd_cell_script.replace("rachRootSequence 120", "rachRootSequence {rachRootSequence}")
     else:
         fdd_template, tdd_template = fdd_cell_script, tdd_cell_script
 
@@ -2964,19 +3185,32 @@ def generate_lte_cell_def_scripts(lte_df, directories, node_name, current_time, 
             return "FDD"
         return None
 
+    def amos_value(value):
+        # a sheet column with any blank cell (e.g. earfcndl / earfcnul on the TDD rows) is read as float, and
+        # 'earfcndl 1451.0' is rejected by the node - whole-number floats are written as integers
+        if isinstance(value, float) and value.is_integer():
+            return int(value)
+        return value
+
     script_lines = []
     for _, row in node_rows.iterrows():
         cell_id = row.get("eUtranCellFDDId", "")
         layer = cell_layer(cell_id, row)
         if layer == "FDD":
-            formatted = fdd_template.format(
-                **{key: row.get(key, "") for key in columns_to_needed_fdd}
-            )
+            values = {key: amos_value(row.get(key, "")) for key in columns_to_needed_fdd}
+            if str(circle) == "MP_Vi" and str(values.get("rachRootSequence", "")).strip() in ("", "nan", "None"):
+                print(f"MP_Vi: {cell_id} has no rachRootSequence in LTE-CELL - 120 used")
+                values["rachRootSequence"] = 120
+            formatted = fdd_template.format(**values)
             script_lines.append(formatted)
         elif layer == "TDD":
-            formatted = tdd_template.format(
-                **{key: row.get(key, "") for key in columns_to_needed_tdd}
-            )
+            values = {key: amos_value(row.get(key, "")) for key in columns_to_needed_tdd}
+            # RJ_Vi: the RF plans give no TDD EARFCN (they copy L2100's 265 into the T2x columns, which the converter
+            # drops) - a blank one would be written as 'earfcn nan'; Vi RJ TDD is band 41, 40940 (LMWUKES02 kget)
+            if str(circle or "").upper() == "RJ_VI" and pd.isna(row.get("earfcndl")):
+                print(f"RJ_Vi: {cell_id} has no earfcndl in LTE-CELL - TDD earfcn 40940 used")
+                values["earfcndl"] = 40940
+            formatted = tdd_template.format(**values)
             script_lines.append(formatted)
 
     if script_lines:
@@ -6161,6 +6395,7 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
                             **vi_dual_stack_values(row),
                         )
                         formatted_text = drop_dual_stack_ipv4(formatted_text, row["eNodeBName"])
+                        formatted_text = vi_ptp_grandmaster(formatted_text, row)
 
                         # Some SiteBasic templates already configure Abis inline (the
                         # 6631 IPv6 variant does, under routerId GSM_ABIS). Appending
@@ -6303,6 +6538,13 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
                         Phy_SiteID_Userlabel=row["Phy SiteID/Userlabel"],
                         tnPortId=row["tnPortId"],
                     )
+                    formatted_text = mp_vi_lte_config_ip_version(formatted_text, row)
+                    formatted_text = mp_vi_sctp_profile(formatted_text, row)
+                    formatted_text = mp_vi_enm_mme(formatted_text, row)
+                    if mp_vi_gps_only(row):
+                        # BB 6355 without PTP_GM_IP: GNSS only (no PTP clock reference)
+                        formatted_text = mp_vi_drop_ptp_clock_reference(formatted_text)
+                        print(f"MP_Vi: {node_name} BB 6355 without PTP_GM_IP - 01 LTE_Config with GPS sync only")
                     script_path = os.path.join(
                         node_dir, f"01_{node_name}_TN_RN_GPS_MME_{current_time}.txt"
                     )
@@ -6330,7 +6572,7 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
             script_path = os.path.join(create_script_paths(base_path_url, node)["lte"], f"03_{node}_GPL_LMS_script_{current_time}.txt")
             with open(script_path, "a") as file:
                 file.write(MP_Vi_GPL_LMS_DST_SCRIPT + "\n")
-            # 04 LTE_Complete_Configuration: after the SiteEquipment (below), the 02 takes its RfBranch refs first
+            # 01 LTE_Config (lte_amos_two_scripts, at the end): after the SiteEquipment (below), the 02 takes its RfBranch refs first
 
         ############################################################################### 5G Cell Scripts ##########################################################################
         # ---------------------------------------------------------------------------------------------------
@@ -6391,6 +6633,7 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
                     "6353": MP_Vi_SiteBasic_ipv4_6353,
                     "6339": MP_Vi_SiteBasic_ipv4_6339,
                     "6303": MP_Vi_SiteBasic_ipv4_6303,
+                    "6355": MP_Vi_SiteBasic_ipv4_6631,      # one IPv4 SiteBasic for every BB (LO01IDMP108744)
                     "5216": MP_Vi_SiteBasic_5216_IPV4,
                 }
 
@@ -6401,6 +6644,8 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
                     "6630": MP_Vi_SiteBasic_ipv6_6630,
                     "6339": MP_Vi_SiteBasic_ipv6_6339,
                     "6303": MP_Vi_SiteBasic_ipv6_6303,
+                    "6353": MP_Vi_SiteBasic_ipv6_6631,      # one IPv6 SiteBasic for every BB (LO02INMP601904)
+                    "6355": MP_Vi_SiteBasic_ipv6_6631,
                     "5216": MP_Vi_SiteBasic_5216_IPV6,
                 }
                 bbu_script_mapping = (bbu_script_mapping_ipv4 if oam_ip_type == "IPv4" else bbu_script_mapping_ipv6)
@@ -6417,25 +6662,32 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
                             fingerprint=fingerprint,
                             fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            # VLAN ids as integers: a site mix in one RF (gNB rows without ABIS / CP / UP) makes pandas
+                            # read the column as float - <vlanId>947.0</vlanId> is rejected by the node
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                             # ABIS_* are not in every SiteBasic template; str.format ignores
                             # extras, so passing them keeps the 6631 IPv6 variant working
                             # without touching the other twelve.
-                            ABIS_vlan=row["ABIS_vlan"],
+                            ABIS_vlan=_xml_value(row["ABIS_vlan"]),
                             ABIS_IP=row["ABIS_IP"],
                             ABIS_GW=row["ABIS_GW"],
                             # IPv4 side of the dual-stack CP/UP (only the 6631 IPv6 template has these placeholders)
                             **vi_dual_stack_values(row),
                         )
                         formatted_text = drop_dual_stack_ipv4(formatted_text, row["eNodeBName"])
+                        formatted_text = vi_ptp_grandmaster(formatted_text, row)
+                        if mp_vi_gps_only(row):
+                            # BB 6355 without PTP_GM_IP: GNSS only, no Ptp (NO01IDMP102943 / NO01IDMP108331)
+                            formatted_text = mp_vi_drop_ptp_site_basic(formatted_text)
+                            print(f"MP_Vi: {node} BB 6355 without PTP_GM_IP - SiteBasic with GPS sync only")
 
                         if "<routerId>GSM_ABIS</routerId>" in template:
                             # Vi MP SiteBasic (LO02INMP601904) has the Abis router / VLAN inline: removed when no ABIS_IP
@@ -6491,6 +6743,7 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
                 "6631": SiteEquipment_6631,
                 "6651": SiteEquipment_6651,
                 "6655": SiteEquipment_6655,
+                "6355": SiteEquipment_6355,      # Radio Processor 6355 (NO01IDMP102943 / NO01IDMP108331)
                 "6303": SiteEquipment_6303,
                 "6353": SiteEquipment_6353,
                 "6339": SiteEquipment_6339,
@@ -6514,7 +6767,9 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
                 "4427": RRU_4412_4418_4427_4428_4471_4X4,
                 "4428": RRU_4412_4418_4427_4428_4471_4X4,
                 "4471": MP_Vi_RRU_4471_B3_4X4,      # Radio 4471 (LO01INMP607316 RRU-1/2): RfPort A-D, no RfPort R
-                "AIR": AIR_5G_GENERATION_SCRIPT,
+                # AIR block makes the baseband RiPort its RiLink uses (RiPort_BB) instead of K/L/M: the Radio
+                # Processor 6355 has RiPorts A-H, J only (NO01IDMP102943 / NO01IDMP108331) - same as RJ
+                "AIR": RJ_AIR_5G_GENERATION_SCRIPT,
             }
 
     
@@ -6563,7 +6818,6 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
             rj_vi_sector_carrier_rf_branches(node, _newest(paths["lte"], "02_", "Cell_Def"),
                                              lte_df[lte_df["eNodeBName"] == node],
                                              kk_site_equipment_rf_branches(paths["commissioning"]), circle="MP_Vi")
-            rj_vi_complete_configuration(node, paths["lte"], current_time, circle="MP_Vi")
     # ---------------------------------------------------------------- MP_Vi Circle-specific Script Generation ----------------------------------------------------------------  
 
     # ---------------------------------------------------------------- RJ_Vi Circle-specific Script Generation ----------------------------------------------------------------
@@ -6612,7 +6866,7 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
             script_path = os.path.join(create_script_paths(base_path_url, node)["lte"], f"03_{node}_GPL_LMS_script_{current_time}.txt")
             with open(script_path, "a") as file:
                 file.write(RJ_Vi_GPL_LMS_DST_SCRIPT + "\n")
-            # 04 LTE_Complete_Configuration: after the SiteEquipment (below), the 02 takes its RfBranch refs first
+            # 01 LTE_Config (lte_amos_two_scripts, at the end): after the SiteEquipment (below), the 02 takes its RfBranch refs first
 
         ############################################################################### 5G Cell Scripts ##########################################################################
         # no Vi RJ 5G reference node yet: no NR scripts for RJ_Vi
@@ -6670,6 +6924,7 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
                             **vi_dual_stack_values(row),
                         )
                         formatted_text = drop_dual_stack_ipv4(formatted_text, node)
+                        formatted_text = vi_ptp_grandmaster(formatted_text, row)
                         if no_abis:
                             formatted_text = drop_gsm_abis(formatted_text)
                         with open(sitebasic_df_path, "a", encoding="utf-8") as file:
@@ -6747,16 +7002,24 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
 
             site_equipment_script_path = os.path.join(commissioning_scripts_dir, f"RBSSummary_{node}_{current_time}.xml")
             with open(site_equipment_script_path, "a", encoding="utf-8") as file:
-                file.write(RJ_Vi_RBSSummary_script.format(siteEquipmentFilePath=siteEquipmentFilePath, siteBasicFilePath=siteBasicFilePath).lstrip())
+                # bare file names, as Vi's own RBSSummary: it sits next to 01/02 in the Commissioning_Scripts folder
+                file.write(RJ_Vi_RBSSummary_script.format(siteEquipmentFilePath=os.path.basename(siteEquipmentFilePath), siteBasicFilePath=os.path.basename(siteBasicFilePath)).lstrip())
 
         # 02 Cell_Def: SectorCarrier RfBranch refs from the SiteEquipment just written; then 04 = 01 + 02 + 03 in one
         # run, stopping at the first key MO that was not created
         for node in unique_nodes:
             paths = create_script_paths(base_path_url, node)
-            rj_vi_sector_carrier_rf_branches(node, _newest(paths["lte"], "02_", "Cell_Def"),
-                                             lte_df[lte_df["eNodeBName"] == node],
+            cell_def = _newest(paths["lte"], "02_", "Cell_Def")
+            node_cells = lte_df[lte_df["eNodeBName"] == node]
+            # L900 + GSM on a 100 W radio (RRUS 02 / 2219): LTE 1 Tx, no refs - before the refs are added
+            single_tx = rj_vi_l900_gsm_single_tx(node, cell_def, node_cells, rru_hw_df)
+            if single_tx:
+                node_cells = node_cells[~node_cells["sectorCarrierId"].map(lambda c: str(_xml_value(c))).isin(single_tx)]
+            rj_vi_sector_carrier_rf_branches(node, cell_def, node_cells,
                                              kk_site_equipment_rf_branches(paths["commissioning"]))
-            rj_vi_complete_configuration(node, paths["lte"], current_time)
+            if XML_TESTING:     # LTE_Config NETCONF XML: TN_RN_GPS_MME + Cell_Def + GPL_LMS converted by the engine
+                # (RfBranch refs, alarms and GSM are already in the RJ_Vi AMOS - no extras)
+                write_lte_config_xml(base_path_url, node, current_time, "RJ_Vi", nr_cell_df=nr_cell_df)
     # ---------------------------------------------------------------- RJ_Vi Circle-specific Script Generation ----------------------------------------------------------------
 
     # ---------------------------------------------------------------- UPW Circle-specific Script Generation ----------------------------------------------------------------
@@ -7972,6 +8235,8 @@ def generate_integration_scripts(excel_path, circle, output_root, template_path=
         circle_site_equipment_shared(base_path_url, site_basic_df, rru_hw_df)
     radio_chain_ri_links(base_path_url, site_basic_df, rru_hw_df)      # radio cascaded through a radio (every circle, RJ_Vi too)
     drop_6303_ri_ports(base_path_url, site_basic_df, rru_hw_df)      # BBU 6303: baseband RiPorts A-C only
+    # LTE_4G AMOS as two scripts: 01 LTE_Config (TN_RN_GPS_MME + Cell_Def, RJ_Vi validated) + 02 GPL_LMS - last step
+    lte_amos_two_scripts(base_path_url, circle)
     # Add CIRCLES specific script generation logic here if needed
     ########################################################## MAKING THE ZIP FILE #############################################################
     if not last:        # several RF files: the zip is made after the last one

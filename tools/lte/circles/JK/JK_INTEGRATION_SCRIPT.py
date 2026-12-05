@@ -130,7 +130,8 @@ set ENodeBFunction=1,AnrFunction=1,AnrFunctionEUtran=1$ anrIntraFreqState 1
 set ENodeBFunction=1,EUtranCellFDD=[^,]*$ alpha 8
 set ENodeBFunction=1,EUtranCellTDD=JK_E_T1_[^,]*$ alpha 10
 set ENodeBFunction=1,EUtranCellTDD=JK_E_T2_[^,]*$ alpha 8
-set Lm=1,FeatureState=CXC4011958$ featureState 1    # Cell Sleep Mode
+# Cell Sleep Mode
+set Lm=1,FeatureState=CXC4011958$ featureState 1
 ####################Volte###################################
 set ENodeBFunction=1,EUtranCellFDD=JK_E_F1_[^,]*$ systemInformationBlock3 nCellChangeHigh=16,nCellChangeMedium=16,qHyst=4,qHystSfHigh=0,qHystSfMedium=0,sIntraSearch=44,sIntraSearchP=44,sIntraSearchQ=0,sIntraSearchv920Active=false,sNonIntraSearch=6,sNonIntraSearchP=16,sNonIntraSearchQ=0,sNonIntraSearchv920Active=false,tEvaluation=240,threshServingLowQ=1000,tHystNormal=240
 set ENodeBFunction=1,EUtranCellFDD=JK_E_F3_[^,]*$ systemInformationBlock3 nCellChangeHigh=16,nCellChangeMedium=16,qHyst=4,qHystSfHigh=0,qHystSfMedium=0,sIntraSearch=44,sIntraSearchP=44,sIntraSearchQ=0,sIntraSearchv920Active=false,sNonIntraSearch=8,sNonIntraSearchP=8,sNonIntraSearchQ=0,sNonIntraSearchv920Active=false,tEvaluation=240,threshServingLowQ=1000,tHystNormal=240
@@ -692,16 +693,25 @@ set ENodeBFunction=1,EUtranCell.DD=[^,]*,GeranFreqGroupRelation=1$ altCsfbTarget
 
 #####ANR#########################
 
-set Lm=1,FeatureState=CXC4010620$ featureState 1    # Anr
+# Anr
+set Lm=1,FeatureState=CXC4010620$ featureState 1
 
-set Lm=1,FeatureState=CXC4011698$ featureState 1    # Coverage-Adapted Load Management
-set Lm=1,FeatureState=CXC4011247$ featureState 0    # SRVCC Handover to UTRAN
-set Lm=1,FeatureState=CXC4011476$ featureState 1    # CarrierAggregation
-set Lm=1,FeatureState=CXC4011664$ featureState 0    # Measurement-Based CSFB Target Selection
-set Lm=1,FeatureState=CXC4012238$ featureState 1    # Delay Tolerant Receiver
-set Lm=1,FeatureState=CXC4012265$ featureState 0    # PIM Detection in Radio
-set Lm=1,FeatureState=CXC4012261$ featureState 1    # Resource-Optimized Uplink Scheduling
-set Lm=1,FeatureState=CXC4012316$ featureState 1    # Evolved Uplink Frequency-Selective Scheduling
+# Coverage-Adapted Load Management
+set Lm=1,FeatureState=CXC4011698$ featureState 1
+# SRVCC Handover to UTRAN
+set Lm=1,FeatureState=CXC4011247$ featureState 0
+# CarrierAggregation
+set Lm=1,FeatureState=CXC4011476$ featureState 1
+# Measurement-Based CSFB Target Selection
+set Lm=1,FeatureState=CXC4011664$ featureState 0
+# Delay Tolerant Receiver
+set Lm=1,FeatureState=CXC4012238$ featureState 1
+# PIM Detection in Radio
+set Lm=1,FeatureState=CXC4012265$ featureState 0
+# Resource-Optimized Uplink Scheduling
+set Lm=1,FeatureState=CXC4012261$ featureState 1
+# Evolved Uplink Frequency-Selective Scheduling
+set Lm=1,FeatureState=CXC4012316$ featureState 1
 
 ########PRB MUTING#########
 
@@ -715,9 +725,12 @@ set ENodeBFunction=1,EUtranCell.DD=[^,]*$ pucchOverdimensioning 0
 set ENodeBFunction=1,EUtranCell.DD=[^,]*$ dlCchAndRefSigBlockActive false
 set ENodeBFunction=1,EUtranCell.DD=[^,]*$ dlCchAndRefSigBoost false
 
-set Lm=1,FeatureState=CXC4011255$ featureState 1    # Downlink Frequency-Selective Scheduling
-set Lm=1,FeatureState=CXC4011074$ featureState 1    # Uplink Frequency-Selective Scheduling
-set Lm=1,FeatureState=CXC4010980$ featureState 1    # Pucch OverDimensioning
+# Downlink Frequency-Selective Scheduling
+set Lm=1,FeatureState=CXC4011255$ featureState 1
+# Uplink Frequency-Selective Scheduling
+set Lm=1,FeatureState=CXC4011074$ featureState 1
+# Pucch OverDimensioning
+set Lm=1,FeatureState=CXC4010980$ featureState 1
 
 
 lt all
@@ -727,7 +740,8 @@ confbd+
 gs+
 
 
-set Lm=1,FeatureState=CXC4010959$ featureState 1    # QoS-Aware Scheduler
+# QoS-Aware Scheduler
+set Lm=1,FeatureState=CXC4010959$ featureState 1
 
 
 set ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ dlResourceAllocationStrategy 1
@@ -755,10 +769,12 @@ $date = `date +%y%m%d_%H%M`
 confb+
 gs+
 st cell
-set Lm=1,FeatureState=CXC4012199$ featureState 1    # ASGH Performance Package
+# ASGH Performance Package
+set Lm=1,FeatureState=CXC4012199$ featureState 1
 set ENodeBFunction=1,SubscriberGroupProfile=1$ bearerTriggerList arp=0,qci=1
 set ENodeBFunction=1,SubscriberGroupProfile=1$ fastACqiReportEnabled true
-set Lm=1,FeatureState=CXC4012485$ featureState 1    # Optimized RRC Connection Release Control
+# Optimized RRC Connection Release Control
+set Lm=1,FeatureState=CXC4012485$ featureState 1
 set ENodeBFunction=1,EUtranCell.DD=[^,]*$ dlMaxRetxRrcReleaseThr 8
 set ENodeBFunction=1,EUtranCell.DD=[^,]*$ tPollRetxRrcReleaseDl 80
 gs-
@@ -791,14 +807,22 @@ gs+
 $date = `date +%y%m%d_%H%M`
 
 
-set Lm=1,FeatureState=CXC4012111$ featureState 1    # Global SCell Evaluation for Carrier Aggregation
-set Lm=1,FeatureState=CXC4012123$ featureState 1    # Automatic SCell Management
-set Lm=1,FeatureState=CXC4012256$ featureState 1    # Atmospheric Duct Interference Reduction
-set Lm=1,FeatureState=CXC4011922$ featureState 1    # Carrier Aggregation FDD-TDD
-set Lm=1,FeatureState=CXC4011666$ featureState 1    # Carrier Aggregation-Aware IFLB
-set Lm=1,FeatureState=CXC4011559$ featureState 1    # Dynamic SCell Selection For Carrier Aggregation
-set Lm=1,FeatureState=CXC4012259$ featureState 1    # VoLTE Optimized Carrier Aggregation
-set Lm=1,FeatureState=CXC4011983$ featureState 1    # Inter-eNodeB Carrier Aggregation
+# Global SCell Evaluation for Carrier Aggregation
+set Lm=1,FeatureState=CXC4012111$ featureState 1
+# Automatic SCell Management
+set Lm=1,FeatureState=CXC4012123$ featureState 1
+# Atmospheric Duct Interference Reduction
+set Lm=1,FeatureState=CXC4012256$ featureState 1
+# Carrier Aggregation FDD-TDD
+set Lm=1,FeatureState=CXC4011922$ featureState 1
+# Carrier Aggregation-Aware IFLB
+set Lm=1,FeatureState=CXC4011666$ featureState 1
+# Dynamic SCell Selection For Carrier Aggregation
+set Lm=1,FeatureState=CXC4011559$ featureState 1
+# VoLTE Optimized Carrier Aggregation
+set Lm=1,FeatureState=CXC4012259$ featureState 1
+# Inter-eNodeB Carrier Aggregation
+set Lm=1,FeatureState=CXC4011983$ featureState 1
 
 set ENodeBFunction=1,CarrierAggregationFunction=1$ caRateAdjustCoeff 5
 set ENodeBFunction=1,CarrierAggregationFunction=1$ waitForCaOpportunity 2000
@@ -1029,188 +1053,363 @@ set ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ ulMaxHARQTxQci 
 set ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ measReportConfigParams a1ThresholdRsrpPrimOffset=2,a1ThresholdRsrpSecOffset=0,a1ThresholdRsrqPrimOffset=0,a1ThresholdRsrqSecOffset=0,a2ThresholdRsrpPrimOffset=2,a2ThresholdRsrpSecOffset=0,a2ThresholdRsrqPrimOffset=0,a2ThresholdRsrqSecOffset=0,a3InterOffsetAdjustmentRsrp=0,a3InterOffsetAdjustmentRsrq=0,a3IntraOffsetAdjustmentRsrp=0,a3IntraOffsetAdjustmentRsrq=0,a5Threshold1RsrpOffset=2,a5Threshold1RsrqOffset=0,a5Threshold2RsrpOffset=2,a5Threshold2RsrqOffset=0,b2Threshold1RsrpCdma2000Offset=0,b2Threshold1RsrpGeranOffset=0,b2Threshold1RsrpUtraOffset=3,b2Threshold1RsrqCdma2000Offset=0,b2Threshold1RsrqGeranOffset=0,b2Threshold1RsrqUtraOffset=0,b2Threshold2Cdma2000Offset=0,b2Threshold2EcNoUtraOffset=0,b2Threshold2GeranOffset=0,b2Threshold2RscpUtraOffset=0,offsetPerQciPrio=0,timeToTriggerInterA3=-1,timeToTriggerInterA3Rsrq=-1,timeToTriggerIntraA3=-1
 set ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ harqPriority 1
 set ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ dlMaxHARQTxQci 7
-set Lm=1,FeatureState=CXC4010319$ featureState 1    # Interference  Rejection Combining
-set Lm=1,FeatureState=CXC4010320$ featureState 1    # AdvCellSup
-set Lm=1,FeatureState=CXC4010511$ featureState 0    # Ue throughput based mobility to Wi-Fi
-set Lm=1,FeatureState=CXC4010512$ featureState 1    # Best Neighbor Relations for WCDMA IRAT Offload
-set Lm=1,FeatureState=CXC4010609$ featureState 1    # Dual-Antenna Downlink Performance Package
-set Lm=1,FeatureState=CXC4010613$ featureState 1    # Data Forwarding at Intra-LTE Handover
-set Lm=1,FeatureState=CXC4010616$ featureState 1    # WCDMA Session Continuity Coverage-Triggered
-set Lm=1,FeatureState=CXC4010618$ featureState 1    # GERAN Session Continuity Coverage-Triggered
-set Lm=1,FeatureState=CXC4010717$ featureState 1    # PmInitiatedUeMeasurements
-set Lm=1,FeatureState=CXC4010723$ featureState 1    # Multiple Radio Bearers per User
-set Lm=1,FeatureState=CXC4010770$ featureState 1    # Inter-Frequency Session Continuity Coverage-Triggered
-set Lm=1,FeatureState=CXC4010841$ featureState 1    # Cell ID Based Location Support
-set Lm=1,FeatureState=CXC4010856$ featureState 1    # RbsEventStreamer
-set Lm=1,FeatureState=CXC4010912$ featureState 1    # Efficient DRX/DTX for Connected UE
-set Lm=1,FeatureState=CXC4010949$ featureState 1    # CS Fallback for Dual-Radio UEs
-set Lm=1,FeatureState=CXC4010956$ featureState 1    # CS Fallback to GERAN and UTRAN
-set Lm=1,FeatureState=CXC4010961$ featureState 1    # RLC in Unacknowledged Mode
-set Lm=1,FeatureState=CXC4010962$ featureState 1    # OTDOA Support in SUPL environment
-set Lm=1,FeatureState=CXC4010963$ featureState 1    # A-GPS User Plane Location Support
-set Lm=1,FeatureState=CXC4010964$ featureState 1    # Enhanced Cell ID User Plane Location Support
-set Lm=1,FeatureState=CXC4010967$ featureState 1    # Maximum Cell Range
-set Lm=1,FeatureState=CXC4010973$ featureState 1    # Redirect with System Information
-set Lm=1,FeatureState=CXC4010974$ featureState 1    # Coverage-Triggered Inter-Frequency Handover
-set Lm=1,FeatureState=CXC4010990$ featureState 1    # Robust Header Compression
-set Lm=1,FeatureState=CXC4011011$ featureState 1    # WCDMA IRAT handover coverage triggered
-set Lm=1,FeatureState=CXC4011018$ featureState 1    # Mixed Mode Radio LTE
-set Lm=1,FeatureState=CXC4011033$ featureState 1    # Minimum Rate Proportional Fair Scheduler
-set Lm=1,FeatureState=CXC4011034$ featureState 1    # Emergency Call Handling for CS Fallback
-set Lm=1,FeatureState=CXC4011050$ featureState 1    # TCP Optimization
-set Lm=1,FeatureState=CXC4011055$ featureState 1    # Limited Service Mode Emergency Call Support
-set Lm=1,FeatureState=CXC4011057$ featureState 1    # End-User Bitrate Shaping
-set Lm=1,FeatureState=CXC4011059$ featureState 1    # Service triggered mobility
-set Lm=1,FeatureState=CXC4011061$ featureState 1    # Dynamic QoS Modification
-set Lm=1,FeatureState=CXC4011062$ featureState 0    # Differentiated Admission Control
-set Lm=1,FeatureState=CXC4011063$ featureState 1    # Subscriber triggered mobility
-set Lm=1,FeatureState=CXC4011064$ featureState 1    # Delay-Based Scheduling and Grant Estimation
+# Interference  Rejection Combining
+set Lm=1,FeatureState=CXC4010319$ featureState 1
+# AdvCellSup
+set Lm=1,FeatureState=CXC4010320$ featureState 1
+# Ue throughput based mobility to Wi-Fi
+set Lm=1,FeatureState=CXC4010511$ featureState 0
+# Best Neighbor Relations for WCDMA IRAT Offload
+set Lm=1,FeatureState=CXC4010512$ featureState 1
+# Dual-Antenna Downlink Performance Package
+set Lm=1,FeatureState=CXC4010609$ featureState 1
+# Data Forwarding at Intra-LTE Handover
+set Lm=1,FeatureState=CXC4010613$ featureState 1
+# WCDMA Session Continuity Coverage-Triggered
+set Lm=1,FeatureState=CXC4010616$ featureState 1
+# GERAN Session Continuity Coverage-Triggered
+set Lm=1,FeatureState=CXC4010618$ featureState 1
+# PmInitiatedUeMeasurements
+set Lm=1,FeatureState=CXC4010717$ featureState 1
+# Multiple Radio Bearers per User
+set Lm=1,FeatureState=CXC4010723$ featureState 1
+# Inter-Frequency Session Continuity Coverage-Triggered
+set Lm=1,FeatureState=CXC4010770$ featureState 1
+# Cell ID Based Location Support
+set Lm=1,FeatureState=CXC4010841$ featureState 1
+# RbsEventStreamer
+set Lm=1,FeatureState=CXC4010856$ featureState 1
+# Efficient DRX/DTX for Connected UE
+set Lm=1,FeatureState=CXC4010912$ featureState 1
+# CS Fallback for Dual-Radio UEs
+set Lm=1,FeatureState=CXC4010949$ featureState 1
+# CS Fallback to GERAN and UTRAN
+set Lm=1,FeatureState=CXC4010956$ featureState 1
+# RLC in Unacknowledged Mode
+set Lm=1,FeatureState=CXC4010961$ featureState 1
+# OTDOA Support in SUPL environment
+set Lm=1,FeatureState=CXC4010962$ featureState 1
+# A-GPS User Plane Location Support
+set Lm=1,FeatureState=CXC4010963$ featureState 1
+# Enhanced Cell ID User Plane Location Support
+set Lm=1,FeatureState=CXC4010964$ featureState 1
+# Maximum Cell Range
+set Lm=1,FeatureState=CXC4010967$ featureState 1
+# Redirect with System Information
+set Lm=1,FeatureState=CXC4010973$ featureState 1
+# Coverage-Triggered Inter-Frequency Handover
+set Lm=1,FeatureState=CXC4010974$ featureState 1
+# Robust Header Compression
+set Lm=1,FeatureState=CXC4010990$ featureState 1
+# WCDMA IRAT handover coverage triggered
+set Lm=1,FeatureState=CXC4011011$ featureState 1
+# Mixed Mode Radio LTE
+set Lm=1,FeatureState=CXC4011018$ featureState 1
+# Minimum Rate Proportional Fair Scheduler
+set Lm=1,FeatureState=CXC4011033$ featureState 1
+# Emergency Call Handling for CS Fallback
+set Lm=1,FeatureState=CXC4011034$ featureState 1
+# TCP Optimization
+set Lm=1,FeatureState=CXC4011050$ featureState 1
+# Limited Service Mode Emergency Call Support
+set Lm=1,FeatureState=CXC4011055$ featureState 1
+# End-User Bitrate Shaping
+set Lm=1,FeatureState=CXC4011057$ featureState 1
+# Service triggered mobility
+set Lm=1,FeatureState=CXC4011059$ featureState 1
+# Dynamic QoS Modification
+set Lm=1,FeatureState=CXC4011061$ featureState 1
+# Differentiated Admission Control
+set Lm=1,FeatureState=CXC4011062$ featureState 0
+# Subscriber triggered mobility
+set Lm=1,FeatureState=CXC4011063$ featureState 1
+# Delay-Based Scheduling and Grant Estimation
+set Lm=1,FeatureState=CXC4011064$ featureState 1
 set Lm=1,FeatureState=CXC4011065$ featureState 0
-set Lm=1,FeatureState=CXC4011067$ featureState 1    # A-GPS Control Plane Location Support
-set Lm=1,FeatureState=CXC4011068$ featureState 1    # OTDOA Control Plane Location Support
-set Lm=1,FeatureState=CXC4011069$ featureState 1    # Enhanced Cell ID Control Plane Location Support
-set Lm=1,FeatureState=CXC4011072$ featureState 1    # Uplink-Triggered Inter-Frequency Mobility
-set Lm=1,FeatureState=CXC4011075$ featureState 1    # Packet Forwarding at S1 Handover
-set Lm=1,FeatureState=CXC4011155$ featureState 1    # Subscriber triggered mobility
-set Lm=1,FeatureState=CXC4011157$ featureState 1    # HoOscCtrlUE
-set Lm=1,FeatureState=CXC4011163$ featureState 1    # Operator Defined QCI
-set Lm=1,FeatureState=CXC4011183$ featureState 1    # Pci
-set Lm=1,FeatureState=CXC4011245$ featureState 1    # Enhanced Cell Id in Traces
-set Lm=1,FeatureState=CXC4011246$ featureState 1    # Automated RACH Root Sequence Allocation
-set Lm=1,FeatureState=CXC4011251$ featureState 1    # Relative Priority Scheduling
-set Lm=1,FeatureState=CXC4011252$ featureState 1    # Public Warning System
-set Lm=1,FeatureState=CXC4011253$ featureState 1    # TTI Bundling
-set Lm=1,FeatureState=CXC4011256$ featureState 1    # High speed UE
-set Lm=1,FeatureState=CXC4011258$ featureState 1    # Variable SR and CQI Periodicity
-set Lm=1,FeatureState=CXC4011317$ featureState 1    # 6 Cell Support
-set Lm=1,FeatureState=CXC4011319$ featureState 1    # Inter-Frequency Load Balancing
-set Lm=1,FeatureState=CXC4011327$ featureState 1    # Service Specific DRX
-set Lm=1,FeatureState=CXC4011345$ featureState 1    # Mobility Control at Poor Coverage
-set Lm=1,FeatureState=CXC4011346$ featureState 0    # SRVCC Handover to GERAN
-set Lm=1,FeatureState=CXC4011366$ featureState 1    # Multi-Target RRC Connection Re-Establishment
-set Lm=1,FeatureState=CXC4011370$ featureState 1    # Best Neighbor Relations for Intra-LTE Load Management
-set Lm=1,FeatureState=CXC4011373$ featureState 1    # Automated Cell Capacity Estimation
-set Lm=1,FeatureState=CXC4011376$ featureState 1    # Automated Mobility Optimization
-set Lm=1,FeatureState=CXC4011378$ featureState 1    # Service Cell Soft Lock
-set Lm=1,FeatureState=CXC4011422$ featureState 1    # Antenna System Monitoring
-set Lm=1,FeatureState=CXC4011427$ featureState 1    # 4x2 Quad Antenna Downlink
-set Lm=1,FeatureState=CXC4011443$ featureState 1    # Intra-LTE Inter-Mode Handover
-set Lm=1,FeatureState=CXC4011479$ featureState 1    # S-GW Relocation at X2 Handover
-set Lm=1,FeatureState=CXC4011485$ featureState 1    # Multiple Frequency Band Indicators
-set Lm=1,FeatureState=CXC4011618$ featureState 1    # SIB16 Time Information Broadcast
-set Lm=1,FeatureState=CXC4011663$ featureState 0    # PSHO-Based CS Fallback to UTRAN
-set Lm=1,FeatureState=CXC4011667$ featureState 1    # 4x4 Quad Antenna Downlink
-set Lm=1,FeatureState=CXC4011699$ featureState 1    # Overlaid Cell Detection
-set Lm=1,FeatureState=CXC4011710$ featureState 1    # RAN Grand Master
-set Lm=1,FeatureState=CXC4011711$ featureState 1    # Priority Paging
-set Lm=1,FeatureState=CXC4011713$ featureState 1    # Dynamic Load Control
-set Lm=1,FeatureState=CXC4011715$ featureState 1    # Prescheduling in UL
-set Lm=1,FeatureState=CXC4011716$ featureState 1    # PRS Management OTDOA
+# A-GPS Control Plane Location Support
+set Lm=1,FeatureState=CXC4011067$ featureState 1
+# OTDOA Control Plane Location Support
+set Lm=1,FeatureState=CXC4011068$ featureState 1
+# Enhanced Cell ID Control Plane Location Support
+set Lm=1,FeatureState=CXC4011069$ featureState 1
+# Uplink-Triggered Inter-Frequency Mobility
+set Lm=1,FeatureState=CXC4011072$ featureState 1
+# Packet Forwarding at S1 Handover
+set Lm=1,FeatureState=CXC4011075$ featureState 1
+# Subscriber triggered mobility
+set Lm=1,FeatureState=CXC4011155$ featureState 1
+# HoOscCtrlUE
+set Lm=1,FeatureState=CXC4011157$ featureState 1
+# Operator Defined QCI
+set Lm=1,FeatureState=CXC4011163$ featureState 1
+# Pci
+set Lm=1,FeatureState=CXC4011183$ featureState 1
+# Enhanced Cell Id in Traces
+set Lm=1,FeatureState=CXC4011245$ featureState 1
+# Automated RACH Root Sequence Allocation
+set Lm=1,FeatureState=CXC4011246$ featureState 1
+# Relative Priority Scheduling
+set Lm=1,FeatureState=CXC4011251$ featureState 1
+# Public Warning System
+set Lm=1,FeatureState=CXC4011252$ featureState 1
+# TTI Bundling
+set Lm=1,FeatureState=CXC4011253$ featureState 1
+# High speed UE
+set Lm=1,FeatureState=CXC4011256$ featureState 1
+# Variable SR and CQI Periodicity
+set Lm=1,FeatureState=CXC4011258$ featureState 1
+# 6 Cell Support
+set Lm=1,FeatureState=CXC4011317$ featureState 1
+# Inter-Frequency Load Balancing
+set Lm=1,FeatureState=CXC4011319$ featureState 1
+# Service Specific DRX
+set Lm=1,FeatureState=CXC4011327$ featureState 1
+# Mobility Control at Poor Coverage
+set Lm=1,FeatureState=CXC4011345$ featureState 1
+# SRVCC Handover to GERAN
+set Lm=1,FeatureState=CXC4011346$ featureState 0
+# Multi-Target RRC Connection Re-Establishment
+set Lm=1,FeatureState=CXC4011366$ featureState 1
+# Best Neighbor Relations for Intra-LTE Load Management
+set Lm=1,FeatureState=CXC4011370$ featureState 1
+# Automated Cell Capacity Estimation
+set Lm=1,FeatureState=CXC4011373$ featureState 1
+# Automated Mobility Optimization
+set Lm=1,FeatureState=CXC4011376$ featureState 1
+# Service Cell Soft Lock
+set Lm=1,FeatureState=CXC4011378$ featureState 1
+# Antenna System Monitoring
+set Lm=1,FeatureState=CXC4011422$ featureState 1
+# 4x2 Quad Antenna Downlink
+set Lm=1,FeatureState=CXC4011427$ featureState 1
+# Intra-LTE Inter-Mode Handover
+set Lm=1,FeatureState=CXC4011443$ featureState 1
+# S-GW Relocation at X2 Handover
+set Lm=1,FeatureState=CXC4011479$ featureState 1
+# Multiple Frequency Band Indicators
+set Lm=1,FeatureState=CXC4011485$ featureState 1
+# SIB16 Time Information Broadcast
+set Lm=1,FeatureState=CXC4011618$ featureState 1
+# PSHO-Based CS Fallback to UTRAN
+set Lm=1,FeatureState=CXC4011663$ featureState 0
+# 4x4 Quad Antenna Downlink
+set Lm=1,FeatureState=CXC4011667$ featureState 1
+# Overlaid Cell Detection
+set Lm=1,FeatureState=CXC4011699$ featureState 1
+# RAN Grand Master
+set Lm=1,FeatureState=CXC4011710$ featureState 1
+# Priority Paging
+set Lm=1,FeatureState=CXC4011711$ featureState 1
+# Dynamic Load Control
+set Lm=1,FeatureState=CXC4011713$ featureState 1
+# Prescheduling in UL
+set Lm=1,FeatureState=CXC4011715$ featureState 1
+# PRS Management OTDOA
+set Lm=1,FeatureState=CXC4011716$ featureState 1
 set Lm=1,FeatureState=CXC4011809$ featureState 0
-set Lm=1,FeatureState=CXC4011810$ featureState 1    # Non-planned PCI Range
-set Lm=1,FeatureState=CXC4011811$ featureState 1    # MME Overload Control
-set Lm=1,FeatureState=CXC4011814$ featureState 1    # Admission Triggered Offload
-set Lm=1,FeatureState=CXC4011815$ featureState 1    # Multi-Layer Service-Triggered Mobility
+# Non-planned PCI Range
+set Lm=1,FeatureState=CXC4011810$ featureState 1
+# MME Overload Control
+set Lm=1,FeatureState=CXC4011811$ featureState 1
+# Admission Triggered Offload
+set Lm=1,FeatureState=CXC4011814$ featureState 1
+# Multi-Layer Service-Triggered Mobility
+set Lm=1,FeatureState=CXC4011815$ featureState 1
 set Lm=1,FeatureState=CXC4011817$ featureState 0
-set Lm=1,FeatureState=CXC4011820$ featureState 1    # Uplink Interference Reporting
+# Uplink Interference Reporting
+set Lm=1,FeatureState=CXC4011820$ featureState 1
 set Lm=1,FeatureState=CXC4011823$ featureState 0
-set Lm=1,FeatureState=CXC4011910$ featureState 1    # CQI and PUSCH SINR and Received Power in Traces
-set Lm=1,FeatureState=CXC4011918$ featureState 1    # Service Specific Inactivity Timer
-set Lm=1,FeatureState=CXC4011933$ featureState 1    # UE Location at Release
-set Lm=1,FeatureState=CXC4011937$ featureState 1    # Dynamic Random Access Backoff
-set Lm=1,FeatureState=CXC4011938$ featureState 1    # Prioritized SR Scheduling
-set Lm=1,FeatureState=CXC4011939$ featureState 1    # Release Inactive UE at High Load Handover
-set Lm=1,FeatureState=CXC4011940$ featureState 1    # Dynamic UE Admission Control
-set Lm=1,FeatureState=CXC4011941$ featureState 1    # Inactivity-Triggered PUCCH Release at High Load
-set Lm=1,FeatureState=CXC4011942$ featureState 1    # Prioritization of VoLTE in Access Barring
-set Lm=1,FeatureState=CXC4011951$ featureState 1    # Differentiated UE Handling
-set Lm=1,FeatureState=CXC4011955$ featureState 1    # Dynamic Pucch
-set Lm=1,FeatureState=CXC4011967$ featureState 1    # Advanced Differentiation For Resource Fair Scheduling
-set Lm=1,FeatureState=CXC4011975$ featureState 1    # UE-Assisted Adaptive DRX
-set Lm=1,FeatureState=CXC4011982$ featureState 1    # Multi Clustered PUSCH
-set Lm=1,FeatureState=CXC4011991$ featureState 1    # UE-Assisted Signaling Reduction
-set Lm=1,FeatureState=CXC4011999$ featureState 1    # MinimizationOfDriveTests
-set Lm=1,FeatureState=CXC4012002$ featureState 0    # Network-Assisted CRS Interference Cancellation
-set Lm=1,FeatureState=CXC4012003$ featureState 1    # Uplink Scheduling Control for Out-of-Coverage UEs
-set Lm=1,FeatureState=CXC4012015$ featureState 1    # Mixed Mode Baseband LTE
-set Lm=1,FeatureState=CXC4012018$ featureState 1    # Adaptive RLC Poll-Retransmission
-set Lm=1,FeatureState=CXC4012022$ featureState 1    # Transport Path Characteristics Monitoring
-set Lm=1,FeatureState=CXC4012043$ featureState 0    # Coverage for Low Complexity UE
-set Lm=1,FeatureState=CXC4040004$ featureState 1    # IPSec
-set Lm=1,FeatureState=CXC4040005$ featureState 1    # Egress Traffic Shaping
-set Lm=1,FeatureState=CXC4040007$ featureState 1    # PTP Slave for Frequency Synchronization
-set Lm=1,FeatureState=CXC4040008$ featureState 1    # PTP Slave for Time and Phase Synchronization
-set Lm=1,FeatureState=CXC4040009$ featureState 1    # Two-Way Active Measurement Protocol Responder
-set Lm=1,FeatureState=CXC4040010$ featureState 1    # Real Time Security Event Logging
-set Lm=1,FeatureState=CXC4040011$ featureState 1    # Synchronous Ethernet
+# CQI and PUSCH SINR and Received Power in Traces
+set Lm=1,FeatureState=CXC4011910$ featureState 1
+# Service Specific Inactivity Timer
+set Lm=1,FeatureState=CXC4011918$ featureState 1
+# UE Location at Release
+set Lm=1,FeatureState=CXC4011933$ featureState 1
+# Dynamic Random Access Backoff
+set Lm=1,FeatureState=CXC4011937$ featureState 1
+# Prioritized SR Scheduling
+set Lm=1,FeatureState=CXC4011938$ featureState 1
+# Release Inactive UE at High Load Handover
+set Lm=1,FeatureState=CXC4011939$ featureState 1
+# Dynamic UE Admission Control
+set Lm=1,FeatureState=CXC4011940$ featureState 1
+# Inactivity-Triggered PUCCH Release at High Load
+set Lm=1,FeatureState=CXC4011941$ featureState 1
+# Prioritization of VoLTE in Access Barring
+set Lm=1,FeatureState=CXC4011942$ featureState 1
+# Differentiated UE Handling
+set Lm=1,FeatureState=CXC4011951$ featureState 1
+# Dynamic Pucch
+set Lm=1,FeatureState=CXC4011955$ featureState 1
+# Advanced Differentiation For Resource Fair Scheduling
+set Lm=1,FeatureState=CXC4011967$ featureState 1
+# UE-Assisted Adaptive DRX
+set Lm=1,FeatureState=CXC4011975$ featureState 1
+# Multi Clustered PUSCH
+set Lm=1,FeatureState=CXC4011982$ featureState 1
+# UE-Assisted Signaling Reduction
+set Lm=1,FeatureState=CXC4011991$ featureState 1
+# MinimizationOfDriveTests
+set Lm=1,FeatureState=CXC4011999$ featureState 1
+# Network-Assisted CRS Interference Cancellation
+set Lm=1,FeatureState=CXC4012002$ featureState 0
+# Uplink Scheduling Control for Out-of-Coverage UEs
+set Lm=1,FeatureState=CXC4012003$ featureState 1
+# Mixed Mode Baseband LTE
+set Lm=1,FeatureState=CXC4012015$ featureState 1
+# Adaptive RLC Poll-Retransmission
+set Lm=1,FeatureState=CXC4012018$ featureState 1
+# Transport Path Characteristics Monitoring
+set Lm=1,FeatureState=CXC4012022$ featureState 1
+# Coverage for Low Complexity UE
+set Lm=1,FeatureState=CXC4012043$ featureState 0
+# IPSec
+set Lm=1,FeatureState=CXC4040004$ featureState 1
+# Egress Traffic Shaping
+set Lm=1,FeatureState=CXC4040005$ featureState 1
+# PTP Slave for Frequency Synchronization
+set Lm=1,FeatureState=CXC4040007$ featureState 1
+# PTP Slave for Time and Phase Synchronization
+set Lm=1,FeatureState=CXC4040008$ featureState 1
+# Two-Way Active Measurement Protocol Responder
+set Lm=1,FeatureState=CXC4040009$ featureState 1
+# Real Time Security Event Logging
+set Lm=1,FeatureState=CXC4040010$ featureState 1
+# Synchronous Ethernet
+set Lm=1,FeatureState=CXC4040011$ featureState 1
 set Lm=1,FeatureState=CXC4040013$ featureState 0
-set Lm=1,FeatureState=CXC4040014$ featureState 1    # Ethernet OAM Service
-set Lm=1,FeatureState=CXC4040016$ featureState 1    # Two-Way Active Measurement Protocol Initiator
-set Lm=1,FeatureState=CXC4010960$ featureState 1    # Shared LTE RAN
-set Lm=1,FeatureState=CXC4011242$ featureState 0    # Transmit Data Cloning
-set Lm=1,FeatureState=CXC4011056$ featureState 1    # Quad Antenna Uplink Performance Package
-set Lm=1,FeatureState=CXC4011254$ featureState 0    # Octal Antenna Uplink Performance Package
-set Lm=1,FeatureState=CXC4011262$ featureState 0    # Dual Layer Beamforming Performance Package
-set Lm=1,FeatureState=CXC4011264$ featureState 0    # Single Layer Beamforming Performance Package
-set Lm=1,FeatureState=CXC4011326$ featureState 0    # TM7 Mode Switching
-set Lm=1,FeatureState=CXC4011356$ featureState 1    # 7-12 Cell Support
-set Lm=1,FeatureState=CXC4011368$ featureState 0    # Combined Cell
-set Lm=1,FeatureState=CXC4011372$ featureState 1    # LPPa-based E-CID Support
-set Lm=1,FeatureState=CXC4011444$ featureState 1    # Uplink Coordinated Multi-Point Reception
-set Lm=1,FeatureState=CXC4011477$ featureState 1    # Service Specific Load Management
-set Lm=1,FeatureState=CXC4011478$ featureState 0    # InterRatOffloadToUtran
-set Lm=1,FeatureState=CXC4011481$ featureState 1    # Lppa-based OTDOA Support
-set Lm=1,FeatureState=CXC4011482$ featureState 1    # Enhanced PDCCH Link Adaptation
+# Ethernet OAM Service
+set Lm=1,FeatureState=CXC4040014$ featureState 1
+# Two-Way Active Measurement Protocol Initiator
+set Lm=1,FeatureState=CXC4040016$ featureState 1
+# Shared LTE RAN
+set Lm=1,FeatureState=CXC4010960$ featureState 1
+# Transmit Data Cloning
+set Lm=1,FeatureState=CXC4011242$ featureState 0
+# Quad Antenna Uplink Performance Package
+set Lm=1,FeatureState=CXC4011056$ featureState 1
+# Octal Antenna Uplink Performance Package
+set Lm=1,FeatureState=CXC4011254$ featureState 0
+# Dual Layer Beamforming Performance Package
+set Lm=1,FeatureState=CXC4011262$ featureState 0
+# Single Layer Beamforming Performance Package
+set Lm=1,FeatureState=CXC4011264$ featureState 0
+# TM7 Mode Switching
+set Lm=1,FeatureState=CXC4011326$ featureState 0
+# 7-12 Cell Support
+set Lm=1,FeatureState=CXC4011356$ featureState 1
+# Combined Cell
+set Lm=1,FeatureState=CXC4011368$ featureState 0
+# LPPa-based E-CID Support
+set Lm=1,FeatureState=CXC4011372$ featureState 1
+# Uplink Coordinated Multi-Point Reception
+set Lm=1,FeatureState=CXC4011444$ featureState 1
+# Service Specific Load Management
+set Lm=1,FeatureState=CXC4011477$ featureState 1
+# InterRatOffloadToUtran
+set Lm=1,FeatureState=CXC4011478$ featureState 0
+# Lppa-based OTDOA Support
+set Lm=1,FeatureState=CXC4011481$ featureState 1
+# Enhanced PDCCH Link Adaptation
+set Lm=1,FeatureState=CXC4011482$ featureState 1
 set Lm=1,FeatureState=CXC4011512$ featureState 0
-set Lm=1,FeatureState=CXC4011515$ featureState 1    # PDCCH Power Boost
-set Lm=1,FeatureState=CXC4011554$ featureState 0    # IFLB Activation Threshold
-set Lm=1,FeatureState=CXC4011557$ featureState 0    # Inter-Frequency Offload
-set Lm=1,FeatureState=CXC4011736$ featureState 0    # Service or Priority-Triggered Inter-Frequency Handover
-set Lm=1,FeatureState=CXC4011804$ featureState 0    # Inter-Frequency OTDOA
-set Lm=1,FeatureState=CXC4011807$ featureState 0    # Load-Based Access Barring
-set Lm=1,FeatureState=CXC4011808$ featureState 1    # MIMO Sleep Mode
-set Lm=1,FeatureState=CXC4011840$ featureState 0    # TM9 8x2 Octal Antenna Downlink Performance Package
-set Lm=1,FeatureState=CXC4011842$ featureState 0    # PsiCoverage
-set Lm=1,FeatureState=CXC4011911$ featureState 0    # UE Throughput-Aware IFLB
-set Lm=1,FeatureState=CXC4011913$ featureState 0    # Downlink Coordinated Multi-Point
-set Lm=1,FeatureState=CXC4011914$ featureState 1    # VoLTE Frequency Hopping
-set Lm=1,FeatureState=CXC4011917$ featureState 1    # Support for 13-18 cells in single eNodeB
-set Lm=1,FeatureState=CXC4011943$ featureState 0    # Uplink Multiuser MIMO
-set Lm=1,FeatureState=CXC4011946$ featureState 1    # 64-QAM Uplink
-set Lm=1,FeatureState=CXC4011966$ featureState 0    # Limited Uplink Aware IFLB
-set Lm=1,FeatureState=CXC4011969$ featureState 1    # 256-QAM Downlink
-set Lm=1,FeatureState=CXC4011996$ featureState 0    # TM8 Mode Switching
-set Lm=1,FeatureState=CXC4010614$ featureState 0    # CDMA2000 Session Continuity Coverage-Triggered
-set Lm=1,FeatureState=CXC4011266$ featureState 0    # Coverage Triggered TD-SCDMA Session Continuity
-set Lm=1,FeatureState=CXC4011365$ featureState 0    # LTE Broadcast
-set Lm=1,FeatureState=CXC4011377$ featureState 0    # CS Fallback to CDMA 1X
-set Lm=1,FeatureState=CXC4011513$ featureState 0    # Enhanced CS Fallback to CDMA 1X
-set Lm=1,FeatureState=CXC4011555$ featureState 0    # Internal MCE
-set Lm=1,FeatureState=CXC4011558$ featureState 0    # MBMS Multi-Carrier Support
-set Lm=1,FeatureState=CXC4011567$ featureState 0    # SUPPLEMENTARY DL ONLY CELL
-set Lm=1,FeatureState=CXC4011613$ featureState 0    # Internal 1
-set Lm=1,FeatureState=CXC4011930$ featureState 1    # FDD and TDD on Same eNodeB
-set Lm=1,FeatureState=CXC4011649$ featureState 0    # OSPFv2
-set Lm=1,FeatureState=CXC4011665$ featureState 0    # SRVCC Handover to CDMA 1X
-set Lm=1,FeatureState=CXC4011712$ featureState 0    # Feicic With X2 Assistance
-set Lm=1,FeatureState=CXC4011812$ featureState 0    # MeasBasedSCellSelection
+# PDCCH Power Boost
+set Lm=1,FeatureState=CXC4011515$ featureState 1
+# IFLB Activation Threshold
+set Lm=1,FeatureState=CXC4011554$ featureState 0
+# Inter-Frequency Offload
+set Lm=1,FeatureState=CXC4011557$ featureState 0
+# Service or Priority-Triggered Inter-Frequency Handover
+set Lm=1,FeatureState=CXC4011736$ featureState 0
+# Inter-Frequency OTDOA
+set Lm=1,FeatureState=CXC4011804$ featureState 0
+# Load-Based Access Barring
+set Lm=1,FeatureState=CXC4011807$ featureState 0
+# MIMO Sleep Mode
+set Lm=1,FeatureState=CXC4011808$ featureState 1
+# TM9 8x2 Octal Antenna Downlink Performance Package
+set Lm=1,FeatureState=CXC4011840$ featureState 0
+# PsiCoverage
+set Lm=1,FeatureState=CXC4011842$ featureState 0
+# UE Throughput-Aware IFLB
+set Lm=1,FeatureState=CXC4011911$ featureState 0
+# Downlink Coordinated Multi-Point
+set Lm=1,FeatureState=CXC4011913$ featureState 0
+# VoLTE Frequency Hopping
+set Lm=1,FeatureState=CXC4011914$ featureState 1
+# Support for 13-18 cells in single eNodeB
+set Lm=1,FeatureState=CXC4011917$ featureState 1
+# Uplink Multiuser MIMO
+set Lm=1,FeatureState=CXC4011943$ featureState 0
+# 64-QAM Uplink
+set Lm=1,FeatureState=CXC4011946$ featureState 1
+# Limited Uplink Aware IFLB
+set Lm=1,FeatureState=CXC4011966$ featureState 0
+# 256-QAM Downlink
+set Lm=1,FeatureState=CXC4011969$ featureState 1
+# TM8 Mode Switching
+set Lm=1,FeatureState=CXC4011996$ featureState 0
+# CDMA2000 Session Continuity Coverage-Triggered
+set Lm=1,FeatureState=CXC4010614$ featureState 0
+# Coverage Triggered TD-SCDMA Session Continuity
+set Lm=1,FeatureState=CXC4011266$ featureState 0
+# LTE Broadcast
+set Lm=1,FeatureState=CXC4011365$ featureState 0
+# CS Fallback to CDMA 1X
+set Lm=1,FeatureState=CXC4011377$ featureState 0
+# Enhanced CS Fallback to CDMA 1X
+set Lm=1,FeatureState=CXC4011513$ featureState 0
+# Internal MCE
+set Lm=1,FeatureState=CXC4011555$ featureState 0
+# MBMS Multi-Carrier Support
+set Lm=1,FeatureState=CXC4011558$ featureState 0
+# SUPPLEMENTARY DL ONLY CELL
+set Lm=1,FeatureState=CXC4011567$ featureState 0
+# Internal 1
+set Lm=1,FeatureState=CXC4011613$ featureState 0
+# FDD and TDD on Same eNodeB
+set Lm=1,FeatureState=CXC4011930$ featureState 1
+# OSPFv2
+set Lm=1,FeatureState=CXC4011649$ featureState 0
+# SRVCC Handover to CDMA 1X
+set Lm=1,FeatureState=CXC4011665$ featureState 0
+# Feicic With X2 Assistance
+set Lm=1,FeatureState=CXC4011712$ featureState 0
+# MeasBasedSCellSelection
+set Lm=1,FeatureState=CXC4011812$ featureState 0
 set Lm=1,FeatureState=CXC4011822$ featureState 0
-set Lm=1,FeatureState=CXC4011838$ featureState 0    # 10GE Port Capability
-set Lm=1,FeatureState=CXC4011915$ featureState 1    # Multiple Ethernet Ports
-set Lm=1,FeatureState=CXC4011931$ featureState 0    # Test of framework for optional PM Events
-set Lm=1,FeatureState=CXC4011932$ featureState 0    # Test of framework for optional PM Event parameters
-set Lm=1,FeatureState=CXC4011944$ featureState 0    # Load-Based Distribution at Release
-set Lm=1,FeatureState=CXC4011980$ featureState 0    # 4CC DL Carrier Aggregation Extension
-set Lm=1,FeatureState=CXC4011981$ featureState 0    # 5CC DL Carrier Aggregation Extension
-set Lm=1,FeatureState=CXC4011984$ featureState 0    # Ericsson Lean Carrier
-set Lm=1,FeatureState=CXC4012012$ featureState 0    # Autoconfiguration of LTE Broadcast Subframes
-set Lm=1,FeatureState=CXC4012013$ featureState 0    # Coverage for Reduced Capability UE
-set Lm=1,FeatureState=CXC4012019$ featureState 0    # Resource Partitioning
-set Lm=1,FeatureState=CXC4012023$ featureState 0    # UpPTS Interference Reporting
-set Lm=1,FeatureState=CXC4012034$ featureState 0    # Elastic RAN
-set Lm=1,FeatureState=CXC4011060$ featureState 1    # Dynamic GBR Admission Control
-set Lm=1,FeatureState=CXC4011813$ featureState 1    # PHICH Group Spreading
-set Lm=1,FeatureState=CXC4012070$ featureState 1    # Service-Specific HARQ
+# 10GE Port Capability
+set Lm=1,FeatureState=CXC4011838$ featureState 0
+# Multiple Ethernet Ports
+set Lm=1,FeatureState=CXC4011915$ featureState 1
+# Test of framework for optional PM Events
+set Lm=1,FeatureState=CXC4011931$ featureState 0
+# Test of framework for optional PM Event parameters
+set Lm=1,FeatureState=CXC4011932$ featureState 0
+# Load-Based Distribution at Release
+set Lm=1,FeatureState=CXC4011944$ featureState 0
+# 4CC DL Carrier Aggregation Extension
+set Lm=1,FeatureState=CXC4011980$ featureState 0
+# 5CC DL Carrier Aggregation Extension
+set Lm=1,FeatureState=CXC4011981$ featureState 0
+# Ericsson Lean Carrier
+set Lm=1,FeatureState=CXC4011984$ featureState 0
+# Autoconfiguration of LTE Broadcast Subframes
+set Lm=1,FeatureState=CXC4012012$ featureState 0
+# Coverage for Reduced Capability UE
+set Lm=1,FeatureState=CXC4012013$ featureState 0
+# Resource Partitioning
+set Lm=1,FeatureState=CXC4012019$ featureState 0
+# UpPTS Interference Reporting
+set Lm=1,FeatureState=CXC4012023$ featureState 0
+# Elastic RAN
+set Lm=1,FeatureState=CXC4012034$ featureState 0
+# Dynamic GBR Admission Control
+set Lm=1,FeatureState=CXC4011060$ featureState 1
+# PHICH Group Spreading
+set Lm=1,FeatureState=CXC4011813$ featureState 1
+# Service-Specific HARQ
+set Lm=1,FeatureState=CXC4012070$ featureState 1
 set ENodeBFunction=1,LoadBalancingFunction=1$ lbHitRateEUtranAddThreshold 10
 set ENodeBFunction=1,LoadBalancingFunction=1$ lbHitRateEUtranMeasUeIntensity 10
 set ENodeBFunction=1,AutoCellCapEstFunction=1$ useEstimatedCellCap true
@@ -1224,7 +1423,8 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ qciSubscriptio
 
 ################# VOLTE ###################
 
-set Lm=1,FeatureState=CXC4012089$ featureState 1    # Differential Uplink Power Control
+# Differential Uplink Power Control
+set Lm=1,FeatureState=CXC4012089$ featureState 1
 ###TDD
 set ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci2$ tReorderingUl 60
 set ENodeBFunction=1,EUtranCell.DD=[^,]*,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold2EcNoUtra -180
@@ -1734,92 +1934,175 @@ $date = `date +%y%m%d_%H%M`
 cvms Pre_JK_Completion_$date
 
 ######## Feature activation (JK kget completion) ########
-set Lm=1,FeatureState=CXC4011700$ featureState 1    # Cross DU Carrier Aggregation
-set Lm=1,FeatureState=CXC4011714$ featureState 1    # ThreeDlCarrierAggregation
-set Lm=1,FeatureState=CXC4011973$ featureState 1    # Uplink Carrier Aggregation
-set Lm=1,FeatureState=CXC4011974$ featureState 1    # Support for 19-24 cells in single eNodeB
-set Lm=1,FeatureState=CXC4012017$ featureState 1    # Mixed Mode Baseband GSM
-set Lm=1,FeatureState=CXC4012026$ featureState 1    # Mixed Mode Radio GSM for Baseband
-set Lm=1,FeatureState=CXC4012036$ featureState 1    # Dynamic Uplink Resource Allocation
-set Lm=1,FeatureState=CXC4012097$ featureState 1    # Configurable SCell Priority
-set Lm=1,FeatureState=CXC4012129$ featureState 1    # Data-Aware Uplink Scheduling
-set Lm=1,FeatureState=CXC4012200$ featureState 1    # ASGH-Based Prescheduling
-set Lm=1,FeatureState=CXC4012218$ featureState 1    # Basic Intelligent Connectivity
-set Lm=1,FeatureState=CXC4012240$ featureState 0    # Robust SRVCC Handover at Call Setup
-set Lm=1,FeatureState=CXC4012260$ featureState 1    # Soft Reduction Of Cell Tx Power
-set Lm=1,FeatureState=CXC4012271$ featureState 1    # 4x4 Full Interference Rejection Combining
-set Lm=1,FeatureState=CXC4012272$ featureState 1    # Massive MIMO Mid-Band
-set Lm=1,FeatureState=CXC4012273$ featureState 1    # LTE - NR DownLink Aggregation
-set Lm=1,FeatureState=CXC4012324$ featureState 0    # NR Coverage-Triggered NR Session Continuity
-set Lm=1,FeatureState=CXC4012325$ featureState 1    # Streaming of PM Events
-set Lm=1,FeatureState=CXC4012326$ featureState 1    # Downlink User Plane Latency Reduction
-set Lm=1,FeatureState=CXC4012330$ featureState 1    # Uplink Multi-User MIMO Mid-Band
-set Lm=1,FeatureState=CXC4012333$ featureState 0    # Volte Rate Recommendation
-set Lm=1,FeatureState=CXC4012347$ featureState 1    # PRACH Enhancements Mid-Band
-set Lm=1,FeatureState=CXC4012349$ featureState 1    # Accelerated Inter-Frequency Load Balancing
-set Lm=1,FeatureState=CXC4012356$ featureState 1    # ASGH-Based A/B Testing Framework
-set Lm=1,FeatureState=CXC4012371$ featureState 1    # Capability-Aware Idle Mode Control
-set Lm=1,FeatureState=CXC4012373$ featureState 1    # DFTS-OFDM Waveform in Uplink (NR Low/Mid)
-set Lm=1,FeatureState=CXC4012374$ featureState 1    # Cell-Level Scheduler
-set Lm=1,FeatureState=CXC4012375$ featureState 1    # LTE-NR Uplink Aggregation
-set Lm=1,FeatureState=CXC4012378$ featureState 1    # NR Massive MIMO Sleep Mode
-set Lm=1,FeatureState=CXC4012379$ featureState 1    # RAN Slicing Framework
-set Lm=1,FeatureState=CXC4012381$ featureState 1    # EN-DC-Triggered Handover during Setup
-set Lm=1,FeatureState=CXC4012385$ featureState 1    # Incoming NR IRAT Handover
-set Lm=1,FeatureState=CXC4012406$ featureState 1    # Downlink Multi-User MIMO Mid-Band
-set Lm=1,FeatureState=CXC4012424$ featureState 1    # PRACH Enhancements Low-Band
-set Lm=1,FeatureState=CXC4012475$ featureState 1    # Priority Controlled Scheduling
-set Lm=1,FeatureState=CXC4012492$ featureState 1    # 256-QAM Uplink Low/Mid-Band
-set Lm=1,FeatureState=CXC4012493$ featureState 1    # Uplink Single-User MIMO
-set Lm=1,FeatureState=CXC4012500$ featureState 1    # SSB Power Boost
-set Lm=1,FeatureState=CXC4012502$ featureState 1    # Massive MIMO Low-Band
-set Lm=1,FeatureState=CXC4012503$ featureState 1    # NR UE Throughput Booster
-set Lm=1,FeatureState=CXC4012504$ featureState 1    # EN-DC Triggered Handover during Connected Mode Mobility
-set Lm=1,FeatureState=CXC4012505$ featureState 1    # AI Powered DL Link Adaptation
-set Lm=1,FeatureState=CXC4012510$ featureState 1    # Advanced Downlink Single-User MIMO Mid-Band
-set Lm=1,FeatureState=CXC4012531$ featureState 1    # NR Relative Priority Scheduling
-set Lm=1,FeatureState=CXC4012534$ featureState 1    # NR Emergency Procedures
-set Lm=1,FeatureState=CXC4012538$ featureState 1    # NR Limited Service Mode Emergency Call Support
-set Lm=1,FeatureState=CXC4012547$ featureState 1    # NR Service-Adaptive Prescheduling
-set Lm=1,FeatureState=CXC4012548$ featureState 1    # NR Service-Adaptive DRX
-set Lm=1,FeatureState=CXC4012549$ featureState 1    # NR Service-Adaptive Inactivity Timer
-set Lm=1,FeatureState=CXC4012558$ featureState 1    # Downlink Data and DMRS Multiplexing
-set Lm=1,FeatureState=CXC4012559$ featureState 1    # NR Radio Resource Partitioning
-set Lm=1,FeatureState=CXC4012562$ featureState 1    # UE Location Information in Traces
-set Lm=1,FeatureState=CXC4012563$ featureState 1    # Optimized PDCCH
-set Lm=1,FeatureState=CXC4012578$ featureState 1    # LTE Emergency Call Handling with NR Standalone
-set Lm=1,FeatureState=CXC4012587$ featureState 1    # Uplink Data and DMRS Multiplexing
-set Lm=1,FeatureState=CXC4012589$ featureState 1    # Coverage- and Capacity-Optimized PDCCH Beamforming
-set Lm=1,FeatureState=CXC4012590$ featureState 1    # Advanced Downlink Multi-User MIMO Mid-Band
-set Lm=1,FeatureState=CXC4012591$ featureState 1    # User- and Service-Specific Mobility
-set Lm=1,FeatureState=CXC4012592$ featureState 1    # NR Robust Header Compression for Voice
-set Lm=1,FeatureState=CXC4012593$ featureState 1    # Priority-Based Admission Control
+# Cross DU Carrier Aggregation
+set Lm=1,FeatureState=CXC4011700$ featureState 1
+# ThreeDlCarrierAggregation
+set Lm=1,FeatureState=CXC4011714$ featureState 1
+# Uplink Carrier Aggregation
+set Lm=1,FeatureState=CXC4011973$ featureState 1
+# Support for 19-24 cells in single eNodeB
+set Lm=1,FeatureState=CXC4011974$ featureState 1
+# Mixed Mode Baseband GSM
+set Lm=1,FeatureState=CXC4012017$ featureState 1
+# Mixed Mode Radio GSM for Baseband
+set Lm=1,FeatureState=CXC4012026$ featureState 1
+# Dynamic Uplink Resource Allocation
+set Lm=1,FeatureState=CXC4012036$ featureState 1
+# Configurable SCell Priority
+set Lm=1,FeatureState=CXC4012097$ featureState 1
+# Data-Aware Uplink Scheduling
+set Lm=1,FeatureState=CXC4012129$ featureState 1
+# ASGH-Based Prescheduling
+set Lm=1,FeatureState=CXC4012200$ featureState 1
+# Basic Intelligent Connectivity
+set Lm=1,FeatureState=CXC4012218$ featureState 1
+# Robust SRVCC Handover at Call Setup
+set Lm=1,FeatureState=CXC4012240$ featureState 0
+# Soft Reduction Of Cell Tx Power
+set Lm=1,FeatureState=CXC4012260$ featureState 1
+# 4x4 Full Interference Rejection Combining
+set Lm=1,FeatureState=CXC4012271$ featureState 1
+# Massive MIMO Mid-Band
+set Lm=1,FeatureState=CXC4012272$ featureState 1
+# LTE - NR DownLink Aggregation
+set Lm=1,FeatureState=CXC4012273$ featureState 1
+# NR Coverage-Triggered NR Session Continuity
+set Lm=1,FeatureState=CXC4012324$ featureState 0
+# Streaming of PM Events
+set Lm=1,FeatureState=CXC4012325$ featureState 1
+# Downlink User Plane Latency Reduction
+set Lm=1,FeatureState=CXC4012326$ featureState 1
+# Uplink Multi-User MIMO Mid-Band
+set Lm=1,FeatureState=CXC4012330$ featureState 1
+# Volte Rate Recommendation
+set Lm=1,FeatureState=CXC4012333$ featureState 0
+# PRACH Enhancements Mid-Band
+set Lm=1,FeatureState=CXC4012347$ featureState 1
+# Accelerated Inter-Frequency Load Balancing
+set Lm=1,FeatureState=CXC4012349$ featureState 1
+# ASGH-Based A/B Testing Framework
+set Lm=1,FeatureState=CXC4012356$ featureState 1
+# Capability-Aware Idle Mode Control
+set Lm=1,FeatureState=CXC4012371$ featureState 1
+# DFTS-OFDM Waveform in Uplink (NR Low/Mid)
+set Lm=1,FeatureState=CXC4012373$ featureState 1
+# Cell-Level Scheduler
+set Lm=1,FeatureState=CXC4012374$ featureState 1
+# LTE-NR Uplink Aggregation
+set Lm=1,FeatureState=CXC4012375$ featureState 1
+# NR Massive MIMO Sleep Mode
+set Lm=1,FeatureState=CXC4012378$ featureState 1
+# RAN Slicing Framework
+set Lm=1,FeatureState=CXC4012379$ featureState 1
+# EN-DC-Triggered Handover during Setup
+set Lm=1,FeatureState=CXC4012381$ featureState 1
+# Incoming NR IRAT Handover
+set Lm=1,FeatureState=CXC4012385$ featureState 1
+# Downlink Multi-User MIMO Mid-Band
+set Lm=1,FeatureState=CXC4012406$ featureState 1
+# PRACH Enhancements Low-Band
+set Lm=1,FeatureState=CXC4012424$ featureState 1
+# Priority Controlled Scheduling
+set Lm=1,FeatureState=CXC4012475$ featureState 1
+# 256-QAM Uplink Low/Mid-Band
+set Lm=1,FeatureState=CXC4012492$ featureState 1
+# Uplink Single-User MIMO
+set Lm=1,FeatureState=CXC4012493$ featureState 1
+# SSB Power Boost
+set Lm=1,FeatureState=CXC4012500$ featureState 1
+# Massive MIMO Low-Band
+set Lm=1,FeatureState=CXC4012502$ featureState 1
+# NR UE Throughput Booster
+set Lm=1,FeatureState=CXC4012503$ featureState 1
+# EN-DC Triggered Handover during Connected Mode Mobility
+set Lm=1,FeatureState=CXC4012504$ featureState 1
+# AI Powered DL Link Adaptation
+set Lm=1,FeatureState=CXC4012505$ featureState 1
+# Advanced Downlink Single-User MIMO Mid-Band
+set Lm=1,FeatureState=CXC4012510$ featureState 1
+# NR Relative Priority Scheduling
+set Lm=1,FeatureState=CXC4012531$ featureState 1
+# NR Emergency Procedures
+set Lm=1,FeatureState=CXC4012534$ featureState 1
+# NR Limited Service Mode Emergency Call Support
+set Lm=1,FeatureState=CXC4012538$ featureState 1
+# NR Service-Adaptive Prescheduling
+set Lm=1,FeatureState=CXC4012547$ featureState 1
+# NR Service-Adaptive DRX
+set Lm=1,FeatureState=CXC4012548$ featureState 1
+# NR Service-Adaptive Inactivity Timer
+set Lm=1,FeatureState=CXC4012549$ featureState 1
+# Downlink Data and DMRS Multiplexing
+set Lm=1,FeatureState=CXC4012558$ featureState 1
+# NR Radio Resource Partitioning
+set Lm=1,FeatureState=CXC4012559$ featureState 1
+# UE Location Information in Traces
+set Lm=1,FeatureState=CXC4012562$ featureState 1
+# Optimized PDCCH
+set Lm=1,FeatureState=CXC4012563$ featureState 1
+# LTE Emergency Call Handling with NR Standalone
+set Lm=1,FeatureState=CXC4012578$ featureState 1
+# Uplink Data and DMRS Multiplexing
+set Lm=1,FeatureState=CXC4012587$ featureState 1
+# Coverage- and Capacity-Optimized PDCCH Beamforming
+set Lm=1,FeatureState=CXC4012589$ featureState 1
+# Advanced Downlink Multi-User MIMO Mid-Band
+set Lm=1,FeatureState=CXC4012590$ featureState 1
+# User- and Service-Specific Mobility
+set Lm=1,FeatureState=CXC4012591$ featureState 1
+# NR Robust Header Compression for Voice
+set Lm=1,FeatureState=CXC4012592$ featureState 1
+# Priority-Based Admission Control
+set Lm=1,FeatureState=CXC4012593$ featureState 1
 set Lm=1,FeatureState=CXC4012601$ featureState 1
-set Lm=1,FeatureState=CXC4012607$ featureState 1    # NR Dynamic Power Optimizer
-set Lm=1,FeatureState=CXC4012621$ featureState 1    # NR Dynamic Slot Aggregation for VoNR
-set Lm=1,FeatureState=CXC4012634$ featureState 0    # NR SSB Time Shift Mid-Band
-set Lm=1,FeatureState=CXC4012635$ featureState 1    # NR Remote Interference Management
-set Lm=1,FeatureState=CXC4012637$ featureState 1    # NR Service-Adaptive Link Adaptation
-set Lm=1,FeatureState=CXC4012638$ featureState 1    # NR Service-Adaptive RLC Poll Retransmission
-set Lm=1,FeatureState=CXC4012659$ featureState 1    # NR Rate-Controlled Scheduling
-set Lm=1,FeatureState=CXC4012668$ featureState 0    # NR Downlink Data and PDCCH Multiplexing
-set Lm=1,FeatureState=CXC4012673$ featureState 1    # NR Closed-Loop Power Control Low/Mid-Band
-set Lm=1,FeatureState=CXC4012680$ featureState 1    # NR Service-Adaptive SR Periodicity
-set Lm=1,FeatureState=CXC4012687$ featureState 1    # LTE Load-Based Uplink RLC Retransmission Threshold
-set Lm=1,FeatureState=CXC4012688$ featureState 1    # NR Service-Adaptive User Plane Profile
-set Lm=1,FeatureState=CXC4012690$ featureState 1    # NR Uplink Carrier Aggregation
+# NR Dynamic Power Optimizer
+set Lm=1,FeatureState=CXC4012607$ featureState 1
+# NR Dynamic Slot Aggregation for VoNR
+set Lm=1,FeatureState=CXC4012621$ featureState 1
+# NR SSB Time Shift Mid-Band
+set Lm=1,FeatureState=CXC4012634$ featureState 0
+# NR Remote Interference Management
+set Lm=1,FeatureState=CXC4012635$ featureState 1
+# NR Service-Adaptive Link Adaptation
+set Lm=1,FeatureState=CXC4012637$ featureState 1
+# NR Service-Adaptive RLC Poll Retransmission
+set Lm=1,FeatureState=CXC4012638$ featureState 1
+# NR Rate-Controlled Scheduling
+set Lm=1,FeatureState=CXC4012659$ featureState 1
+# NR Downlink Data and PDCCH Multiplexing
+set Lm=1,FeatureState=CXC4012668$ featureState 0
+# NR Closed-Loop Power Control Low/Mid-Band
+set Lm=1,FeatureState=CXC4012673$ featureState 1
+# NR Service-Adaptive SR Periodicity
+set Lm=1,FeatureState=CXC4012680$ featureState 1
+# LTE Load-Based Uplink RLC Retransmission Threshold
+set Lm=1,FeatureState=CXC4012687$ featureState 1
+# NR Service-Adaptive User Plane Profile
+set Lm=1,FeatureState=CXC4012688$ featureState 1
+# NR Uplink Carrier Aggregation
+set Lm=1,FeatureState=CXC4012690$ featureState 1
 set Lm=1,FeatureState=CXC4012709$ featureState 0
-set Lm=1,FeatureState=CXC4012724$ featureState 1    # NR UE Coverage Measurements
-set Lm=1,FeatureState=CXC4012729$ featureState 1    # Automated Radio Resource Partitioning
-set Lm=1,FeatureState=CXC4012732$ featureState 1    # LTE Decoupled Downlink and Uplink PDCCH Link Adaptation
-set Lm=1,FeatureState=CXC4012772$ featureState 1    # NR Flexible Downlink Resource Allocation Type Low/Mid-Band
-set Lm=1,FeatureState=CXC4012790$ featureState 1    # NR SRS Capacity Boost Mid-Band
-set Lm=1,FeatureState=CXC4012813$ featureState 1    # NR Downlink Data and Handover in the Same TTI
-set Lm=1,FeatureState=CXC4012814$ featureState 0    # Theft Deterrence for Radio Units
-set Lm=1,FeatureState=CXC4012817$ featureState 0    # PDCCH Capacity Boost
-set Lm=1,FeatureState=CXC4012832$ featureState 1    # NR Downlink Beam Optimizer
+# NR UE Coverage Measurements
+set Lm=1,FeatureState=CXC4012724$ featureState 1
+# Automated Radio Resource Partitioning
+set Lm=1,FeatureState=CXC4012729$ featureState 1
+# LTE Decoupled Downlink and Uplink PDCCH Link Adaptation
+set Lm=1,FeatureState=CXC4012732$ featureState 1
+# NR Flexible Downlink Resource Allocation Type Low/Mid-Band
+set Lm=1,FeatureState=CXC4012772$ featureState 1
+# NR SRS Capacity Boost Mid-Band
+set Lm=1,FeatureState=CXC4012790$ featureState 1
+# NR Downlink Data and Handover in the Same TTI
+set Lm=1,FeatureState=CXC4012813$ featureState 1
+# Theft Deterrence for Radio Units
+set Lm=1,FeatureState=CXC4012814$ featureState 0
+# PDCCH Capacity Boost
+set Lm=1,FeatureState=CXC4012817$ featureState 0
+# NR Downlink Beam Optimizer
+set Lm=1,FeatureState=CXC4012832$ featureState 1
 set Lm=1,FeatureState=CXC4012842$ featureState 0
-set Lm=1,FeatureState=CXC4012862$ featureState 0    # Invalidation of Old Software Releases for Radio Units
+# Invalidation of Old Software Releases for Radio Units
+set Lm=1,FeatureState=CXC4012862$ featureState 0
 
 ######## ENodeBFunction (JK kget completion) ########
 set ENodeBFunction=1$ caUnknownImeisvEnabled true
@@ -2432,8 +2715,10 @@ set ENodeBFunction=1,EUtranCellTDD=[^,]*,GUtranFreqRelation=627936$ threshXHigh 
 
 ######## CA: intra-eNB cell relations (old CA section; values from the JK kgets) ########
 get ENodeBFunction=1 eNBId > $enodebid
-set ENodeBFunction=1,EUtranCell.DD=[^,]*,EUtranFreqRelation=[^,]*,EUtranCellRelation=[^,]*-$enodebid-[^,]*$ sCellCandidate 2    # 307/307 JK intra-eNB relations
-set ENodeBFunction=1,EUtranCell.DD=[^,]*,EUtranFreqRelation=[^,]*,EUtranCellRelation=[^,]*-$enodebid-[^,]*$ sCellPriority 7    # 307/307 JK intra-eNB relations
+# 307/307 JK intra-eNB relations
+set ENodeBFunction=1,EUtranCell.DD=[^,]*,EUtranFreqRelation=[^,]*,EUtranCellRelation=[^,]*-$enodebid-[^,]*$ sCellCandidate 2
+# 307/307 JK intra-eNB relations
+set ENodeBFunction=1,EUtranCell.DD=[^,]*,EUtranFreqRelation=[^,]*,EUtranCellRelation=[^,]*-$enodebid-[^,]*$ sCellPriority 7
 
 $date = `date +%y%m%d_%H%M`
 cvms Post_JK_GPL_$date

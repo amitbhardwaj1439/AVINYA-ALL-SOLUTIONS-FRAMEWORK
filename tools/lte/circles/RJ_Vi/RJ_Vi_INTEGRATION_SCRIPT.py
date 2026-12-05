@@ -9,34 +9,7 @@ rbs
 Confbd+
 gs+
 
-get Router=OAM,RouteTableIPv.*Static=.*,Dst=.*,NextHop= address$ > $OAM-Nexthop
-get Router=LTEUP,RouteTableIPv4Static=.*,Dst=.*,NextHop= address$ > $UP-Nexthop
-get Router=LTECP,RouteTableIPv4Static=.*,Dst=.*,NextHop= address$ > $CP-Nexthop
-
-
-crn Transport=1,Router=OAM,RouteTableIPv4Static=1,Dst=ENM_Sevice
-dst 10.84.234.0/25
-end
-
-crn Transport=1,Router=OAM,RouteTableIPv4Static=1,Dst=ENM_Sevice,NextHop=47
-address $OAM-Nexthop
-adminDistance 1
-bfdMonitoring true
-discard false
-reference
-end
-
-crn Transport=1,Router=OAM,RouteTableIPv4Static=1,Dst=OSS
-dst 10.84.228.0/23
-end
-
-crn Transport=1,Router=OAM,RouteTableIPv4Static=1,Dst=OSS,NextHop=1
-address $OAM-Nexthop
-adminDistance 1
-bfdMonitoring true
-discard false
-reference
-end
+# No ENM / OSS routes needed: OAM is Router=LTE_OM (IPv6 only), its ::/0 default route from the 01 SiteBasic reaches ENM
 
 
 gs-
@@ -234,7 +207,6 @@ set ENodeBFunction=1 x2IpAddrViaS1Active true
 set ENodeBFunction=1 x2retryTimerMaxAuto 1440
 set ENodeBFunction=1 timeAndPhaseSynchAlignment true
 set ENodeBFunction=1 timeAndPhaseSynchCritical true
-set ENodeBFunction=1,SecurityHandling=1 securityHandlingId 1
 set ENodeBFunction=1 csmMinHighHitThreshold 50
 set ENodeBFunction=1,RadioBearerTable=default,MACConfiguration=1$ ulMaxHARQTx 4
 set ENodeBFunction=1,AdmissionControl=1$ dlAdmDifferentiationThr 750
@@ -307,9 +279,6 @@ set QciTable=default,QciProfilePredefined=QCI5$ pdcpSNLength 12
 set QciTable=default,QciProfilePredefined=QCI1$ priority 2
 set QciTable=default,QciProfilePredefined=QCI2$ priority 4
 set QciTable=default,QciProfilePredefined=QCI5$ priority 1
-set QciTable=default,QciProfilePredefined=qci1$ resourceType 1
-set QciTable=default,QciProfilePredefined=qci2$ resourceType 1
-set QciTable=default,QciProfilePredefined=qci5$ resourceType 0
 set QciTable=default,QciProfilePredefined=QCI1$ rlcMode 1
 set QciTable=default,QciProfilePredefined=QCI2$ rlcMode 1
 set QciTable=default,QciProfilePredefined=QCI5$ rlcMode 0
@@ -625,7 +594,6 @@ set ENodeBFunction=1,EUtranCell.DD=.* puschNcpChannelEstWindowSize 0
 set ENodeBFunction=1,EUtranCell.DD=.* mobCtrlAtPoorCovActive true
 set ENodeBFunction=1,EUtranCell.DD=.* servOrPrioTriggeredIFHo 0
 set ENodeBFunction=1,EUtranCell.DD=.* ul64qamEnabled true
-set ENodeBFunction=1,EUtranCell.DD=.* dl256QamStatus 2
 set ENodeBFunction=1,EUtranCell.DD=.* dl256QamEnabled true
 set ENodeBFunction=1,EUtranCell.DD=[^,]+$ qRxLevMinCe -140
 set ENodeBFunction=1,EUtranCell.DD=.* pdcchLaGinrMargin 30
@@ -992,32 +960,7 @@ set ENodeBFunction=1,AnrFunction=1 zzzTemporary13 -2000000000
 
 ######## TWAMP setting #######################
 
-get Router=LTEUP,RouteTableIPv4Static=2,Dst=UP_DEFAULT_ROUTE,NextHop= address$ > $UP-Nexthop
-
-crn Transport=1,Router=LTEUP,TwampResponder=1
-ipAddress Router=LTEUP,InterfaceIPv4=TN_A_UP,AddressIPv4=TN_A_UP
-responderType 1
-udpPort 4001
-userLabel 
-end
-
-get Router=LTEUP,RouteTableIPv4Static=2,Dst=UP_DEFAULT_ROUTE,NextHop= address$ > $UP-Nexthop
-
-crn Transport=1,Router=LTEUP,TwampResponder=1
-ipAddress Router=LTEUP,InterfaceIPv4=TN_C_UP,AddressIPv4=TN_C_UP
-responderType 1
-udpPort 4001
-userLabel 
-end
-
-get Router=LTEUP,RouteTableIPv4Static=2,Dst=UP_DEFAULT_ROUTE,NextHop= address$ > $UP-Nexthop
-
-crn Transport=1,Router=LTEUP,TwampResponder=1
-ipAddress Router=LTEUP,InterfaceIPv4=TN_E_UP,AddressIPv4=TN_E_UP
-responderType 1
-udpPort 4001
-userLabel 
-end
+# TWAMP responder: created by the 01 LTE_Config (TN_RN_GPS_MME)
 
 ######## QOS setting #######################################
 
@@ -1049,12 +992,10 @@ set QosProfiles=1,DscpPcpMap=1 pcp6 48,49,50,51,52,53,54,55
 set QosProfiles=1,DscpPcpMap=1 pcp7 56,57,58,59,60,61,62,63
 
 
-set Router=OAM,DnsClient=1 dscp 40
+set Router=LTE_OM,DnsClient=1 dscp 40
 
 set Router=.*,InterfaceIPv4= egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
-set Router=LTECP,InterfaceIPv4=.* egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
-set Router=LTEUP,InterfaceIPv4=.* egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
-set Router=OAM,InterfaceIPv4=.* egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
+set Router=.*,InterfaceIPv6= egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
 set VlanPort= egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
 
 
@@ -1264,6 +1205,13 @@ set ENodeBFunction=1,EUtranCellFDD=.* dlFrequencyAllocationProportion 100
 set ENodeBFunction=1,EUtranCellFDD=.* ulFrequencyAllocationProportion 100
 set ENodeBFunction=1,EUtranCellFDD=.* dlConfigurableFrequencyStart 0
 set ENodeBFunction=1,EUtranCellFDD=.* ulConfigurableFrequencyStart 0
+
+# L900 shares its band with GSM: LTE uses 88 % from 10 % - with 0 / 100 the GSM Trx get no baseband HW
+# ('Resource Allocation Failure'). Proportion before start: start + proportion must stay <= 100.
+set L900 dlFrequencyAllocationProportion 88
+set L900 ulFrequencyAllocationProportion 88
+set L900 dlConfigurableFrequencyStart 10
+set L900 ulConfigurableFrequencyStart 10
 set ENodeBFunction=1,EUtranCellFDD=.* dlInterferenceManagementActive true
 set ENodeBFunction=1,EUtranCellFDD=.* ulInterferenceManagementActive true
 set ENodeBFunction=1,EUtranCellFDD=.* ulSrsEnable false
@@ -1304,7 +1252,7 @@ done
 
 ##################  Power Savings Features ###########################
 
----------------  Mimo Sleep Function All Layers -------------
+# ---------------  Mimo Sleep Function All Layers -------------
 
 set ENodeBFunction=1,EUtranCell.DD=.*,MimoSleepFunction=1$ sleepStartTime 18:30
 
@@ -1360,7 +1308,7 @@ for $mo in TDD41
  set $mordn,MimoSleepFunction=1$ switchUpRrcConnThreshold 50
 done
 
-_______________ Cell Sleep Function ___________________________
+# _______________ Cell Sleep Function ___________________________
 
 #################### 2100  ############################
 
@@ -1407,7 +1355,7 @@ set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ covCellDlPrbWakeUpThr
 set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ covCellRrcConnWakeUpThreshold 30
 set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ coverageCellDiscovery true
 
-----------------  cellSleepCovCellMeasOn ---------------------------
+# ----------------  cellSleepCovCellMeasOn ---------------------------
 
 
 set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=.*$ cellSleepCovCellMeasOn true
@@ -1671,13 +1619,14 @@ set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=.*$ a5Thr2RsrqFreqOffse
 
 ############ IFLB ############
 
-set L2100 cellCapMinCellSubCap 12740
-set L1800 cellCapMinCellSubCap 8500
-set L900 cellCapMinCellSubCap 4240
+# Max before Min: the node rejects a Min above the current Max ('cellCapMinCellSubCap must be less than cellCapMaxCellSubCap')
 set L2100 cellCapMaxCellSubCap 38240
 set L1800 cellCapMaxCellSubCap 25500
 set L900 cellCapMaxCellSubCap 12740
 set TDD41 cellCapMaxCellSubCap 36000
+set L2100 cellCapMinCellSubCap 12740
+set L1800 cellCapMinCellSubCap 8500
+set L900 cellCapMinCellSubCap 4240
 set L2100 cellCapMinMaxWriProt true
 set L1800 cellCapMinMaxWriProt true
 set L900 cellCapMinMaxWriProt true
@@ -1717,67 +1666,128 @@ set RfPort=D$ vswrSupervisionActive true
 $date = `date +%y%m%d_%H%M`
 cvms Pre_Vi_Features_$date
 
-set Lm=1,FeatureState=CXC4011567$ featureState 1    # SUPPLEMENTARY DL ONLY CELL
-set Lm=1,FeatureState=CXC4011955$ featureState 1    # Dynamic Pucch
-set Lm=1,FeatureState=CXC4011980$ featureState 1    # 4CC DL Carrier Aggregation Extension
-set Lm=1,FeatureState=CXC4012016$ featureState 1    # Mixed Mode Baseband WCDMA
-set Lm=1,FeatureState=CXC4012111$ featureState 1    # Global SCell Evaluation for Carrier Aggregation
-set Lm=1,FeatureState=CXC4012157$ featureState 1    # High Power UE
-set Lm=1,FeatureState=CXC4012199$ featureState 1    # ASGH Performance Package
-set Lm=1,FeatureState=CXC4012453$ featureState 1    # VoLTE Inactivity Timer Extension
-set Lm=1,FeatureState=CXC4012485$ featureState 1    # Optimized RRC Connection Release Control
-set Lm=1,FeatureState=CXC4012533$ featureState 1    # LTE AI Powered MIMO Sleep Mode
-set Lm=1,FeatureState=CXC4012603$ featureState 1    # Uplink-Triggered VoLTE Mobility
-set Lm=1,FeatureState=CXC4020001$ featureState 1    # HSDPA Dynamic Code Allocation
-set Lm=1,FeatureState=CXC4020002$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020003$ featureState 1    # HSDPA Flexible Scheduler
-set Lm=1,FeatureState=CXC4020005$ featureState 1    # Enhanced Uplink Introduction Package
-set Lm=1,FeatureState=CXC4020008$ featureState 1    # HSDPA Incremental Redundancy
-set Lm=1,FeatureState=CXC4020010$ featureState 1    # RTT positioning
-set Lm=1,FeatureState=CXC4020011$ featureState 1    # Enhanced Uplink, 2ms TTI
-set Lm=1,FeatureState=CXC4020012$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020013$ featureState 1    # Enhanced Layer2
-set Lm=1,FeatureState=CXC4020014$ featureState 1    # Support for 64 QAM
-set Lm=1,FeatureState=CXC4020016$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020022$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020025$ featureState 1    # Fractional DPCH and SRB on HS
-set Lm=1,FeatureState=CXC4020029$ featureState 1    # Multi Carrier
-set Lm=1,FeatureState=CXC4020030$ featureState 1    # EUL single HARQ process scheduling
-set Lm=1,FeatureState=CXC4020031$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020032$ featureState 1    # Multi Carrier Inactivity Control
-set Lm=1,FeatureState=CXC4020035$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020036$ featureState 1    # Dual-Band HSDPA Multi-Carrier
-set Lm=1,FeatureState=CXC4020040$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020041$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020042$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020043$ featureState 1    # High-speed downlink for FACH
-set Lm=1,FeatureState=CXC4020051$ featureState 1    # Mixed Mode Radio WCDMA
-set Lm=1,FeatureState=CXC4020054$ featureState 1    # EUL DCH Load Balancing
-set Lm=1,FeatureState=CXC4020055$ featureState 1    # Battery efficiency for high-speed FACH
-set Lm=1,FeatureState=CXC4020059$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020061$ featureState 1    # Interference Suppression
-set Lm=1,FeatureState=CXC4020063$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020066$ featureState 1    # Uplink Fast Congestion Control
-set Lm=1,FeatureState=CXC4020068$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020069$ featureState 1    # CE Extension for EUL
-set Lm=1,FeatureState=CXC4020070$ featureState 1    # Interference Suppression for EUL 10 ms
-set Lm=1,FeatureState=CXC4020072$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020073$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020075$ featureState 1    # Channel Element Efficiency for EUL
-set Lm=1,FeatureState=CXC4020079$ featureState 1    # HSDPA Dynamic Power Sharing
-set Lm=1,FeatureState=CXC4020081$ featureState 1    # Narrowband Interference Rejection
-set Lm=1,FeatureState=CXC4020084$ featureState 1    # Increased Cell Carrier Support
-set Lm=1,FeatureState=CXC4020086$ featureState 1    # Low Latency Pre-Scheduling for EUL
-set Lm=1,FeatureState=CXC4020090$ featureState 1    # 
-set Lm=1,FeatureState=CXC4020091$ featureState 1    # Uplink Coordinated Multi-Point Reception
-set Lm=1,FeatureState=CXC4020102$ featureState 1    # HSDPA Mixed Mode Dynamic Power Sharing
-set Lm=1,FeatureState=CXC4021014$ featureState 1    # Channel Element Capacity for EUL Smartphones
-set Lm=1,FeatureState=CXC4030037$ featureState 1    # 
-set Lm=1,FeatureState=CXC4040002$ featureState 1    # Ethernet Link Aggregation
-set Lm=1,FeatureState=CXC4040003$ featureState 1    # 
-set Lm=1,FeatureState=CXC4040007$ featureState 1    # PTP Slave for Frequency Synchronization
-set Lm=1,FeatureState=CXC4040011$ featureState 1    # Synchronous Ethernet
-set Lm=1,FeatureState=CXC4040016$ featureState 1    # Two-Way Active Measurement Protocol Initiator
+# SUPPLEMENTARY DL ONLY CELL
+set Lm=1,FeatureState=CXC4011567$ featureState 1
+# Dynamic Pucch
+set Lm=1,FeatureState=CXC4011955$ featureState 1
+# 4CC DL Carrier Aggregation Extension
+set Lm=1,FeatureState=CXC4011980$ featureState 1
+# Mixed Mode Baseband WCDMA
+set Lm=1,FeatureState=CXC4012016$ featureState 1
+# Global SCell Evaluation for Carrier Aggregation
+set Lm=1,FeatureState=CXC4012111$ featureState 1
+# High Power UE
+set Lm=1,FeatureState=CXC4012157$ featureState 1
+# ASGH Performance Package
+set Lm=1,FeatureState=CXC4012199$ featureState 1
+# VoLTE Inactivity Timer Extension
+set Lm=1,FeatureState=CXC4012453$ featureState 1
+# Optimized RRC Connection Release Control
+set Lm=1,FeatureState=CXC4012485$ featureState 1
+# LTE AI Powered MIMO Sleep Mode
+set Lm=1,FeatureState=CXC4012533$ featureState 1
+# Uplink-Triggered VoLTE Mobility
+set Lm=1,FeatureState=CXC4012603$ featureState 1
+# HSDPA Dynamic Code Allocation
+set Lm=1,FeatureState=CXC4020001$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020002$ featureState 1
+# HSDPA Flexible Scheduler
+set Lm=1,FeatureState=CXC4020003$ featureState 1
+# Enhanced Uplink Introduction Package
+set Lm=1,FeatureState=CXC4020005$ featureState 1
+# HSDPA Incremental Redundancy
+set Lm=1,FeatureState=CXC4020008$ featureState 1
+# RTT positioning
+set Lm=1,FeatureState=CXC4020010$ featureState 1
+# Enhanced Uplink, 2ms TTI
+set Lm=1,FeatureState=CXC4020011$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020012$ featureState 1
+# Enhanced Layer2
+set Lm=1,FeatureState=CXC4020013$ featureState 1
+# Support for 64 QAM
+set Lm=1,FeatureState=CXC4020014$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020016$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020022$ featureState 1
+# Fractional DPCH and SRB on HS
+set Lm=1,FeatureState=CXC4020025$ featureState 1
+# Multi Carrier
+set Lm=1,FeatureState=CXC4020029$ featureState 1
+# EUL single HARQ process scheduling
+set Lm=1,FeatureState=CXC4020030$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020031$ featureState 1
+# Multi Carrier Inactivity Control
+set Lm=1,FeatureState=CXC4020032$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020035$ featureState 1
+# Dual-Band HSDPA Multi-Carrier
+set Lm=1,FeatureState=CXC4020036$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020040$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020041$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020042$ featureState 1
+# High-speed downlink for FACH
+set Lm=1,FeatureState=CXC4020043$ featureState 1
+# Mixed Mode Radio WCDMA
+set Lm=1,FeatureState=CXC4020051$ featureState 1
+# EUL DCH Load Balancing
+set Lm=1,FeatureState=CXC4020054$ featureState 1
+# Battery efficiency for high-speed FACH
+set Lm=1,FeatureState=CXC4020055$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020059$ featureState 1
+# Interference Suppression
+set Lm=1,FeatureState=CXC4020061$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020063$ featureState 1
+# Uplink Fast Congestion Control
+set Lm=1,FeatureState=CXC4020066$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020068$ featureState 1
+# CE Extension for EUL
+set Lm=1,FeatureState=CXC4020069$ featureState 1
+# Interference Suppression for EUL 10 ms
+set Lm=1,FeatureState=CXC4020070$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020072$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020073$ featureState 1
+# Channel Element Efficiency for EUL
+set Lm=1,FeatureState=CXC4020075$ featureState 1
+# HSDPA Dynamic Power Sharing
+set Lm=1,FeatureState=CXC4020079$ featureState 1
+# Narrowband Interference Rejection
+set Lm=1,FeatureState=CXC4020081$ featureState 1
+# Increased Cell Carrier Support
+set Lm=1,FeatureState=CXC4020084$ featureState 1
+# Low Latency Pre-Scheduling for EUL
+set Lm=1,FeatureState=CXC4020086$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4020090$ featureState 1
+# Uplink Coordinated Multi-Point Reception
+set Lm=1,FeatureState=CXC4020091$ featureState 1
+# HSDPA Mixed Mode Dynamic Power Sharing
+set Lm=1,FeatureState=CXC4020102$ featureState 1
+# Channel Element Capacity for EUL Smartphones
+set Lm=1,FeatureState=CXC4021014$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4030037$ featureState 1
+# Ethernet Link Aggregation
+set Lm=1,FeatureState=CXC4040002$ featureState 1
+# 
+set Lm=1,FeatureState=CXC4040003$ featureState 1
+# PTP Slave for Frequency Synchronization
+set Lm=1,FeatureState=CXC4040007$ featureState 1
+# Synchronous Ethernet
+set Lm=1,FeatureState=CXC4040011$ featureState 1
+# Two-Way Active Measurement Protocol Initiator
+set Lm=1,FeatureState=CXC4040016$ featureState 1
 
 $date = `date +%y%m%d_%H%M`
 cvms Post_Vi_Features_$date
@@ -1892,6 +1902,9 @@ end
 #END Transport=1,SctpEndpoint=1 --------------------
 
 #END Transport=1,Router=LTE_UP,TwampResponder=1 --------------------
+
+# PTP Slave for Frequency Synchronization - before the PTP clock reference (port stays DISABLED / UNKNOWN without it)
+set Lm=1,FeatureState=CXC4040007$ featureState 1
 
 ld Transport=1,Synchronization=1 #SystemCreated
 lset Transport=1,Synchronization=1$ fixedPosition true
@@ -2121,7 +2134,6 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ dlResourceAllo
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ drxPriority 99
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ drxProfileRef ENodeBFunction=1,DrxProfile=1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ dscp 46
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ endcProfileRef ENodeBFunction=1,EndcProfile=VOIP
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ essResourceAllocationMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ harqPriority 1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1$ inactivityTimerOffset 30
@@ -2321,7 +2333,6 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci5$ dlResourceAllo
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci5$ drxPriority 1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci5$ drxProfileRef ENodeBFunction=1,DrxProfile=0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci5$ dscp 48
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci5$ endcProfileRef ENodeBFunction=1,EndcProfile=IMS_SIGNALING
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci5$ essResourceAllocationMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci5$ harqPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci5$ inactivityTimerOffset 0
@@ -2371,7 +2382,6 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ dlResourceAllo
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ drxPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ drxProfileRef ENodeBFunction=1,DrxProfile=0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ dscp 38
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ endcProfileRef ENodeBFunction=1,EndcProfile=MBB
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ essResourceAllocationMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ harqPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ inactivityTimerOffset 0
@@ -2571,7 +2581,6 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ dlResourceAllo
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ drxPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ drxProfileRef ENodeBFunction=1,DrxProfile=0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ dscp 36
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ endcProfileRef ENodeBFunction=1,EndcProfile=MBB
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ essResourceAllocationMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ harqPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ inactivityTimerOffset 0
@@ -2671,7 +2680,6 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ dlResourceAllo
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ drxPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ drxProfileRef ENodeBFunction=1,DrxProfile=0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ dscp 34
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ endcProfileRef ENodeBFunction=1,EndcProfile=MBB
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ essResourceAllocationMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ harqPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ inactivityTimerOffset 0
@@ -2721,7 +2729,6 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ dlResourceAllo
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ drxPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ drxProfileRef ENodeBFunction=1,DrxProfile=0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ dscp 34
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ endcProfileRef ENodeBFunction=1,EndcProfile=MBB
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ essResourceAllocationMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ harqPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ inactivityTimerOffset 0

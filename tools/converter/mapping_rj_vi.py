@@ -37,7 +37,8 @@ port the RJ_Vi 01 script configures), SectorCarrier power 40000 mW on L900 and
 80000 mW on L1800/L2100/TDD, 2T2R FDD and 4T4R TDD.
 
 Radio_HW is not in either source: it is built from the RJ_Vi standard per
-technology (RADIO_HW below), see build_radio_hw.
+technology (RADIO_HW below, user 2026-12-04: one radio per sector and band -
+L900 RRUS 02 B0A, L1800 RRU 2219 B3, L2100 RRU 2219 B1), see build_radio_hw.
 """
 from __future__ import annotations
 
@@ -80,6 +81,9 @@ SITE_BASIC = {
     **vi_defaults.SITE_BASIC,
     "BB_Type": "Baseband 6631",
     "tnPortId": "TN_IDL_B",
+    # PTP grandmaster (Site_Basic PTP_GM_IP, after LTE_UP_GW_V4): the plans carry none; the RJ Vi default, confirmed on
+    # LO01INRJ200519 (2026-12-02). A site served by another GM gets it typed over in the sheet.
+    "PTP_GM_IP": "2400:5200:a000::9:1a00:4e",
 }
 
 #: Per-layer SectorCarrier values from the RJ reference nodes.
@@ -90,24 +94,20 @@ LAYER = {
     "TDD": {"configuredMaxTxPower": "80000", "noOfTxAntennas": "4", "noOfRxAntennas": "4"},
 }
 
-#: Radio per technology on a Vi RJ Baseband 6631 site, from the kgets of
-#: LO01INRJ207062 (6631: L900 on Radio 2271 B0C, L1800+L2100 on one UBR Radio
-#: 4490 B1B3 - the RF list's 'UBR case (L18+L21)') and LMWUKES02 (TDD band 41
-#: on Radio 4412 B41, 4T4R). One radio per sector and group. The SEF, RRU and
-#: RiLink take the cell id of the sector's cell (the plan numbers cells by
-#: layer: 1x L900, 2x L1800, 3x L2100, 5x L2500), so F11 sits on S11 / RRU-11
-#: / RiLink=11 as on LO01INRJ207062, and a UBR radio on its L1800 cell's id
-#: (its L2100 cell's when the sector has no L1800). Baseband RiPorts: L900
-#: J/K/L as on LO01INRJ207062 (M for a 4th sector), UBR A-D, TDD E-H, so the
-#: groups never share a port on the 6631. The radio side is always DATA_1.
+#: Radio per technology on a Vi RJ Baseband 6631 site - RJ_Vi standard (user 2026-12-04, LO01INRJ002565 as built):
+#: one radio per sector and band, L900 RRUS 02 B0A on K/L/M (N for a 4th sector), L1800 RRU 2219 B3 on D/E/F (G),
+#: L2100 RRU 2219 B1 on A/B/C (H) on the radio's DATA_2; TDD band 41 stays Radio 4412 B41 4T4R (LMWUKES02) on the free
+#: ports J/P/Q (was E-H, now taken by L1800) so no two groups share a 6631 port. The SEF, RRU and RiLink take the cell id of the sector's cell
+#: (the plan numbers cells by layer: 1x L900, 2x L1800, 3x L2100, 5x L2500): F11 on S11 / RRU-11 / RiLink=11, F21 on
+#: S21, F31 on S31. L900 + GSM on the RRUS 02 -> the LTE tool gives the L900 carrier 1 Tx (RJ_VI_L900_GSM_1TX_RADIOS).
 RADIO_HW = {
-    "L900": {"Radio_Type": "Radio 2271 B0C", "RiPort_BB": "JKLM"},
-    "UBR": {"Radio_Type": "Radio 4490 44B1 44B3 C", "RiPort_BB": "ABCD"},
-    "TDD": {"Radio_Type": "Radio 4412 B41", "RiPort_BB": "EFGH"},
+    "L900": {"Radio_Type": "RRUS 02 B0A", "RiPort_BB": "KLMN", "RiPort_Radio": "DATA_1"},
+    "L1800": {"Radio_Type": "RRU 2219 B3", "RiPort_BB": "DEFG", "RiPort_Radio": "DATA_1"},
+    "L2100": {"Radio_Type": "RRU 2219 B1", "RiPort_BB": "ABCH", "RiPort_Radio": "DATA_2"},
+    "TDD": {"Radio_Type": "Radio 4412 B41", "RiPort_BB": "JPQ", "RiPort_Radio": "DATA_1"},
 }
-RIPORT_RADIO = "DATA_1"
 #: Unit number when a cell has no id: layer digit + sector.
-_GROUP_DIGIT = {"L900": 1, "UBR": 2, "TDD": 5}
+_GROUP_DIGIT = {"L900": 1, "L1800": 2, "L2100": 3, "TDD": 5}
 _NO_5G = "No 5G layer is planned in these sources."
 
 UNMAPPED = {
@@ -129,6 +129,15 @@ UNMAPPED = {
 #: Warnings about values the plan states but that cannot be right, collected
 #: per conversion and printed by the builders (the API has no field for them).
 _TDD_BANDS = (36000, 46589)          # EARFCN range of the TDD bands 33-43
+
+#: Vi RJ TDD carrier: band 41, EARFCN 40940 / 20 MHz (LMWUKES02 kget; 40940 is the TDD EUtranFrequency of the RJ_Vi
+#: GPL). Used when the plan's TDD block carries no TDD EARFCN - the RJ plans copy the L2100 values (265 / 18265 /
+#: 15000) into the T2x columns, so their bandwidth is replaced too.
+RJ_VI_TDD_EARFCN = "40940"
+RJ_VI_TDD_BW = "20000"
+
+#: BSC broker for every RJ_Vi site (user 2026-12-03, fixed for now) - the IP plan's BSCIP is not used meanwhile.
+RJ_VI_BSC_BROKER_IP = "10.161.10.131"
 
 
 # --------------------------------------------------------------------------
@@ -294,7 +303,7 @@ def build_site_basic(data: SiteData) -> list[dict]:
             **SITE_BASIC,
             "eNBId": _int(site.get("enodeb id")),
             **transport,
-            "BSC_Broker_IP": _broker_ip(ip),
+            "BSC_Broker_IP": RJ_VI_BSC_BROKER_IP,
             "BSC": site.get("bsc") or _get(ip, "bsc"),
         })
         break                      # one node per site in this list
@@ -311,24 +320,21 @@ def build_site_basic(data: SiteData) -> list[dict]:
 
 
 def _group(cell) -> str | None:
-    """Radio group of a cell: L900, UBR (L1800 / L2100) or TDD."""
+    """Radio group of a cell: L900, L1800, L2100 (one radio each) or TDD."""
     if cell["tdd"]:
         return "TDD"
     layer = _band(cell["earfcndl"])
-    if layer == "L900":
-        return "L900"
-    if layer in ("L1800", "L2100"):
-        return "UBR"
-    # No usable EARFCN: the cell id's layer digit (1 L900, 2/3 L1800/L2100).
+    if layer in ("L900", "L1800", "L2100"):
+        return layer
+    # No usable EARFCN: the cell id's layer digit (1 L900, 2 L1800, 3 L2100).
     cid = str(cell["cellId"] or "")
-    return {"1": "L900", "2": "UBR", "3": "UBR"}.get(cid[:1]) if len(cid) == 2 else None
+    return {"1": "L900", "2": "L1800", "3": "L2100"}.get(cid[:1]) if len(cid) == 2 else None
 
 
 def _radios(cells) -> dict:
     """(group, sector) -> radio unit number for this site's cells."""
     units = {}
-    # L1800 before L2100, so a UBR radio takes its L1800 cell's id.
-    for c in sorted(cells, key=lambda c: (_band(c["earfcndl"]) == "L2100", str(c["cellId"]))):
+    for c in sorted(cells, key=lambda c: str(c["cellId"])):
         g = _group(c)
         if g is None or (g, c["sector"]) in units:
             continue
@@ -351,13 +357,13 @@ def build_radio_hw(data: SiteData) -> list[dict]:
                 "eNodeBName": node,
                 "Configuration_in_Node": CONFIGURATION_IN_NODE,
                 "sectorEquipmentFunctionId": f"S{unit}",
-                "Tech": {"L900": "L900", "UBR": "L1800+L2100", "TDD": "L2500"}[g],
+                "Tech": {"L900": "L900", "L1800": "L1800", "L2100": "L2100", "TDD": "L2500"}[g],
                 "Baseband_Type": SITE_BASIC["BB_Type"],
                 "Radio_Type": std["Radio_Type"],
                 "Radio_UnitId": unit,
                 "riLinkId": unit,
                 "RiPort_BB": std["RiPort_BB"][sector - 1],
-                "RiPort_Radio": RIPORT_RADIO,
+                "RiPort_Radio": std["RiPort_Radio"],
             })
         break                      # one node per site in this list
     return rows
@@ -373,13 +379,14 @@ def build_lte_cell(data: SiteData) -> list[dict]:
             unit = units.get((_group(c), c["sector"]))
             band = _band(c["earfcndl"])
             earfcndl, earfcnul = c["earfcndl"], c["earfcnul"]
+            dl_bw, ul_bw = c["dl_bw"], c["ul_bw"]
             if c["tdd"]:
                 layer = "TDD"
                 earfcnul = None            # a TDD cell has one EARFCN
                 if band != "TDD":
-                    print(f"RJ_Vi: {c['name']} is a TDD cell but the plan gives "
-                          f"EARFCN {earfcndl} (not a TDD band) - earfcndl left blank")
-                    earfcndl = None
+                    print(f"RJ_Vi: {c['name']} is a TDD cell but the plan gives EARFCN {earfcndl} / "
+                          f"{dl_bw} (not a TDD band) - RJ Vi TDD {RJ_VI_TDD_EARFCN} / {RJ_VI_TDD_BW} used")
+                    earfcndl, dl_bw, ul_bw = RJ_VI_TDD_EARFCN, RJ_VI_TDD_BW, RJ_VI_TDD_BW
             else:
                 layer = band if band in ("L900", "L1800", "L2100") else None
             pci = _int(site.get(f"pci cell{c['sector']}"))
@@ -392,15 +399,15 @@ def build_lte_cell(data: SiteData) -> list[dict]:
                 "Eutrancell_Type": "TDD" if c["tdd"] else "FDD",
                 "Configuration_in_Node": CONFIGURATION_IN_NODE,
                 "Script_Required": SCRIPT_REQUIRED,
-                # The sector's radio (Radio_HW): S11 for F11, S21 for F21 + F31.
+                # The sector's radio (Radio_HW): S11 for F11, S21 for F21, S31 for F31.
                 "sectorEquipmentFunctionId": f"S{unit}" if unit else None,
                 # Vi RJ numbers its SectorCarriers after the cell (LO01INRJ207062).
                 "sectorCarrierId": c["cellId"],
                 "enbId": _int(site.get("enodeb id")),
                 "earfcndl": earfcndl,
                 "earfcnul": earfcnul,
-                "dlChannelBandwidth": c["dl_bw"],
-                "ulChannelBandwidth": c["ul_bw"],
+                "dlChannelBandwidth": dl_bw,
+                "ulChannelBandwidth": ul_bw,
                 "Latitude": lat,
                 "Longitude": lon,
                 "cellId": c["cellId"],
