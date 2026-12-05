@@ -132,7 +132,7 @@ RJ_Vi_SiteBasic_ipv6_6631 = """
             <ethernetPortId>{tnPortId}</ethernetPortId>
             <administrativeState>UNLOCKED</administrativeState>
             <admOperatingMode>1G_FULL</admOperatingMode>
-            <autoNegEnable>false</autoNegEnable>
+            <autoNegEnable>true</autoNegEnable>
             <encapsulation>ManagedElement=1,Equipment=1,FieldReplaceableUnit={fieldReplaceableUnitId},TnPort={tnPortId}</encapsulation>
             <userLabel>{tnPortId}</userLabel>
           </EthernetPort>
@@ -219,7 +219,7 @@ RJ_Vi_SiteBasic_ipv6_6631 = """
                 <ptpBcOcPortId>1</ptpBcOcPortId>
                 <administrativeState>UNLOCKED</administrativeState>
                 <announceMessageInterval>1</announceMessageInterval>
-                <associatedGrandmaster>2400:5200:a000:0:0:9:1a00:42</associatedGrandmaster>
+                <associatedGrandmaster>2400:5200:a000::9:1a00:4e</associatedGrandmaster>
                 <asymmetryCompensation>0</asymmetryCompensation>
                 <dscp>56</dscp>
                 <durationField>300</durationField>
@@ -227,7 +227,7 @@ RJ_Vi_SiteBasic_ipv6_6631 = """
                 <masterOnly>false</masterOnly>
                 <pBit>7</pBit>
                 <ptpMulticastAddress>FORWARDABLE</ptpMulticastAddress>
-                <ptpPathTimeError>750</ptpPathTimeError>
+                <ptpPathTimeError>1000</ptpPathTimeError>
                 <syncMessageInterval>-4</syncMessageInterval>
                 <transportInterface>ManagedElement=1,Transport=1,Router=LTE_OM,InterfaceIPv6=LTE_OM,AddressIPv6=LTE_OM</transportInterface>
               </PtpBcOcPort>
@@ -238,8 +238,8 @@ RJ_Vi_SiteBasic_ipv6_6631 = """
             <DnsClient xmlns="urn:com:ericsson:ecim:RtnDnsClient">
               <dnsClientId>1</dnsClientId>
               <dscp>40</dscp>
-              <serverAddress>2400:5200:a000:0000:0000:0009:0f00:0344</serverAddress>
-              <serverAddress>2400:5200:a000:0000:0000:0009:0f00:0343</serverAddress>
+              <serverAddress>10.84.234.11</serverAddress>
+              <serverAddress>10.84.234.12</serverAddress>
             </DnsClient>
           </Router>
           <Router xmlns="urn:com:ericsson:ecim:RtnL3Router">
@@ -347,7 +347,6 @@ RJ_Vi_SiteBasic_ipv6_6631 = """
                   <nextHopId>1</nextHopId>
                   <address>{ABIS_GW}</address>
                   <adminDistance>1</adminDistance>
-                  <bfdMonitoring>true</bfdMonitoring>
                 </NextHop>
               </Dst>
             </RouteTableIPv4Static>
@@ -405,7 +404,6 @@ RJ_Vi_SiteBasic_ipv6_6631 = """
                   <nextHopId>1</nextHopId>
                   <address>{OAM_GW}</address>
                   <adminDistance>1</adminDistance>
-                  <bfdMonitoring>true</bfdMonitoring>
                 </NextHop>
               </Dst>
             </RouteTableIPv6Static>
@@ -508,11 +506,14 @@ RJ_Vi_SiteBasic_ipv6_6631 = """
 """
 
 
-# Vi_RBSSummary_script with the package the Vi RJ nodes run (LO01INRJ207062: CXP2010174/2-R32S15)
+# RBSSummary as in Vi's own commissioning set for LO01INRJ200519 (the one that commissions cleanly): the factory package
+# R32N22 every Vi RJ node ships with (kgets 021226: UpgradePackage CXP2010174/2-R32N22 next to R32S15, the S15 upgrade is
+# done later from ENM) - naming R32S15 here stops the integration when that package is not on the site laptop/USB.
+# The file paths are bare names: the summary sits in the same folder as 01/02 (views passes basenames).
 RJ_Vi_RBSSummary_script = """
 <summary:AutoIntegrationRbsSummaryFile xmlns:summary="http://www.ericsson.se/RbsSummaryFileSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ericsson.se/RbsSummaryFileSchemaSummaryFile.xsd">
   <Format revision="F" />
-  <ConfigurationFiles siteBasicFilePath="{siteBasicFilePath}" siteEquipmentFilePath="{siteEquipmentFilePath}" upgradePackageFilePath="Baseband_Radio_Node-CXP2010174_2-R32S15" />
+  <ConfigurationFiles siteBasicFilePath="{siteBasicFilePath}" siteEquipmentFilePath="{siteEquipmentFilePath}" upgradePackageFilePath="Baseband_Radio_Node-CXP2010174/2_R32N22" />
 </summary:AutoIntegrationRbsSummaryFile>
 """
 

@@ -149,9 +149,12 @@ TEMPLATE_ADDITIONS = {
 #: Bridge_tnPortId, and the BSC broker column is named BSC_Broker_IP (as RJ_Vi, 2026-11-14). Empty unless the circle's
 #: mapping fills them - the plans carry no bridge data, the integrator fills them.
 VI_CIRCLES = {"DEL_VI", "MAG_VI", "MP_VI", "RJ_VI"}
+#: PTP_GM_IP (user 2026-12-02): the PtpBcOcPort grandmaster, right after LTE_UP_GW_V4 - it differs per site; blank =
+#: the LTE tool's default for the circle (RJ_Vi 2400:5200:a000::9:1a00:4e, filled by mapping_rj_vi).
 VI_TEMPLATE_ADDITIONS = {
     "Site_Basic": (("Bridge_CP_vlan", "Bridge_tnPortId"), ("Bridge_UP_vlan", "Bridge_CP_vlan"),
-                   ("Bridge_OAM_vlan", "Bridge_UP_vlan"), ("Bridge_ABIS_vlan", "Bridge_OAM_vlan")),
+                   ("Bridge_OAM_vlan", "Bridge_UP_vlan"), ("Bridge_ABIS_vlan", "Bridge_OAM_vlan"),
+                   ("PTP_GM_IP", "LTE_UP_GW_V4")),
 }
 VI_TEMPLATE_RENAMES = {"Site_Basic": {"Broker_IP": "BSC_Broker_IP"}}
 
