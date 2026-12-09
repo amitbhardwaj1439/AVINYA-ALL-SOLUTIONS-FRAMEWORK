@@ -3114,6 +3114,55 @@ end
 confb-
 """
 
+# gNB node without LTE cells - what its 01 LTE_Config would otherwise create, as the NR-only Vi MP nodes
+# NO01INMP603547 (RAN Processor 6651) / NO03IDMP111213 (6655): DscpPcpMap=1 (every NR transport MO below marks its
+# egress with it) on the uplink port and NR_OM, GNSS sync - RadioEquipmentClockReference=1 on TimeSyncIO=1, no PTP
+MP_Vi_NR_GNSS_SYNC = """
+####################################################### QoS map + GNSS sync (gNB node without LTE cells)
+confb+
+gs+
+crn Transport=1,QosProfiles=1,DscpPcpMap=1
+defaultPcp 0
+pcp0 0 1 2 3 4 5 6 7
+pcp1 8 9 10 11 12 13 14 15
+pcp2 16 17 18 19 20 21 22 23
+pcp3 24 25 26 27 28 29 30 31
+pcp4 32 33 34 35 36 37 38 39
+pcp5 40 41 42 43 44 45 46 47
+pcp6 48 49 50 51 52 53 54 55
+pcp7 56 57 58 59 60 61 62 63
+end
+
+lset Transport=1,EthernetPort={tnPortId}$ egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
+lset Transport=1,VlanPort=NR_OM$ egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
+lset Transport=1,Router=NR_OM,InterfaceIPv6=NR_OM$ egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
+
+ld Transport=1,Synchronization=1 #SystemCreated
+lset Transport=1,Synchronization=1$ fixedPosition true
+lset Transport=1,Synchronization=1$ telecomStandard 1
+
+crn Transport=1,Synchronization=1,RadioEquipmentClock=1
+minQualityLevel qualityLevelValueOptionI=2,qualityLevelValueOptionII=2,qualityLevelValueOptionIII=1
+end
+
+crn Transport=1,Synchronization=1,TimeSyncIO=1
+compensationDelay 0
+encapsulation Equipment=1,FieldReplaceableUnit={FRU},SyncPort=1
+filterTime 12
+end
+
+crn Transport=1,Synchronization=1,RadioEquipmentClock=1,RadioEquipmentClockReference=1
+adminQualityLevel qualityLevelValueOptionI=2,qualityLevelValueOptionII=2,qualityLevelValueOptionIII=1
+administrativeState 1
+encapsulation Transport=1,Synchronization=1,TimeSyncIO=1
+priority 1
+end
+
+cr Transport=1,Synchronization=1,TimeSyncIO=1,GnssInfo=1
+gs-
+confb-
+"""
+
 MP_Vi_5G_LOCAL_LINK = """
 ####################################################### local X2 / UP link to the cascaded FDD node (on {LOCAL_PORT})
 gs+
@@ -6143,3 +6192,128 @@ MP_VI_GSM_ABIS_IP = {"dscpSectorControlUL": 48, "initialRetransmissionPeriod": 1
                      "maxRetransmission": 5, "retransmissionCap": 4}
 MP_VI_GSM_TRX = {"arfcnMax": 62, "arfcnMin": 26, "combinedCellType": 0, "configuredMaxTxPower": 20000,
                  "frequencyBand": 8, "noOfRxAntennas": 2, "noOfTxAntennas": 1}
+
+
+# MP_Vi 5G layer addition, running FDD node (RF Site_Basic Configuration_in_Node LTE_Existing, user 2026-12-09):
+# IPv4 -> IPv6 on the live node, as the Vi MP dual-stack layout (LO01INMP607316 kget / MP_Vi_SiteBasic_ipv6_6631):
+# IPv6 interfaces + default routes next to the running IPv4 of LTE_CP / LTE_UP (IPv4 kept = dual stack), SCTP on both
+# families, S1-U on IPv6, OAM on IPv6 (IPv4 OAM left in place). The IPv6 goes on the RF VLAN: on the plane's own
+# VlanPort when that already carries the VLAN, else on a new VlanPort <plane>_IPv6 (user 2026-12-09).
+MP_Vi_IPV6_MIGRATION_HEAD = """
+####################################################### {node}: IPv4 -> IPv6 - OAM, CP and UP on IPv6 only
+# The RF plans no IPv4 for this node: S1 / X2 SCTP, S1-U and OAM move to IPv6. The IPv4 interfaces are left in place
+# unused (the node's IPv4 transport ends once it is cabled behind the gNB node).
+# Run in a maintenance window: the SctpEndpoint change restarts S1 / X2, and the OamAccessPoint change at the end moves
+# the ENM connection to {OAM_IP_ADDR}.
+# Before running: the transport side has the IPv6 gateways on the VLANs below
+#   LTE_CP  VLAN {LTE_S1_vlan}  {LTE_S1_IP}  GW {LTE_S1_GW}
+#   LTE_UP  VLAN {LTE_UP_vlan}  {LTE_UP_IP}  GW {LTE_UP_GW}
+#   LTE_OM  VLAN {OAM_vlan}  {OAM_IP}  GW {OAM_GW}
+
+lt all
+confb+
+gs+
+"""
+
+MP_Vi_IPV6_MIGRATION_HEAD_DUAL = """
+####################################################### {node}: IPv4 -> IPv6 - OAM on IPv6, CP / UP dual stack
+# Target layout = the Vi MP dual-stack node LO01INMP607316: IPv4 and IPv6 of LTE_CP / LTE_UP on one VLAN, S1 / X2 SCTP
+# on IPv6 + IPv4, S1-U on IPv6, OAM on IPv6.
+# Run in a maintenance window: the SctpEndpoint change restarts S1 / X2, and the OamAccessPoint change at the end moves
+# the ENM connection to {OAM_IP_ADDR}.
+# Before running: the transport side has the IPv6 and IPv4 gateways on the VLANs below
+#   LTE_CP  VLAN {LTE_S1_vlan}  {LTE_S1_IP}  GW {LTE_S1_GW}  /  {LTE_S1_IP_V4}  GW {LTE_S1_GW_V4}
+#   LTE_UP  VLAN {LTE_UP_vlan}  {LTE_UP_IP}  GW {LTE_UP_GW}  /  {LTE_UP_IP_V4}  GW {LTE_UP_GW_V4}
+#   LTE_OM  VLAN {OAM_vlan}  {OAM_IP}  GW {OAM_GW}
+
+lt all
+confb+
+gs+
+"""
+
+MP_Vi_IPV6_MIGRATION_PLANE = """
+####### {plane}: IPv6 {ip} on VLAN {vlan} ({port})
+# the plane's own VlanPort when it already has VLAN {vlan}, else a new VlanPort {plane}_IPv6
+$vp = {plane}_IPv6
+get Transport=1,VlanPort={plane}$ vlanId > $vlan
+if $vlan = {vlan}
+$vp = {plane}
+fi
+if $vp = {plane}_IPv6
+crn Transport=1,VlanPort={plane}_IPv6
+egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
+encapsulation Transport=1,EthernetPort={port}
+isTagged true
+userLabel {plane}_IPv6
+vlanId {vlan}
+end
+fi
+crn Transport=1,Router={plane},InterfaceIPv6={plane}
+encapsulation Transport=1,VlanPort=$vp
+mtu 1500
+userLabel {plane}
+end
+crn Transport=1,Router={plane},InterfaceIPv6={plane},AddressIPv6={plane}
+address {ip}
+configurationMode 0
+primaryAddress true
+end
+pr Transport=1,Router={plane},RouteTableIPv6Static={table}$
+if $nr_of_mos = 0
+crn Transport=1,Router={plane},RouteTableIPv6Static={table}
+end
+fi
+{routes}"""
+
+MP_Vi_IPV6_MIGRATION_ROUTE = """crn Transport=1,Router={plane},RouteTableIPv6Static={table},Dst={dst_id}
+dst {dst}
+end
+crn Transport=1,Router={plane},RouteTableIPv6Static={table},Dst={dst_id},NextHop={hop}
+address {gw}
+adminDistance 1
+{bfd}end
+"""
+
+MP_Vi_IPV6_MIGRATION_V4 = """
+####### {plane}: planned IPv4 {ip} on the IPv6 VLAN (dual stack)
+$vp = {plane}_IPv6
+get Transport=1,VlanPort={plane}$ vlanId > $vlan
+if $vlan = {vlan}
+$vp = {plane}
+fi
+set Transport=1,Router={plane},InterfaceIPv4={plane}$ encapsulation Transport=1,VlanPort=$vp
+set Transport=1,Router={plane},InterfaceIPv4={plane},AddressIPv4={plane}$ address {ip}
+# default IPv4 route of the plane (Dst={plane}) to the planned gateway
+lset Transport=1,Router={plane},RouteTableIPv4Static=.*,Dst={plane},NextHop=.* address {gw}
+"""
+
+MP_Vi_IPV6_MIGRATION_DUAL_STACK = """
+####### S1 / X2 SCTP on {STACK}, S1-U and TWAMP on IPv6 - as LO01INMP607316
+set Transport=1,SctpEndpoint=1 localIpAddress {SCTP}
+set ENodeBFunction=1 upIpAddressRef Transport=1,Router=LTE_UP,InterfaceIPv6=LTE_UP,AddressIPv6=LTE_UP
+pr Transport=1,Router=LTE_UP,TwampResponder=1$
+if $nr_of_mos = 1
+set Transport=1,Router=LTE_UP,TwampResponder=1 ipAddress Transport=1,Router=LTE_UP,InterfaceIPv6=LTE_UP,AddressIPv6=LTE_UP
+fi
+pr Transport=1,Ptp=1,BoundaryOrdinaryClock=PTP1,PtpBcOcPort=1$
+if $nr_of_mos = 1
+# PTP over the IPv6 LTE_CP address, IPv6 grandmaster
+set Transport=1,Ptp=1,BoundaryOrdinaryClock=PTP1,PtpBcOcPort=1 associatedGrandmaster {PTP_GM}
+set Transport=1,Ptp=1,BoundaryOrdinaryClock=PTP1,PtpBcOcPort=1 transportInterface Transport=1,Router=LTE_CP,InterfaceIPv6=LTE_CP,AddressIPv6=LTE_CP
+fi
+
+####### MME IPv6 addresses (the MP 01 LTE_Config values)
+{MME}"""
+
+MP_Vi_IPV6_MIGRATION_OAM = """
+####### OAM on IPv6 - last: ENM fault management, NTP, then the OAM access point
+set SystemFunctions=1,SysM=1,Snmp=1,SnmpTargetV2C={SNMP_ID} address {SNMP}
+set SystemFunctions=1,SysM=1,TimeM=1,Ntp=1,NtpServer=1 serverAddress {NTP1}
+set SystemFunctions=1,SysM=1,TimeM=1,Ntp=1,NtpServer=2 serverAddress {NTP2}
+# the ENM connection moves to {OAM_IP_ADDR} with the next command; then on ENM:
+#   cmedit set NetworkElement={node},ComConnectivityInformation=1 ipAddress={OAM_IP_ADDR}
+set SystemFunctions=1,SysM=1,OamAccessPoint=1 accessPoint Transport=1,Router=LTE_OM,InterfaceIPv6=LTE_OM,AddressIPv6=LTE_OM
+
+gs-
+confb-
+"""

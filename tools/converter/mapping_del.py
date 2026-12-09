@@ -52,6 +52,28 @@ SCRIPT_REQUIRED = "YES"
 # mapping_ap.MME_VENDOR. Nothing in the DEL inputs names a vendor either.
 MME_VENDOR = "CISCO"
 
+# LTE-CELL crsGain; no DEL input sheet has the column. DEL kgets: L2100 (F1), L1800 (F3), L900 (F8) and TDD T1 cells
+# are 0 (single tuned cells aside); TDD T2 is not fixed (0 or 300) and keeps the user's 300 (2026-12-09).
+CRS_GAIN = 300
+CRS_GAIN_BY_BAND = {"_F1_": 0, "_F3_": 0, "_F8_": 0, "_T1_": 0}
+
+
+def crs_gain(cell):
+    """crsGain of a DEL cell by the band token of its name"""
+    return next((g for band, g in CRS_GAIN_BY_BAND.items() if band in str(cell or "")), CRS_GAIN)
+
+# DEL standard radios (user 2026-12-09, Radio_HW of site 46772): Radio_UnitId -> (Radio_Type, baseband RiPort).
+# The SSIS names radios only by position ('RRU-31') and numbers its riPortId A, B, C ... in row order, which is not
+# how DEL cables them: L900 31-34 on F/G/H/J, L1800 7-10 on A-D, L2100 51-54 on L/M/N/P, TDD 13-16 on A-D.
+RADIO_STANDARD = {
+    **{u: ("2219 B0A", p) for u, p in zip((31, 32, 33, 34), "FGHJ")},
+    **{u: ("2219 B3", p) for u, p in zip((7, 8, 9, 10), "ABCD")},
+    **{u: ("2219 B1", p) for u, p in zip((51, 52, 53, 54), "LMNP")},
+    **{u: ("4412 B40", p) for u, p in zip((13, 14, 15, 16), "ABCD")},
+}
+# 2G SSIS Trx frequencyBand -> the band name of LTE-CELL No Of TRX
+GSM_BAND_NAMES = {"8": "G900", "3": "G1800"}
+
 UNMAPPED = {
     "Site_Basic": {
         "ENM": "no ENM name in the DEL SSIS",
@@ -79,15 +101,16 @@ UNMAPPED = {
     },
     "Radio_HW": {
         # Same consequence as BB_Type: the RRU_* script templates are chosen by
-        # the model number in this column.
+        # the model number in this column (RADIO_STANDARD fills the DEL standard units).
         "Radio_Type": "the DEL SSIS names radios by position ('RRU-31'), never by "
-                      "model; only the SSIS file name mentions one - fill this in "
-                      "before generating scripts",
+                      "model; filled for the DEL standard units (RADIO_STANDARD: 31-34, "
+                      "7-10, 51-54, 13-16) - fill any other unit in before generating scripts",
         "Baseband_Type": "no baseband model anywhere in the DEL inputs; the "
                          "equipment sheets give the baseband only its FRU number ('4')",
     },
     "LTE-CELL": {
-        "crsGain": "no such column in any DEL input sheet",
+        "No Of TRX": "no Trx on the 2G SSIS for the cell's GSM sector, or not the L900 cell of a "
+                     "GSM sector",
     },
     "NR-CELL": {
         "*": "no 5G data in the DEL inputs - the DEL CCR workbooks are 2G RF data "
@@ -227,6 +250,40 @@ def abis_node(data: SiteData, nodes: list[str]) -> str | None:
     return None
 
 
+def gsm_sectors(data: SiteData) -> tuple[dict[str, str], str | None]:
+    """({sectorEquipmentFunctionId: gsmSectorName}, BSC broker) from the 2G SSIS (S_2G_RN): each GsmSector row names
+    its sector ('X47288A'), the BSC end broker and, on its first Trx, the SEF it sits on ('S31') - the 4G cells on
+    that SEF carry the name (LTE-CELL GSM_Sector_Name, user 2026-12-09)"""
+    names, broker = {}, None
+    for record in records(data, "gsmSectorName"):
+        broker = broker or record.get("bscBrokerIpAddress")
+        sef = sector_equipment_id(record.get("sectorEquipmentFunctionRef"))
+        if sef and record.get("gsmSectorName"):
+            names.setdefault(sef, str(record.get("gsmSectorName")).strip())
+    return names, broker
+
+
+def gsm_trx_counts(data: SiteData) -> dict[str, str]:
+    """{sectorEquipmentFunctionId of the GSM sector's L900 Trx: 'G900-4,G1800-4'} from the 2G SSIS (S_2G_RN): each
+    GsmSector row lists its Trx (trxId, frequencyBand 8 / 3, sectorEquipmentFunctionRef) - counted per band for the
+    LTE-CELL No Of TRX of the L900 cell on that SEF (user 2026-12-09)"""
+    out = {}
+    for record in records(data, "gsmSectorName"):
+        counts, l900_sef = {}, None
+        for n in range(len(record.hit.sheet.occurrences("trxId"))):
+            if not record.get("trxId", n):
+                continue
+            band = GSM_BAND_NAMES.get(str(record.get("frequencyBand", n) or "").strip().split(".")[0])
+            if not band:
+                continue
+            counts[band] = counts.get(band, 0) + 1
+            if band == "G900":
+                l900_sef = l900_sef or sector_equipment_id(record.get("sectorEquipmentFunctionRef", n))
+        if counts and l900_sef:
+            out.setdefault(l900_sef, ",".join(f"{b}-{c}" for b, c in counts.items()))
+    return out
+
+
 def build_site_basic(data: SiteData) -> list[dict]:
     """One row per node - a DEL site has two 4G nodes, not one."""
     basebands = _baseband_units(data)
@@ -258,7 +315,7 @@ def build_site_basic(data: SiteData) -> list[dict]:
         for row in rows:
             if row["eNodeBName"] == owner:
                 row.update({"ABIS_vlan": abis["vlan"], "ABIS_IP": abis["ip"],
-                            "ABIS_GW": abis["gw"]})
+                            "ABIS_GW": abis["gw"], "Broker_IP": gsm_sectors(data)[1]})
     return rows
 
 
@@ -306,7 +363,7 @@ def build_radio_hw(data: SiteData) -> list[dict]:
         if key in seen:
             continue
         seen.add(key)
-        rows.append({
+        rows.append(_standard_radio({
             "eNodeBName": node,
             "Configuration_in_Node": CONFIGURATION_IN_NODE,
             "sectorEquipmentFunctionId": sector,
@@ -319,8 +376,45 @@ def build_radio_hw(data: SiteData) -> list[dict]:
             # FieldReplaceableUnit(2)/RiPort(1), and repeated in riPortRef1.
             "RiPort_BB": record.get("riPortId") or ri_port(record.get("riPortRef1")),
             "RiPort_Radio": ri_port(record.get("riPortRef2")),
-        })
+        }))
+
+    # A sector with cells but no equipment row: the SSIS's TDD equipment sheet (S_TDD_44HW) is often left empty while
+    # S_TDD_44RN has the cells on SEF S13-S16. One radio per such SEF, unit / RiLink = the SEF number (DEL standard).
+    have = {(r["eNodeBName"], r["sectorEquipmentFunctionId"]) for r in rows}
+    for (node, sector), band in bands.items():
+        unit = re.sub(r"\D", "", sector or "")
+        if (node, sector) in have or not unit:
+            continue
+        have.add((node, sector))
+        rows.append(_standard_radio({
+            "eNodeBName": node, "Configuration_in_Node": CONFIGURATION_IN_NODE, "sectorEquipmentFunctionId": sector,
+            "Tech": band, "Radio_UnitId": unit, "riLinkId": unit, "RiPort_BB": None, "RiPort_Radio": "DATA_1",
+        }))
+    _warn_shared_ports(rows)
     return rows
+
+
+def _standard_radio(row: dict) -> dict:
+    """Radio_Type and baseband RiPort of a DEL standard unit (RADIO_STANDARD), by Radio_UnitId"""
+    try:
+        standard = RADIO_STANDARD.get(int(str(row.get("Radio_UnitId")).strip()))
+    except ValueError:
+        standard = None
+    if standard:
+        row["Radio_Type"], row["RiPort_BB"] = standard
+    return row
+
+
+def _warn_shared_ports(rows: list[dict]) -> None:
+    """Two radios of one node on the same baseband RiPort (RADIO_STANDARD gives L1800 and TDD both A-D, which fits only
+    when TDD is on its own node) - said, not changed: the RF owner decides"""
+    seen = {}
+    for r in rows:
+        key = (r["eNodeBName"], r.get("RiPort_BB"))
+        if r.get("RiPort_BB") and key in seen:
+            print(f"  WARN  Radio_HW {r['eNodeBName']}: RiPort {r['RiPort_BB']} on radio {seen[key]} and radio "
+                  f"{r['Radio_UnitId']} - check the RiPort_BB before generating scripts")
+        seen.setdefault(key, r.get("Radio_UnitId"))
 
 
 # -- LTE-CELL ----------------------------------------------------------------
@@ -342,6 +436,10 @@ def build_lte_cell(data: SiteData) -> list[dict]:
     """One row per LTE cell, FDD and TDD."""
     enbs = _enb_ids(data)
     rows = []
+    # the GSM sectors share the radios (SEFs) of the node that owns the ABIS
+    gsm, _ = gsm_sectors(data)
+    trx = gsm_trx_counts(data)
+    owner = abis_node(data, list(enbs)) if gsm else None
 
     for anchor, kind in ((FDD_CELL_ANCHOR, "FDD"), (TDD_CELL_ANCHOR, "TDD")):
         for record in records(data, anchor):
@@ -376,6 +474,12 @@ def build_lte_cell(data: SiteData) -> list[dict]:
                 "configuredMaxTxPower": record.get("configuredMaxTxPower"),
                 "noOfTxAntennas": record.get("noOfTxAntennas"),
                 "noOfRxAntennas": record.get("noOfRxAntennas"),
+                "crsGain": crs_gain(record.get(anchor)),
+                "GSM_Sector_Name": gsm.get(sector_equipment_id(record.get("sectorFunctionRef")))
+                                   if record.node == owner else None,
+                # the GSM sector's Trx per band, on its L900 cell (the SEF its G900 Trx use)
+                "No Of TRX": trx.get(sector_equipment_id(record.get("sectorFunctionRef")))
+                             if record.node == owner else None,
             })
     return rows
 

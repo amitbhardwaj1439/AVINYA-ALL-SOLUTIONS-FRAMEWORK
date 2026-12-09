@@ -45,9 +45,7 @@ y
                                                                                                                                                              
                                                                                                                                                              
                                                                                                                                                              
-set PowerDistribution=1 controlDomainRef Cabinet=1                                                                                                           
 y                                                                                                                                                            
-set PowerSupply=1 controlDomainRef Cabinet=1                                                                                                                 
 y                                                                                                                                                            
                                                                                                                                                              
 set PowerDistribution=1 controlDomainRef Cabinet=1                                                                                                           
@@ -873,26 +871,13 @@ set ENodeBFunction=1 dscpLabel 46
 set ENodeBFunction=1 gtpuErrorIndicationDscp 46                                                                                                              
 set ENodeBFunction=1 interEnbCaTunnelDscp 26                                                                                                                 
 set ENodeBFunction=1 interEnbUlCompTunnelDscp 26                                                                                                             
-set ENodeBFunction=1 s1GtpuEchoDscp 46                                                                                                                       
-set ENodeBFunction=1 x2GtpuEchoDscp 46                                                                                                                       
                                                                                                                                                              
 cr Transport=1,QosProfiles=1,DscpPcpMap=1                                                                                                                    
-set QciTable=default,QciProfilePredefined=qci1$ dscp 34                                                                                                      
-set QciTable=default,QciProfilePredefined=qci2$ dscp 34                                                                                                      
 set QciTable=default,QciProfilePredefined=qci3$ dscp 26                                                                                                      
 set QciTable=default,QciProfilePredefined=qci4$ dscp 26                                                                                                      
-set QciTable=default,QciProfilePredefined=qci5$ dscp 46                                                                                                      
-set QciTable=default,QciProfilePredefined=qci6$ dscp 32                                                                                                      
-set QciTable=default,QciProfilePredefined=qci7$ dscp 40                                                                                                      
-set QciTable=default,QciProfilePredefined=qci8$ dscp 30                                                                                                      
-set QciTable=default,QciProfilePredefined=qci9$ dscp 26                                                                                                      
 set SysM=1,OamTrafficClass=1 dscp 28                                                                                                                         
-set SctpProfile= dscp 46                                                                                                                                     
-set Ntp=.*,NtpFrequencySync= dscp 46                                                                                                                         
 set Ntp=1,NtpFrequencySync= dscp 46                                                                                                                          
 set Ntp=2,NtpFrequencySync= dscp 46                                                                                                                          
-set EthernetPort=.*  egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                                                            
-set EthernetPort=    egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                                                            
                                                                                                                                                              
 lt all                                                                                                                                                       
 set QosProfiles=1,DscpPcpMap=1 pcp0                                                                                                                          
@@ -904,32 +889,22 @@ set QosProfiles=1,DscpPcpMap=1 pcp5
 set QosProfiles=1,DscpPcpMap=1 pcp6                                                                                                                          
 set QosProfiles=1,DscpPcpMap=1 pcp7                                                                                                                          
                                                                                                                                                              
-set Router=.*,InterfaceIPv4=                                egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                     
 set Router=.*,InterfaceIPv4=                                ingressQosMarking QosProfiles=1,DscpPcpMap=1                                                     
-set Router=LTECP,InterfaceIPv4=TN_.*_CP                      egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
-set Router=LTEUP,InterfaceIPv4=TN_.*_UP                      egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
 set Router=OAM,InterfaceIPv4=TN_.*_OAM                       egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
 set Router=OAM,InterfaceIPv4=TN_.*_ABIS                      egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
 set Router=OAM,InterfaceIPv4=TN_.*_IUB                       egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
-set VlanPort=                                               egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                     
-set VlanPort=TN_.*_CP                                        egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
-set VlanPort=TN_.*_OAM                                       egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
-set VlanPort=TN_.*_UP                                        egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
 set VlanPort=TN_.*_IUB                                       egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
 set VlanPort=TN_.*_ABIS                                      egressQosMarking  QosProfiles=1,DscpPcpMap=1                                                    
                                                                                                                                                              
 lt all                                                                                                                                                       
                                                                                                                                                              
-set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp0 0,1,2,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,36,37,38,39,41,43,45,47,48,49,50,51,52,53,54,55,56,57,58
-,59,60,61,62,63                                                                                                                                              
-set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp2 22,24,26                                                                                                     
+set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp0 0,1,2,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,36,37,38,39,41,43,45,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp2 22,24,26                                                                                                     
 set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp3 6,8,10,30,32                                                                                                 
 set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp4 12,14,40                                                                                                     
 set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp5 4,28                                                                                                         
 set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp6 16,18,34,42,44                                                                                               
 set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp7 20,46                                                                                                        
 set SctpProfile=Node_Internal_F1  dscp 46                                                                                                                    
-set SctpProfile=1 dscp 46                                                                                                                                    
 !cr Router=.*,DnsClient=1                                                                                                                                    
 set Router=.*,DnsClient=1 dscp 28                                                                                                                            
                                                                                                                                                              
@@ -1078,7 +1053,6 @@ cr ENodeBFunction=1,GeraNetwork=1,GeranFrequency=51
 51
 0
 
-set ENodeBFunction=1,GeraNetwork=1,GeranFrequency=51 geranFreqGroupRef ENodeBFunction=1,GeraNetwork=1,GeranFreqGroup=1
 
 
 cr ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=39150
@@ -1089,12 +1063,14 @@ cr ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=1346
 1346
 cr ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=3676
 3676
-cr ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=240
-240
+cr ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=315
+315
 cr ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=1345
 1345
 cr ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=39151
 39151
+cr ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=39295
+39295
 
 unset all
 $Tab[1] = F1
@@ -1109,7 +1085,7 @@ mr F8
 mr T2
 mr T1
 mr SMALL
-ma F1 EUtranCellFDD earfcndl 240
+ma F1 EUtranCellFDD earfcndl 315
 ma F3 EUtranCellFDD earfcndl 1346
 ma F8 EUtranCellFDD earfcndl 3676
 ma T2 EUtranCellTDD earfcn 39150
@@ -1119,19 +1095,20 @@ ma SMALL EUtranCellTDD earfcn 39151
 set GeranFreqGroupRelation=1 cellReselectionPriority 1
 set EUtranFreqRelation=3676 cellReselectionPriority 3
 set EUtranFreqRelation=1346 cellReselectionPriority 4
-set EUtranFreqRelation=240 cellReselectionPriority 5
+set EUtranFreqRelation=315 cellReselectionPriority 5
 set EUtranFreqRelation=39294 cellReselectionPriority 6
 set EUtranFreqRelation=39150 cellReselectionPriority 7
 set EUtranFreqRelation=1345 cellReselectionPriority 7
 set EUtranFreqRelation=39151 cellReselectionPriority 7
+set EUtranFreqRelation=39295 cellReselectionPriority 5
 
-func EURel_240
+func EURel_315
 for $mo in $Tab[$i]
  $mordn = rdn($mo)
- pr $mordn,EUtranFreqRelation=240
+ pr $mordn,EUtranFreqRelation=315
  if $nr_of_mos = 0
-  cr ENodeBFunction=1,$mordn,EUtranFreqRelation=240
-  ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=240
+  cr ENodeBFunction=1,$mordn,EUtranFreqRelation=315
+  ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=315
   5
  fi 
 done
@@ -1206,6 +1183,18 @@ for $mo in $Tab[$i]
   cr ENodeBFunction=1,$mordn,EUtranFreqRelation=39294
   ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=39294
   6
+ fi 
+done
+endfunc
+
+func EURel_39295
+for $mo in $Tab[$i]
+ $mordn = rdn($mo)
+ pr $mordn,EUtranFreqRelation=39295
+ if $nr_of_mos = 0
+  cr ENodeBFunction=1,$mordn,EUtranFreqRelation=39295
+  ENodeBFunction=1,EUtraNetwork=1,EUtranFrequency=39295
+  5
  fi 
 done
 endfunc
@@ -1319,8 +1308,8 @@ set ENodeBFunction=1,GeraNetwork=1,GeranFrequency=596 geranFreqGroupRef ENodeBFu
 
  
 for $i = 1 to 6 
-##########Relation with 240: ######
-EURel_240
+##########Relation with 315: ######
+EURel_315
 ##########Relation with 1346: ######
 EURel_1346
 ##########Relation with 1345: ######
@@ -1333,6 +1322,8 @@ EURel_39150
 EURel_39151
 ##########Relation with 39294: ######
 EURel_39294
+##########Relation with 39295: ######
+EURel_39295
 ##########Relation with 2G: ######
 Gran_Rel
 ##########Relation with FreqPm: ######
@@ -1346,7 +1337,7 @@ set EUtranFreqRelation=1346 allowedmeasbandwidth 25
 set EUtranFreqRelation=39150 allowedmeasbandwidth 100
 set EUtranFreqRelation=39294 allowedmeasbandwidth 50
 set EUtranFreqRelation=3676 allowedmeasbandwidth 25
-set EUtranFreqRelation=240 allowedmeasbandwidth 50
+set EUtranFreqRelation=315 allowedmeasbandwidth 75
 set EUtranFreqRelation=1345 allowedmeasbandwidth 25
 set EUtranFreqRelation=39151 allowedmeasbandwidth 100
 
@@ -1354,29 +1345,19 @@ set EUtranFreqRelation=1346 anrMeasOn true
 set EUtranFreqRelation=39150 anrMeasOn true
 set EUtranFreqRelation=39294 anrMeasOn true
 set EUtranFreqRelation=3676 anrMeasOn true
-set EUtranFreqRelation=240 anrMeasOn true
+set EUtranFreqRelation=315 anrMeasOn true
 
-set . maxNoPciReportsEvent 30
-set . maxTimeEventBasedPciConf 30
-set . measuringEcgiWithAgActive false
 
 set . anrUesEUtraIntraFMax 0
 set . anrUesThreshInterFMax 0
-set . cellAddRsrpThresholdEutran -1240
-set . cellAddRsrqThresholdEutran -1530
-set . cellAddEcNoThresholdUtranDelta -10
-set . cellAddRscpThresholdUtranDelta -1
 set . anrUesEUtraIntraFMin 0
 set . anrUesThreshInterFMin 0
 set AnrFunction=1 removeNcellTime 1
 set AnrFunction=1 removeNenbTime 1
-set AnrFunction=1 removeNrelTime 1
-set AnrFunction=1 cellRelHoAttRateThreshold 15
+set AnrFunction=1 removeNrelTime 7
 set AnrFunction=1 problematicCellPolicy 1
 set AnrFunction=1 probCellDetectMedHoSuccTime 2
 set AnrFunction=1 probCellDetectLowHoSuccTime 4
-set AnrFunction=1 probCellDetectMedHoSuccThres 50
-set AnrFunction=1 probCellDetectLowHoSuccThres 10
 set AnrFunction=1,AnrFunctionEUtran=1 anrInterFreqState 1
 set AnrFunction=1,AnrFunctionEUtran=1 anrIntraFreqState 1
 set . anrStateUtran 1
@@ -1386,9 +1367,6 @@ set . noOfEnhAdptReTxCand -1
 
 
 
-set . pZeroNominalPusch -100
-set . pZeroNominalPucch -110
-set . alpha 10
 set . eUlFssSwitchThresh 30
 
 set . bothA5RsrpRsrqCheck True
@@ -1402,7 +1380,6 @@ cr ENodeBFunction=1,UlCompGroup=1
 ENodeBFunction=1,SectorCarrier=7 ENodeBFunction=1,SectorCarrier=8 ENodeBFunction=1,SectorCarrier=9
 deb ENodeBFunction=1,UlCompGroup=1
 
-set QciTable=default,QciProfilePredefined=qci1 rlfProfileRef RlfProfile=1
 
 set QciTable=default,QciProfilePredefined=QCI1 ResourceAllocationStrategy 1
 set QciTable=default,QciProfilePredefined=QCI7 ResourceAllocationStrategy 1
@@ -1416,7 +1393,6 @@ set QciTable=default,QciProfilePredefined=qci7 dataFwdPerQciEnabled true
 set QciTable=default,QciProfilePredefined=QCI1 dataFwdPerQciEnabled 1
 set QciTable=default,QciProfilePredefined=QCI2 dataFwdPerQciEnabled 1
 set QciTable=default,QciProfilePredefined=QCI5 dataFwdPerQciEnabled 1
-set QciTable=default,QciProfilePredefined=qci1 measReportConfigParams b2Threshold2EcNoUtraOffset=0
 set QciTable=default,QciProfilePredefined=QCI6 dlResourceAllocationStrategy 1
 set QciTable=default,QciProfilePredefined=QCI8 dlResourceAllocationStrategy 1
 set QciTable=default,QciProfilePredefined=QCI9 dlResourceAllocationStrategy 1
@@ -1427,15 +1403,8 @@ set QciTable=default,QciProfilePredefined=QCI6 schedulingAlgorithm 4
 set QciTable=default,QciProfilePredefined=QCI7 schedulingAlgorithm 4
 set QciTable=default,QciProfilePredefined=QCI8 schedulingAlgorithm 4
 set QciTable=default,QciProfilePredefined=QCI9 schedulingAlgorithm 4
-lset QciTable=default,QciProfilePredefined=qci1 drxProfileRef DrxProfile=1
-lset QciTable=default,QciProfilePredefined=qci2 drxProfileRef DrxProfile=2
-lset QciTable=default,QciProfilePredefined=qci5 drxProfileRef DrxProfile=0
 set QciTable=default,QciProfilePredefined=qci5              tReorderingUl 60
 set QciTable=default,QciProfilePredefined=qci6             tReorderingUl 60
-set QciTable=default,QciProfilePredefined=qci6              logicalChannelGroupRef QciTable=default,LogicalChannelGroup=3
-set QciTable=default,QciProfilePredefined=qci7              logicalChannelGroupRef QciTable=default,LogicalChannelGroup=3
-set QciTable=default,QciProfilePredefined=qci8              logicalChannelGroupRef QciTable=default,LogicalChannelGroup=3
-set QciTable=default,QciProfilePredefined=qci9              logicalChannelGroupRef QciTable=default,LogicalChannelGroup=3
 set DataRadioBearer dlMaxRetxThreshold 32
 set DataRadioBearer tPollRetransmitDl 80
 set DataRadioBearer tPollRetransmitUl 80
@@ -1601,7 +1570,7 @@ set QciTable=default,QciProfilePredefined=qci9              qciSubscriptionQuant
 set AutoCellCapEstFunction=1 useEstimatedCellCap true
 set QciTable=default,QciProfilePredefined=QCI6 dscp 26
 set QciTable=default,QciProfilePredefined=QCI7 dscp 26
-set QciTable=default,QciProfilePredefined=QCI8 dscp 26
+set QciTable=default,QciProfilePredefined=QCI8 dscp 30
 set QciTable=default,QciProfilePredefined=QCI9 dscp 26
 set QciTable=default,QciProfilePredefined=QCI6 absPrioOverride 0
 set QciTable=default,QciProfilePredefined=QCI7 absPrioOverride 0
@@ -1619,9 +1588,7 @@ set ENodeBFunction=1 x2SetupTwoWayRelations true
 set ENodeBFunction=1 csfbMeasFromIdleMode true
 set ENodeBFunction=1 x2GtpuEchoDscp 46
 set ENodeBFunction=1 s1GtpuEchoDscp 46
-set CarrierAggregationFunction=1                            dynamicSCellSelectionMethod 2
 set RadioBearerTable=default,MACConfiguration=1             dlMaxHARQTx  4
-set AnrFunction=1                                           cellRelHoAttRateThreshold 15
 set AnrFunction=1                                           probCellDetectLowHoSuccTime 4
 set AnrFunction=1                                           probCellDetectMedHoSuccTime 2
 set ENodeBFunction=1                                        enabledUlTrigMeas True
@@ -1646,7 +1613,7 @@ set CarrierAggregationFunction sCellDeactProhibitTimer 50
 set CarrierAggregationFunction causagelimit 200
 set CarrierAggregationFunction sCellActProhibitTimer 10
 set CarrierAggregationFunction caPreemptionThreshold 50
-set CarrierAggregationFunction sCellSelectionMode 0
+set CarrierAggregationFunction sCellSelectionMode 2
 set LoadBalancingFunction lbCaThreshold 2000
 set LoadBalancingFunction lbCaCapHysteresis 20
 set CarrierAggregationFunction pdcchEnhancedLaForVolte False
@@ -1662,7 +1629,7 @@ set . hysteresisA5RsrqOffset 0
 set .  ul256qamEnabled False
 set .  outOfCoverageSparseGrantingBsr 8
 set EUtranCellTDD interferenceThresholdSinrClpc -100
-set EUtranCellTDD rxSinrTargetClpc 20
+set EUtranCellTDD rxSinrTargetClpc 16
 
 
 
@@ -1671,14 +1638,14 @@ set EUtranFreqRelation=1346 anrMeasOn true
 set EUtranFreqRelation=39150 anrMeasOn true
 set EUtranFreqRelation=39294 anrMeasOn true
 set EUtranFreqRelation=3676 anrMeasOn true
-set EUtranFreqRelation=240 anrMeasOn true
+set EUtranFreqRelation=315 anrMeasOn true
 
 set EUtranFreqRelation=39150 anrMeasOn true
 set EUtranFreqRelation=39294 anrMeasOn true
 
 set . maxNoPciReportsEvent 30
 set . maxTimeEventBasedPciConf 30
-set . measuringEcgiWithAgActive false
+set . measuringEcgiWithAgActive true
 
 set . anrUesEUtraIntraFMax 0
 set . anrUesThreshInterFMax 0
@@ -1723,7 +1690,6 @@ if $nr_of_mos > 0
 for $mo in T2
     $mordn = rdn($mo)
 set $mordn cellRange 6
-set $mordn,UeMeasControl=1,ReportConfigEUtraInterFreqLb=1 a5Threshold2Rsrp   -106
 set $mordn, SystemInformationBlock3 snonintrasearch=8
 set $mordn, SystemInformationBlock3 qhyst=4
 set $mordn,UeMeasControl=1,ReportConfigEUtraIFBestCell=1 triggerQuantityA3 0
@@ -1758,20 +1724,14 @@ set $mordn  mobCtrlAtPoorCovActive true
 set $mordn  pMaxServingCell 1000
 set $mordn  preambleInitialReceivedTargetPower -110
 set $mordn  ul64qamEnabled True
-set $mordn  pZeroNominalPucch -110
-set $mordn  pZeroNominalPusch -100
-set $mordn  Alpha 10
 set $mordn  pdcchLaGinrMargin 40
 set $mordn  qRxLevMinOffset 1000
-set $mordn  SystemInformationBlock3 qhyst=4
-set $mordn  SystemInformationBlock3 snonintrasearch=8
 set $mordn  SystemInformationBlock6 tReselectionutra=4
 set $mordn  threshServingLow 8
 set $mordn  qQualMin -34
 set $mordn  qQualMinOffset 0
 set $mordn tTimeAlignmentTimer 0
 set $mordn,EUtranFreqRelation=.* qoffsetfreq 0
-set $mordn,EUtranFreqRelation=.* qRxLevMin -124
 set $mordn,EUtranFreqRelation=.* tReselectionEutra 1
 set $mordn,UeMeasControl=1,ReportConfigA5=1 timeToTriggerA5 480
 set $mordn,UeMeasControl=1,ReportConfigA5=1 triggerquantitya5 0
@@ -1825,11 +1785,6 @@ set $mordn,EUtranFreqRelation=.*,EUtranCellRelation=.* lbBnrAllowed true
 set $mordn SystemInformationBlock3 snonintrasearchQ=0
 set $mordn,EUtranFreqRelation=.* mobilityAction 1
 set $mordn  	lbEUtranCellOffloadCapacity  30000
-set TDD mappingInfo mappingInfoSIB3=1
-set TDD mappingInfo mappingInfoSIB4=2
-set TDD mappingInfo mappingInfoSIB5=3
-set TDD mappingInfo mappingInfoSIB6=4
-set TDD mappingInfo mappingInfoSIB7=5
 set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1 hysteresisA1A2RsrpBidirectional 10
 set $mordn                                  changeNotification changeNotificationSIB16=true
 set $mordn                                  changeNotification changeNotificationSIB15=true
@@ -1859,17 +1814,13 @@ set $mordn,EUtranFreqRelation=1345 a5Thr1RsrpFreqOffset 11
 set $mordn,EUtranFreqRelation=1345 a5Thr2RsrpFreqOffset 4
 set $mordn,EUtranFreqRelation=1345  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1345 lbA5Thr1RsrpFreqOffset  97
-set $mordn,EUtranFreqRelation=1345 threshXHigh 10
-set $mordn,EUtranFreqRelation=1345 qRxLevMin -124
-set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 7
-set $mordn,EUtranFreqRelation=39151 voicePrio  7
-set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset 13
+set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 6
+set $mordn,EUtranFreqRelation=39151 voicePrio  -1
+set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39151 a5Thr2RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39151  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39151 lbA5Thr1RsrpFreqOffset  97
-set $mordn,EUtranFreqRelation=39151 threshXHigh 10
-set $mordn,EUtranFreqRelation=39151 qRxLevMin -124
 ##TD20 SINR LMS
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2UlSearchThreshold 40
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2UlSearch 20
@@ -1901,14 +1852,14 @@ set EnodebFunction=1,E.* ulTrigHoSupport 1
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrp 20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrq 10
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrp -112
-set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -180
+set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -170
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2criticalthresholdRSRP -140
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrpOffset -20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrqOffset -50
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA2CriticalRsrp 0
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 qciA1A2ThrOffsets qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a1a2ThrRsrqQciOffset=0,a1a2ThrRsrpQciOffset=46
 set $mordn,UeMeasControl=1,ReportConfigA5=1 a5Threshold1Rsrp -114
-set $mordn,UeMeasControl=1,ReportConfigA5=1 a5Threshold2Rsrp -116
+set $mordn,UeMeasControl=1,ReportConfigA5=1 a5Threshold2Rsrp -114
 set $mordn,UeMeasControl=1,ReportConfigA5=1 hysteresisA5 20
 set $mordn,UeMeasControl=1,ReportConfigEUtraInterFreqLb=1 a5Threshold1Rsrp  -140
 set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1 hysteresisA3 10
@@ -1924,55 +1875,53 @@ set $mordn  SystemInformationBlock3 qhyst=4
 set $mordn threshServingLow 8
 set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39294 a5Thr1RsrpFreqOffset 2
-set $mordn,EUtranFreqRelation=240 a5Thr1RsrpFreqOffset 0
+set $mordn,EUtranFreqRelation=315 a5Thr1RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=1346 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=3676 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=.* a5Thr1RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=39150 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=39294 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrqFreqOffset 20
+set $mordn,EUtranFreqRelation=39294 a5Thr2RsrqFreqOffset 10
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrqFreqOffset 20
 set $mordn,EUtranFreqRelation=1346 a5Thr2RsrqFreqOffset 70
-set $mordn,EUtranFreqRelation=3676 a5Thr2RsrqFreqOffset 240
+set $mordn,EUtranFreqRelation=3676 a5Thr2RsrqFreqOffset 150
 set $mordn,EUtranFreqRelation=39150  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39294  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
-set $mordn,EUtranFreqRelation=240  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=46,a5Thr2RsrpFreqQciOffset=4,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-40,lbQciProfileHandling=1
+set $mordn,EUtranFreqRelation=315  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=46,a5Thr2RsrpFreqQciOffset=4,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-40,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1346  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=46,a5Thr2RsrpFreqQciOffset=2,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-90,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=3676  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39150 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrpFreqOffset 2
-set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 6
-set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 64
+set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 2
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrpFreqOffset 4
+set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 68
+set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 68
 set $mordn,EUtranFreqRelation=39150         lbA5Thr1RsrpFreqOffset 97
-set $mordn,EUtranFreqRelation=39294         lbA5Thr1RsrpFreqOffset 46
+set $mordn,EUtranFreqRelation=39294         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=1346         lbA5Thr1RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240         lbA5Thr1RsrpFreqOffset 46
+set $mordn,EUtranFreqRelation=315         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=3676         lbA5Thr1RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 6
-set $mordn,EUtranFreqRelation=240 cellReselectionPriority 5
-set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 4
-set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 4
+set $mordn,EUtranFreqRelation=315 cellReselectionPriority 5
+set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 2
 set $mordn,GeranFreqGroupRelation=1         cellReselectionPriority 1
-set $mordn,GeranFreqGroupRelation=1         connectedModeMobilityPrio -1
-set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 7
-set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 6
-set $mordn,EUtranFreqRelation=240 connectedmodemobilityprio 5
+set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 6
+set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 4
+set $mordn,EUtranFreqRelation=315 connectedmodemobilityprio 5
 set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio -1
 set $mordn,EUtranFreqRelation=3676 connectedmodemobilityprio -1
 set $mordn,EUtranFreqRelation=.* qRxLevMin -124
-set $mordn,GeranFreqGroupRelation=1         qRxLevMin         -111
 set $mordn,EUtranFreqRelation=.* threshXHigh 12
 set $mordn,EUtranFreqRelation=1346 threshXLow 16
-set $mordn,EUtranFreqRelation=240 threshXLow 12
+set $mordn,EUtranFreqRelation=315 threshXLow 12
 set $mordn,EUtranFreqRelation=3676 threshXLow 62
 set $mordn,EUtranFreqRelation=39294 threshXlow 10
 set $mordn,GeranFreqGroupRelation=1         threshXLow        62
 set $mordn,EUtranFreqRelation=39150 voicePrio 5
 set $mordn,EUtranFreqRelation=39294 voicePrio -1
-set $mordn,EUtranFreqRelation=240 voicePrio 7
+set $mordn,EUtranFreqRelation=315 voicePrio 7
 set $mordn,EUtranFreqRelation=1346 voicePrio 6
-set $mordn,EUtranFreqRelation=3676 voicePrio -1
+set $mordn,EUtranFreqRelation=3676 voicePrio 5
 set $mordn,GeranFreqGroupRelation=1         voicePrio     -1
 set $mordn,EUtranFreqRelation  interFreqMeasType 0
 set $mordn,UeMeasControl=1                  ueMeasurementsActiveGERAN false
@@ -2184,53 +2133,53 @@ set $mordn  SystemInformationBlock3 qhyst=4
 set $mordn threshServingLow 8
 set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39294 a5Thr1RsrpFreqOffset 2
-set $mordn,EUtranFreqRelation=240 a5Thr1RsrpFreqOffset 0
+set $mordn,EUtranFreqRelation=315 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=1346 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=3676 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=.* a5Thr1RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=39150 a5Thr2RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=39294 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrqFreqOffset 20
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrqFreqOffset 20
 set $mordn,EUtranFreqRelation=1346 a5Thr2RsrqFreqOffset 70
 set $mordn,EUtranFreqRelation=3676 a5Thr2RsrqFreqOffset 240
 set $mordn,EUtranFreqRelation=39150  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39294  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
-set $mordn,EUtranFreqRelation=240  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=46,a5Thr2RsrpFreqQciOffset=4,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-40,lbQciProfileHandling=1
+set $mordn,EUtranFreqRelation=315  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=46,a5Thr2RsrpFreqQciOffset=4,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-40,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1346  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=46,a5Thr2RsrpFreqQciOffset=2,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-90,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=3676  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39150 a5Thr2RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrpFreqOffset 2
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 6
 set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 64
 set $mordn,EUtranFreqRelation=39150         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=39294         lbA5Thr1RsrpFreqOffset 46
 set $mordn,EUtranFreqRelation=1346         lbA5Thr1RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240         lbA5Thr1RsrpFreqOffset 46
+set $mordn,EUtranFreqRelation=315         lbA5Thr1RsrpFreqOffset 46
 set $mordn,EUtranFreqRelation=3676         lbA5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 7
 set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 6
-set $mordn,EUtranFreqRelation=240 cellReselectionPriority 5
+set $mordn,EUtranFreqRelation=315 cellReselectionPriority 5
 set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 4
 set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 3
 set $mordn,GeranFreqGroupRelation=1         cellReselectionPriority 1
 set $mordn,GeranFreqGroupRelation=1         connectedModeMobilityPrio -1
 set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 7
 set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 6
-set $mordn,EUtranFreqRelation=240 connectedmodemobilityprio 5
+set $mordn,EUtranFreqRelation=315 connectedmodemobilityprio 5
 set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio -1
 set $mordn,EUtranFreqRelation=3676 connectedmodemobilityprio -1
 set $mordn,EUtranFreqRelation=.* qRxLevMin -124
 set $mordn,GeranFreqGroupRelation=1         qRxLevMin         -111
 set $mordn,EUtranFreqRelation=.* threshXHigh 12
 set $mordn,EUtranFreqRelation=1346 threshXLow 16
-set $mordn,EUtranFreqRelation=240 threshXLow 12
+set $mordn,EUtranFreqRelation=315 threshXLow 12
 set $mordn,EUtranFreqRelation=3676 threshXLow 62
 set $mordn,EUtranFreqRelation=39294 threshXlow 10
 set $mordn,GeranFreqGroupRelation=1         threshXLow        62
 set $mordn,EUtranFreqRelation=39150 voicePrio 5
 set $mordn,EUtranFreqRelation=39294 voicePrio -1
-set $mordn,EUtranFreqRelation=240 voicePrio 7
+set $mordn,EUtranFreqRelation=315 voicePrio 7
 set $mordn,EUtranFreqRelation=1346 voicePrio 6
 set $mordn,EUtranFreqRelation=3676 voicePrio -1
 set $mordn,GeranFreqGroupRelation=1         voicePrio     -1
@@ -2250,7 +2199,6 @@ for $mo in T1
     $mordn = rdn($mo)
 set $mordn cellSubscriptionCapacity 12000
 set $mordn cellRange 6
-set $mordn,UeMeasControl=1,ReportConfigEUtraInterFreqLb=1 a5Threshold2Rsrp   -106
 set $mordn, SystemInformationBlock3 snonintrasearch=8
 set $mordn, SystemInformationBlock3 sintrasearch=44
 set $mordn, SystemInformationBlock3 qhyst=4
@@ -2284,21 +2232,14 @@ set $mordn  mobCtrlAtPoorCovActive true
 set $mordn  pMaxServingCell 1000
 set $mordn  preambleInitialReceivedTargetPower -110
 set $mordn  ul64qamEnabled True
-set $mordn  pZeroNominalPucch -110
-set $mordn  pZeroNominalPusch -100
-set $mordn  Alpha 10
 set $mordn  pdcchLaGinrMargin 40
-set $mordn  qRxLevMin -124
 set $mordn  qRxLevMinOffset 1000
-set $mordn  SystemInformationBlock3 qhyst=4
-set $mordn  SystemInformationBlock3 snonintrasearch=8
 set $mordn  SystemInformationBlock6 tReselectionutra=4
 set $mordn  threshServingLow 8
 set $mordn  qQualMin -34
 set $mordn  qQualMinOffset 0
 set $mordn tTimeAlignmentTimer 0
 set $mordn,EUtranFreqRelation=.* qoffsetfreq 0
-set $mordn,EUtranFreqRelation=.* qRxLevMin -124
 set $mordn,EUtranFreqRelation=.* tReselectionEutra 1
 set $mordn,UeMeasControl=1,ReportConfigA5=1 timeToTriggerA5 480
 set $mordn,UeMeasControl=1,ReportConfigA5=1 triggerquantitya5 0
@@ -2355,7 +2296,6 @@ set TDD mappingInfo mappingInfoSIB3=1
 set TDD mappingInfo mappingInfoSIB4=2
 set TDD mappingInfo mappingInfoSIB5=3
 set TDD mappingInfo mappingInfoSIB6=4
-set TDD mappingInfo mappingInfoSIB7=5
 set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1 hysteresisA1A2RsrpBidirectional 10
 set $mordn                                  changeNotification changeNotificationSIB16=true
 set $mordn                                  changeNotification changeNotificationSIB15=true
@@ -2385,17 +2325,13 @@ set $mordn,EUtranFreqRelation=1345 a5Thr1RsrpFreqOffset 11
 set $mordn,EUtranFreqRelation=1345 a5Thr2RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=1345  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1345 lbA5Thr1RsrpFreqOffset  97
-set $mordn,EUtranFreqRelation=1345 threshXHigh 10
-set $mordn,EUtranFreqRelation=1345 qRxLevMin -124
-set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 7
-set $mordn,EUtranFreqRelation=39151 voicePrio  7
-set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset 13
+set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 6
+set $mordn,EUtranFreqRelation=39151 voicePrio  -1
+set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=39151 a5Thr2RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39151  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39151 lbA5Thr1RsrpFreqOffset  97
-set $mordn,EUtranFreqRelation=39151 threshXHigh 10
-set $mordn,EUtranFreqRelation=39151 qRxLevMin -124
 ##T1 SINR LMS
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2UlSearchThreshold 40
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2UlSearch 20
@@ -2426,8 +2362,8 @@ set EnodebFunction=1,E.* ulTrigHoSupport 1
 ##T1 LMS
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrp 20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrq 10
-set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrp -112
-set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -180
+set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrp -110
+set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -160
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2criticalthresholdRSRp -140
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrpOffset -20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrqOffset -50
@@ -2450,55 +2386,53 @@ set $mordn  SystemInformationBlock3 qhyst=4
 set $mordn,EUtranFreqRelation=.* a5Thr1RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=39150 a5Thr2RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=39294 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrqFreqOffset 20
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrqFreqOffset 10
 set $mordn,EUtranFreqRelation=1346 a5Thr2RsrqFreqOffset 70
-set $mordn,EUtranFreqRelation=3676 a5Thr2RsrqFreqOffset 240
-set $mordn,EUtranFreqRelation=39150         lbA5Thr1RsrpFreqOffset 56
+set $mordn,EUtranFreqRelation=3676 a5Thr2RsrqFreqOffset 90
+set $mordn,EUtranFreqRelation=39150         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=39294         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=1346         lbA5Thr1RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240         lbA5Thr1RsrpFreqOffset 46
+set $mordn,EUtranFreqRelation=315         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=3676         lbA5Thr1RsrpFreqOffset 0
 set $mordn threshServingLow 8
-set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset 0
+set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset 4
 set $mordn,EUtranFreqRelation=39294 a5Thr1RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr1RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=1346 a5Thr1RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=3676 a5Thr1RsrpFreqOffset 0
+set $mordn,EUtranFreqRelation=315 a5Thr1RsrpFreqOffset 4
+set $mordn,EUtranFreqRelation=1346 a5Thr1RsrpFreqOffset 2
+set $mordn,EUtranFreqRelation=3676 a5Thr1RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=39150  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39294  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
-set $mordn,EUtranFreqRelation=240  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=46,a5Thr2RsrpFreqQciOffset=4,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-40,lbQciProfileHandling=1
+set $mordn,EUtranFreqRelation=315  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=46,a5Thr2RsrpFreqQciOffset=4,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-40,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1346  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=46,a5Thr2RsrpFreqQciOffset=2,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-90,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=3676  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
-set $mordn,EUtranFreqRelation=39150 a5Thr2RsrpFreqOffset 64
+set $mordn,EUtranFreqRelation=39150 a5Thr2RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 4
-set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 64
-set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 6
-set $mordn,EUtranFreqRelation=240 cellReselectionPriority 5
-set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 4
-set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrpFreqOffset 4
+set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 68
+set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 68
+set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 4
+set $mordn,EUtranFreqRelation=315 cellReselectionPriority 5
+set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 2
 set $mordn,GeranFreqGroupRelation=1         cellReselectionPriority 1
-set $mordn,GeranFreqGroupRelation=1         connectedModeMobilityPrio -1
 set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 6
 set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 7
-set $mordn,EUtranFreqRelation=240 connectedmodemobilityprio 5
-set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio 4
+set $mordn,EUtranFreqRelation=315 connectedmodemobilityprio 5
+set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio -1
 set $mordn,EUtranFreqRelation=3676 connectedmodemobilityprio -1
 set $mordn,EUtranFreqRelation=.* qRxLevMin -124
-set $mordn,GeranFreqGroupRelation=1         qRxLevMin         -111
 set $mordn,EUtranFreqRelation=.* threshXHigh 12
 set $mordn,EUtranFreqRelation=1346 threshXLow 16
-set $mordn,EUtranFreqRelation=240 threshXLow 12
+set $mordn,EUtranFreqRelation=315 threshXLow 12
 set $mordn,EUtranFreqRelation=3676 threshXLow 62
 set $mordn,GeranFreqGroupRelation=1         threshXLow        62
 set $mordn,GeranFreqGroupRelation=1         voicePrio     -1
 set $mordn,EUtranFreqRelation=39150 voicePrio -1
 set $mordn,EUtranFreqRelation=39294 voicePrio 5
-set $mordn,EUtranFreqRelation=240 voicePrio 7
+set $mordn,EUtranFreqRelation=315 voicePrio 7
 set $mordn,EUtranFreqRelation=1346 voicePrio 6
-set $mordn,EUtranFreqRelation=3676 voicePrio -1
+set $mordn,EUtranFreqRelation=3676 voicePrio 5
 set $mordn,EUtranFreqRelation  interFreqMeasType 0
 set $mordn,UeMeasControl=1                  ueMeasurementsActiveGERAN false
 done
@@ -2547,7 +2481,6 @@ set $mordn,EUtranFreqRelation=.* tReselectionEutra 1
 set $mordn,UeMeasControl=1,ReportConfigA5=1 timeToTriggerA5 480
 set $mordn,UeMeasControl=1,ReportConfigA5=1 triggerquantitya5 0
 set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 b2Threshold2EcNoUtra -180
-set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 b2Threshold2RscpUtra -190
 set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 timeToTriggerB2 1280
 set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1 a3offset 30
 set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1 timeToTriggerA3 480
@@ -2605,12 +2538,6 @@ set $mordn,EUtranFreqRelation=.*,EUtranCellRelation=.* lbBnrAllowed true
 set $mordn SystemInformationBlock3 snonintrasearchQ=0
 set $mordn SystemInformationBlock3 sintrasearchp=44
 set $mordn,EUtranFreqRelation=.* mobilityAction 1
-set $mordn mappingInfo mappingInfoSIB3=1
-set $mordn mappingInfo mappingInfoSIB5=3
-set $mordn mappingInfo mappingInfoSIB7=5
-set $mordn mappingInfo mappingInfoSIB12=7
-set $mordn mappingInfo mappingInfoSIB4=2
-set $mordn mappingInfo mappingInfoSIB6=4
 set $mordn                                  lbEUtranAcceptOffloadThreshold  10
 set $mordn                                  lbEUtranTriggerOffloadThreshold 30
 set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1 hysteresisA1A2RsrpBidirectional 10
@@ -2649,21 +2576,18 @@ set $mordn,EUtranFreqRelation=1345 a5Thr2RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=1345  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1345 lbA5Thr1RsrpFreqOffset  97
 set $mordn,EUtranFreqRelation=1345 threshXHigh 10
-set $mordn,EUtranFreqRelation=1345 qRxLevMin -124
-set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 7
+set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 6
 set $mordn,EUtranFreqRelation=39151 voicePrio  7
-set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset 11
+set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset 50
 set $mordn,EUtranFreqRelation=39151 a5Thr2RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39151  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39151 lbA5Thr1RsrpFreqOffset  97
-set $mordn,EUtranFreqRelation=39151 threshXHigh 10
-set $mordn,EUtranFreqRelation=39151 qRxLevMin -124
 ###F3 LMS
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrp 20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrq 10
-set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrp -88
-set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -160
+set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrp -62
+set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -90
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2criticalthresholdRSRp -140
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrpOffset -20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrqOffset -50
@@ -2679,7 +2603,7 @@ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1 hysteresisB2 20
 set $mordn,EUtranFreqRelation=39150         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=39294         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=1346         lbA5Thr1RsrpFreqOffset 97
-set $mordn,EUtranFreqRelation=240         lbA5Thr1RsrpFreqOffset 97
+set $mordn,EUtranFreqRelation=315         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=3676         lbA5Thr1RsrpFreqOffset 0
 set EUtranCellFDD=.* qRxLevMin -124
 set EutrancellFDD=.* SystemInformationBlock3 sintrasearch=44
@@ -2687,53 +2611,50 @@ set $mordn SystemInformationBlock3 snonintrasearch=6
 set EutrancellFDD=.* SystemInformationBlock3 qhyst=4
 set $mordn threshServingLow 6
 set $mordn ulTrigActive False
-set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset 24
-set $mordn,EUtranFreqRelation=39294 a5Thr1RsrpFreqOffset 24
-set $mordn,EUtranFreqRelation=240 a5Thr1RsrpFreqOffset 24
+set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset 50
+set $mordn,EUtranFreqRelation=39294 a5Thr1RsrpFreqOffset 50
+set $mordn,EUtranFreqRelation=315 a5Thr1RsrpFreqOffset 50
 set $mordn,EUtranFreqRelation=1346 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=3676 a5Thr1RsrpFreqOffset 6
-set $mordn,EUtranFreqRelation=39150 a5Thr1RsrqFreqOffset 10
-set $mordn,EUtranFreqRelation=39294 a5Thr1RsrqFreqOffset 10
-set $mordn,EUtranFreqRelation=240 a5Thr1RsrqFreqOffset 10
+set $mordn,EUtranFreqRelation=39150 a5Thr1RsrqFreqOffset 60
+set $mordn,EUtranFreqRelation=39294 a5Thr1RsrqFreqOffset 80
 set $mordn,EUtranFreqRelation=1346 a5Thr1RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=3676 a5Thr1RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=39150 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=39294 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrqFreqOffset 0
+set $mordn,EUtranFreqRelation=39150 a5Thr2RsrqFreqOffset 5
+set $mordn,EUtranFreqRelation=39294 a5Thr2RsrqFreqOffset 10
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=1346 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=3676 a5Thr2RsrqFreqOffset 150
+set $mordn,EUtranFreqRelation=3676 a5Thr2RsrqFreqOffset 30
 set $mordn,EUtranFreqRelation=39150  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=68,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39294  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=68,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
-set $mordn,EUtranFreqRelation=240  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-20,lbQciProfileHandling=1
+set $mordn,EUtranFreqRelation=315  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-20,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1346  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=3676  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=8,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-170,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39150 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrpFreqOffset 0
+set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 2
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 6
-set $mordn,EUtranFreqRelation=240 cellReselectionPriority 5
-set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 4
-set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 8
+set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 4
+set $mordn,EUtranFreqRelation=315 cellReselectionPriority 5
+set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 2
 set $mordn,GeranFreqGroupRelation=1         cellReselectionPriority 1
-set $mordn,GeranFreqGroupRelation=1         connectedModeMobilityPrio -1
-set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 7
-set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 6
-set $mordn,EUtranFreqRelation=240 connectedmodemobilityprio 5
-set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio 4
-set $mordn,EUtranFreqRelation=3676 connectedmodemobilityprio 3
+set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 6
+set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 4
+set $mordn,EUtranFreqRelation=315 connectedmodemobilityprio 5
+set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio 3
+set $mordn,EUtranFreqRelation=3676 connectedmodemobilityprio 2
 set $mordn,EUtranFreqRelation=.* qRxLevMin -124
-set $mordn,GeranFreqGroupRelation=1         qRxLevMin         -111
 set $mordn,EUtranFreqRelation=39150 threshXHigh 12
 set $mordn,EUtranFreqRelation=39294 threshXHigh 12
-set $mordn,EUtranFreqRelation=240 threshXHigh 14
+set $mordn,EUtranFreqRelation=315 threshXHigh 14
 set $mordn,EUtranFreqRelation=3676 threshXLow 12
 set $mordn,GeranFreqGroupRelation=1         threshXLow        62
 set $mordn,EUtranFreqRelation=39150 voicePrio -1
 set $mordn,EUtranFreqRelation=39294 voicePrio -1
-set $mordn,EUtranFreqRelation=240 voicePrio 6
+set $mordn,EUtranFreqRelation=315 voicePrio 7
 set $mordn,EUtranFreqRelation=1346 voicePrio 7
 set $mordn,EUtranFreqRelation=3676 voicePrio 5
 set $mordn,GeranFreqGroupRelation=1         voicePrio     -1
@@ -2786,7 +2707,7 @@ set $mordn,EUtranFreqRelation=.* tReselectionEutra 1
 set $mordn,UeMeasControl=1,ReportConfigA5=1 timeToTriggerA5 480
 set $mordn,UeMeasControl=1,ReportConfigA5=1 triggerquantitya5 0
 set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 b2Threshold2EcNoUtra -180
-set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 b2Threshold2RscpUtra -190
+set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 b2Threshold2RscpUtra -115
 set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 timeToTriggerB2 1280
 set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1 a3offset 30
 set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1 timeToTriggerA3 480
@@ -2843,12 +2764,6 @@ set $mordn,EUtranFreqRelation=.*,EUtranCellRelation=.* lbBnrAllowed true
 set $mordn SystemInformationBlock3 snonintrasearchQ=0
 set $mordn SystemInformationBlock3 sintrasearchp=44
 set $mordn,EUtranFreqRelation=.* mobilityAction 1
-set $mordn mappingInfo mappingInfoSIB3=1
-set $mordn mappingInfo mappingInfoSIB5=3
-set $mordn mappingInfo mappingInfoSIB7=5
-set $mordn mappingInfo mappingInfoSIB12=7
-set $mordn mappingInfo mappingInfoSIB4=2
-set $mordn mappingInfo mappingInfoSIB6=4
 set $mordn                                  lbEUtranAcceptOffloadThreshold  10
 set $mordn                                  lbEUtranTriggerOffloadThreshold 30
 set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1 hysteresisA1A2RsrpBidirectional 10
@@ -2858,7 +2773,6 @@ set $mordn                                 changeNotification changeNotification
 set $mordn commonSrPeriodicity 10
 set $mordn ulInternalChannelBandwidth 0
 set $mordn dlInternalChannelBandwidth 0
-set $mordn dlFrequencyAllocationProportion 100
 set $mordn dl256QamEnabled true
 set $mordn servOrPrioTriggeredIFHo 0
 set $mordn,UeMeasControl=1                  filterCoefficientEUtraRsrp 4
@@ -2878,15 +2792,13 @@ set $mordn ulTrigActive False
 set $mordn noOfUlImprovedUe 2
 set $mordn pdcchpowerboostmax 2
 ###1345 & 39151
-set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 7
+set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 6
 set $mordn,EUtranFreqRelation=39151 voicePrio  7
-set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset 13
-set $mordn,EUtranFreqRelation=39151 a5Thr2RsrpFreqOffset 0
+set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset -18
+set $mordn,EUtranFreqRelation=39151 a5Thr2RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=39151  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39151 lbA5Thr1RsrpFreqOffset  0
-set $mordn,EUtranFreqRelation=39151 threshXHigh 10
-set $mordn,EUtranFreqRelation=39151 qRxLevMin -124
 set $mordn,EUtranFreqRelation=1345 cellReselectionPriority 7
 set $mordn,EUtranFreqRelation=1345 connectedmodemobilityprio 7
 set $mordn,EUtranFreqRelation=1345 voicePrio  7
@@ -2895,78 +2807,68 @@ set $mordn,EUtranFreqRelation=1345 a5Thr2RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=1345  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1345 lbA5Thr1RsrpFreqOffset  0
 set $mordn,EUtranFreqRelation=1345 threshXHigh 10
-set $mordn,EUtranFreqRelation=1345 qRxLevMin -124
 ######### F8 LMS
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrp 20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrq 10
-set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrp -78
-set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -160
+set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrp -62
+set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -90
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2criticalthresholdRSRp -140
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrpOffset -20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrqOffset -50
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA2CriticalRsrp 0
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 qciA1A2ThrOffsets qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a1a2ThrRsrqQciOffset=0,a1a2ThrRsrpQciOffset=0
-set $mordn,UeMeasControl=1,ReportConfigA5=1 a5Threshold1Rsrp -114
+set $mordn,UeMeasControl=1,ReportConfigA5=1 a5Threshold1Rsrp -44
 set $mordn,UeMeasControl=1,ReportConfigA5=1 a5Threshold2Rsrp -114
 set $mordn,UeMeasControl=1,ReportConfigA5=1 hysteresisA5 20
 set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1 hysteresisA3 10
 set $mordn,UeMeasControl=1,ReportConfigB2Geran=1 b2Threshold1Rsrp -140
 set $mordn,UeMeasControl=1,ReportConfigB2Geran=1 b2Threshold2Geran -90
 set $mordn,UeMeasControl=1,ReportConfigB2Geran=1 hysteresisB2 20
-set $mordn SystemInformationBlock3 sintrasearch=44
-set $mordn SystemInformationBlock3 snonintrasearch=0
-set $mordn SystemInformationBlock3 qhyst=4
-set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset 36
-set $mordn,EUtranFreqRelation=39294 a5Thr1RsrpFreqOffset 36
-set $mordn,EUtranFreqRelation=240 a5Thr1RsrpFreqOffset 36
-set $mordn,EUtranFreqRelation=1346 a5Thr1RsrpFreqOffset 0
+set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset -18
+set $mordn,EUtranFreqRelation=39294 a5Thr1RsrpFreqOffset -18
+set $mordn,EUtranFreqRelation=315 a5Thr1RsrpFreqOffset -18
+set $mordn,EUtranFreqRelation=1346 a5Thr1RsrpFreqOffset -44
 set $mordn,EUtranFreqRelation=3676 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=.* a5Thr1RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=.* a5Thr2RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=.*         lbA5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39150  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=68,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39294  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=68,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
-set $mordn,EUtranFreqRelation=240  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-20,lbQciProfileHandling=1
+set $mordn,EUtranFreqRelation=315  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-20,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1346  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=4,a5Thr2RsrpFreqQciOffset=4,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-20,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=3676  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39150 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrpFreqOffset 4
-set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 4
+set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 2
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrpFreqOffset 4
+set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 8
 set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 6
-set $mordn,EUtranFreqRelation=240 cellReselectionPriority 5
-set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 4
-set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 4
+set $mordn,EUtranFreqRelation=315 cellReselectionPriority 5
+set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 2
 set $mordn,GeranFreqGroupRelation=1         cellReselectionPriority 1
-set $mordn,GeranFreqGroupRelation=1         connectedModeMobilityPrio -1
-set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 7
-set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 6
-set $mordn,EUtranFreqRelation=240 connectedmodemobilityprio 5
-set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio 4
-set $mordn,EUtranFreqRelation=3676 connectedmodemobilityprio 3
-set $mordn,EUtranFreqRelation=.* qRxLevMin -124
-set $mordn,GeranFreqGroupRelation=1         qRxLevMin         -111
+set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 6
+set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 4
+set $mordn,EUtranFreqRelation=315 connectedmodemobilityprio 5
+set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio 3
+set $mordn,EUtranFreqRelation=3676 connectedmodemobilityprio 2
 set $mordn,EUtranFreqRelation=39150 threshXHigh 12
 set $mordn,EUtranFreqRelation=39294 threshXHigh 12
-set $mordn,EUtranFreqRelation=240 threshXHigh 14
+set $mordn,EUtranFreqRelation=315 threshXHigh 14
 set $mordn,EUtranFreqRelation=1346 threshXHigh 16
 set $mordn,GeranFreqGroupRelation=1     threshXLow  62
 set $mordn,EUtranFreqRelation=39150 voicePrio -1
 set $mordn,EUtranFreqRelation=39294 voicePrio -1
-set $mordn,EUtranFreqRelation=240 voicePrio -1
-set $mordn,EUtranFreqRelation=1346 voicePrio 7
+set $mordn,EUtranFreqRelation=315 voicePrio 7
+set $mordn,EUtranFreqRelation=1346 voicePrio 6
 set $mordn,EUtranFreqRelation=3676 voicePrio 5
 set $mordn,GeranFreqGroupRelation=1         voicePrio     -1
 set $mordn,EUtranFreqRelation  interFreqMeasType 0
 set $mordn,UeMeasControl=1                  ueMeasurementsActiveGERAN True
-set $mordn SystemInformationBlock3 sintrasearch=44
 set $mordn SystemInformationBlock3 snonintrasearch=0
-set $mordn SystemInformationBlock3 qhyst=4
 set $mordn threshServingLow 0
 set $mordn,EUtranFreqRelation=.* qRxLevMin -124
-set $mordn,GeranFreqGroupRelation=1         qRxLevMin         -111
 set $mordn qRxLevMin -124
 set $mordn SystemInformationBlock3 sintrasearch=44
 set $mordn SystemInformationBlock3 qhyst=4
@@ -2975,7 +2877,7 @@ fi
 
 ##L2100 Parameters
 
-get ENodeBFunction=1,EUtranCellFDD earfcndl 240
+get ENodeBFunction=1,EUtranCellFDD earfcndl 315
 if $nr_of_mos > 0
 for $mo in F1
     $mordn = rdn($mo)
@@ -3005,9 +2907,6 @@ set $mordn pMaxServingCell 1000
 set $mordn preambleInitialReceivedTargetPower -110
 set $mordn tTimeAlignmentTimer 0
 set $mordn ul64qamEnabled True
-set $mordn pZeroNominalPusch -100
-set $mordn pZeroNominalPucch -110
-set $mordn alpha 10
 wait 2
 set $mordn pdcchLaGinrMargin 40
 set $mordn pdcchpowerboostmax 2
@@ -3020,7 +2919,6 @@ set $mordn,EUtranFreqRelation=.* tReselectionEutra 1
 set $mordn,UeMeasControl=1,ReportConfigA5=1 timeToTriggerA5 480
 set $mordn,UeMeasControl=1,ReportConfigA5=1 triggerquantitya5 0
 set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 b2Threshold2EcNoUtra -180
-set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 b2Threshold2RscpUtra -190
 set $mordn,UeMeasControl=1,ReportConfigB2Utra=1 timeToTriggerB2 1280
 set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1 a3offset 30
 set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1 timeToTriggerA3 480
@@ -3079,19 +2977,13 @@ set $mordn,UeMeasControl=1                  inhibitB2RsrqConfig true
 set $mordn,EUtranFreqRelation=39150         lbA5Thr1RsrpFreqOffset 51
 set $mordn,EUtranFreqRelation=39294         lbA5Thr1RsrpFreqOffset 46
 set $mordn,EUtranFreqRelation=1346         lbA5Thr1RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240         lbA5Thr1RsrpFreqOffset 97
+set $mordn,EUtranFreqRelation=315         lbA5Thr1RsrpFreqOffset 97
 set $mordn,EUtranFreqRelation=3676         lbA5Thr1RsrpFreqOffset 0
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 timeToTriggerA2OutSearch  40 
 set $mordn,EUtranFreqRelation=.*,EUtranCellRelation=.* lbBnrAllowed true
 set $mordn SystemInformationBlock3 snonintrasearchQ=0
 set $mordn SystemInformationBlock3 sintrasearchp=44
 set $mordn,EUtranFreqRelation=.* mobilityAction 1
-set $mordn mappingInfo mappingInfoSIB3=1
-set $mordn mappingInfo mappingInfoSIB5=3
-set $mordn mappingInfo mappingInfoSIB7=5
-set $mordn mappingInfo mappingInfoSIB12=7
-set $mordn mappingInfo mappingInfoSIB4=2
-set $mordn mappingInfo mappingInfoSIB6=4
 set $mordn                                  lbEUtranAcceptOffloadThreshold  10
 set $mordn                                  lbEUtranTriggerOffloadThreshold 30
 set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1 hysteresisA1A2RsrpBidirectional 10
@@ -3128,22 +3020,17 @@ set $mordn,EUtranFreqRelation=1345 a5Thr1RsrpFreqOffset 11
 set $mordn,EUtranFreqRelation=1345 a5Thr2RsrpFreqOffset 2
 set $mordn,EUtranFreqRelation=1345  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1345 lbA5Thr1RsrpFreqOffset 97
-set $mordn,EUtranFreqRelation=1345 threshXHigh 10
-set $mordn,EUtranFreqRelation=1345 qRxLevMin -124
-set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 7
+set $mordn,EUtranFreqRelation=39151 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39151 connectedmodemobilityprio 6
 set $mordn,EUtranFreqRelation=39151 voicePrio  7
-set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset 13
+set $mordn,EUtranFreqRelation=39151 a5Thr1RsrpFreqOffset 6
 set $mordn,EUtranFreqRelation=39151 a5Thr2RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=39151  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,lbQciProfileHandling=1
-set $mordn,EUtranFreqRelation=39151 lbA5Thr1RsrpFreqOffset 97
-set $mordn,EUtranFreqRelation=39151 threshXHigh 10
-set $mordn,EUtranFreqRelation=39151 qRxLevMin -124
 ### F1 LMS
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrp 20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 hysteresisA1A2SearchRsrq 10
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrp -104
-set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -170
+set $mordn,UeMeasControl=1,ReportConfigSearch=1 a1a2SearchThresholdRsrq -150
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2criticalthresholdRSRp -140
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrpOffset -20
 set $mordn,UeMeasControl=1,ReportConfigSearch=1 a2CriticalThrQci1RsrqOffset -50
@@ -3162,53 +3049,49 @@ set $mordn SystemInformationBlock3 snonintrasearch=8
 set $mordn SystemInformationBlock3 snonintrasearchP=10
 set $mordn SystemInformationBlock3 qhyst=4
 set $mordn threshServingLow 8
-set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset 10
-set $mordn,EUtranFreqRelation=39294 a5Thr1RsrpFreqOffset 10
-set $mordn,EUtranFreqRelation=240 a5Thr1RsrpFreqOffset 0
+set $mordn,EUtranFreqRelation=39150 a5Thr1RsrpFreqOffset 6
+set $mordn,EUtranFreqRelation=39294 a5Thr1RsrpFreqOffset 4
+set $mordn,EUtranFreqRelation=315 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=1346 a5Thr1RsrpFreqOffset 0
 set $mordn,EUtranFreqRelation=3676 a5Thr1RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=39150 a5Thr1RsrqFreqOffset 10
 set $mordn,EUtranFreqRelation=39294 a5Thr1RsrqFreqOffset 10
-set $mordn,EUtranFreqRelation=240 a5Thr1RsrqFreqOffset 0
+set $mordn,EUtranFreqRelation=315 a5Thr1RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=1346 a5Thr1RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=3676 a5Thr1RsrqFreqOffset 10
+set $mordn,EUtranFreqRelation=3676 a5Thr1RsrqFreqOffset 0
 set $mordn,EUtranFreqRelation=39150 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=39294 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrqFreqOffset 0
-set $mordn,EUtranFreqRelation=1346 a5Thr2RsrqFreqOffset 70
-set $mordn,EUtranFreqRelation=3676 a5Thr2RsrqFreqOffset 150
+set $mordn,EUtranFreqRelation=39294 a5Thr2RsrqFreqOffset 10
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrqFreqOffset 0
+set $mordn,EUtranFreqRelation=3676 a5Thr2RsrqFreqOffset 90
 set $mordn,EUtranFreqRelation=39150  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=68,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39294  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=68,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
-set $mordn,EUtranFreqRelation=240  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
+set $mordn,EUtranFreqRelation=315  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=0,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=1346  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=4,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-90,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=3676  EUtranFreqToQciProfileRelation qciProfileRef=ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci1,a5Thr1RsrpFreqQciOffset=0,a5Thr2RsrpFreqQciOffset=0,a5Thr1RsrqFreqQciOffset=-240,a5Thr2RsrqFreqQciOffset=-170,lbQciProfileHandling=1
 set $mordn,EUtranFreqRelation=39150 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=240 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 0
-set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 4
-set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 7
-set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 6
-set $mordn,EUtranFreqRelation=240 cellReselectionPriority 5
-set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 4
-set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=39294 a5Thr2RsrpFreqOffset 2
+set $mordn,EUtranFreqRelation=315 a5Thr2RsrpFreqOffset 0
+set $mordn,EUtranFreqRelation=1346 a5Thr2RsrpFreqOffset 8
+set $mordn,EUtranFreqRelation=3676 a5Thr2RsrpFreqOffset 8
+set $mordn,EUtranFreqRelation=39150 cellReselectionPriority 6
+set $mordn,EUtranFreqRelation=39294 cellReselectionPriority 4
+set $mordn,EUtranFreqRelation=315 cellReselectionPriority 5
+set $mordn,EUtranFreqRelation=1346 cellReselectionPriority 3
+set $mordn,EUtranFreqRelation=3676 cellReselectionPriority 2
 set $mordn,GeranFreqGroupRelation=1         cellReselectionPriority 1
-set $mordn,GeranFreqGroupRelation=1         connectedModeMobilityPrio -1
-set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 7
-set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 6
-set $mordn,EUtranFreqRelation=240 connectedmodemobilityprio 5
-set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio 4
-set $mordn,EUtranFreqRelation=3676 connectedmodemobilityprio 3
+set $mordn,EUtranFreqRelation=39150 connectedmodemobilityprio 6
+set $mordn,EUtranFreqRelation=39294 connectedmodemobilityprio 4
+set $mordn,EUtranFreqRelation=315 connectedmodemobilityprio 5
+set $mordn,EUtranFreqRelation=1346 connectedmodemobilityprio 3
+set $mordn,EUtranFreqRelation=3676 connectedmodemobilityprio 2
 set $mordn,EUtranFreqRelation=.* qRxLevMin -124
-set $mordn,GeranFreqGroupRelation=1         qRxLevMin         -111
 set $mordn,EUtranFreqRelation=.* threshXHigh 12
 set $mordn,EUtranFreqRelation=1346 threshXLow 12
 set $mordn,EUtranFreqRelation=3676 threshXLow 12
 set $mordn,GeranFreqGroupRelation=1     threshXLow  62
 set $mordn,EUtranFreqRelation=39150 voicePrio -1
 set $mordn,EUtranFreqRelation=39294 voicePrio -1
-set $mordn,EUtranFreqRelation=240 voicePrio 6
-set $mordn,EUtranFreqRelation=1346 voicePrio 7
+set $mordn,EUtranFreqRelation=315 voicePrio 6
+set $mordn,EUtranFreqRelation=1346 voicePrio 6
 set $mordn,EUtranFreqRelation=3676 voicePrio 5
 set $mordn,GeranFreqGroupRelation=1         voicePrio     -1
 set $mordn,EUtranFreqRelation  interFreqMeasType 0
@@ -3220,7 +3103,7 @@ fi
 
 set  EUtranCellTDD=*.*,EUtranFreqRelation=39150 isHoAllowed 1
 set  EUtranCellTDD=*.*,EUtranFreqRelation=39294 isHoAllowed 1
-set  EUtranCellTDD=*.*,EUtranFreqRelation=240 isHoAllowed 1
+set  EUtranCellTDD=*.*,EUtranFreqRelation=315 isHoAllowed 1
 set  EUtranCellTDD=*.*,EUtranFreqRelation=1346 isHoAllowed 1
 
 
@@ -3228,9 +3111,6 @@ set  EUtranCellTDD=*.*,EUtranFreqRelation=1346 isHoAllowed 1
 ##GERANPARAMETERSANDFEATURES
 
 set ENodeBFunction csfbMeasFromIdleMode true
-set ReportConfigCsfbGeran thresholdGeran -110
-set ReportConfigCsfbGeran hysteresis 10
-set ReportConfigCsfbGeran timetotrigger 40
 
 set AnrFunction=1,AnrFunctionGeran=1 anrStateGsm 1
 
@@ -3240,29 +3120,22 @@ set CXC4011663 featurestate 0
 set CXC4010956 featurestate 1
 
 
-set TDD mappingInfo mappingInfoSIB7=5
-set FDD mappingInfo mappingInfoSIB7=5
 
 #GERAN CSFB/SRVCC Parameter
 
 set GeranFreqGroupRelation=1         csFallbackPrio    4
 set GeranFreqGroupRelation=1         csFallbackPrioEC    4
 set AnrFunction=1,AnrFunctionGeran=1 anrStateGsm 1
-set GeranFreqGroup pmaxgeran 1000
 set GeranFreqGroup Qoffsetfreq 0
-set GeranFreqGroup nccpermitted 11111111
 set GeranFreqGroup anrMeasOn TRUE
 set GeranFreqGroup mobilityAction 1
 set GeranFreqGroup mobilityActionCsfb 1
-set GeranFreqGroup userLabel SIB7
 set CXC4011664 featurestate 0
 set CXC4011346 featurestate 1
 set CXC4012240 featurestate 1
 set CXC4010618 featurestate 1
 
 
-set . srvccDelayTimer 3000
-set EUtranCellFDD=DL_E_F3_.*,UeMeasControl=1,ReportConfigB2Geran=1 timeToTriggerB2   1280
 seti EUtranCellFDD=DL_.*,UeMeasControl=1,ReportConfigB2Geran=1 reportIntervalB2   4
 
 #RIM
@@ -3275,12 +3148,9 @@ set CXC4010956 featurestate 1
 
 cr ENodeBFunction=1,PlmnInfo=1
 mcc=404,mnc=10,mnclength=2
-set ENodeBFunction=1,PlmnInfo=1 plmnWhiteList mcc=404,mnc=10,mnclength=2
 set AnrFunction=1                                           plmnWhiteListGeranEnabled true
 set AnrFunction=1                                           plmnWhiteListEnabled true
 
-set EutrancellFDD=DL_E_F1_OM_.* noOfPucchSrUsers 420
-set EutrancellFDD=DL_E_F1_OM_.* noOfPucchCqiUsers 320
 
 
 set . tRrcConnectionSetup 10
@@ -3398,7 +3268,7 @@ set CXC4012316 featurestate 1
 set CXC4012271 featurestate 1
 set CXC4012260 featurestate 1
 set CXC4012374 featurestate 1
-set CXC4012344 featurestate 0
+set CXC4012344 featurestate 1
 set CXC4012370 featurestate 0
 set CXC4012326 featurestate 1
 set CXC4012349 featurestate 1
@@ -3490,7 +3360,6 @@ set CXC4010956 featurestate 1
 
 
 set TDD mappingInfo mappingInfoSIB7=5
-set FDD mappingInfo mappingInfoSIB7=5
 
 #GERAN CSFB/SRVCC Parameter
 
@@ -3550,7 +3419,6 @@ set SystemFunctions=1,Lm=1,FeatureState=CXC4011955 featureState 0
 set  CXC4011955   featurestate  0
 set ENodeBFunction=1 ulPhyProcResTradingEnabled 1
 
-set EUTRANCELLTDD=DL_E_T2_.*  noOfPucchFormat1PrbPairsPerFrameConf  14  
 set EUTRANCELLTDD=DL_E_T1_.*  noOfPucchFormat1PrbPairsPerFrameConf  8 
 set EUTRANCELLTDD=DL_E_T2_.*  noOfPucchFormat2PrbPairsPerFrameConf  7 
 set EUTRANCELLTDD=DL_E_T1_.*  noOfPucchFormat2PrbPairsPerFrameConf  5  
@@ -3572,36 +3440,26 @@ set EUTRANCELLFDD=LD.....[KLMNOP]  noOfPucchFormat2PrbPairsPerFrameConf  1
 set EUTRANCELLFDD=LD.....[GHIJYZ]  noOfPucchFormat1PrbPairsPerFrameConf  2
 set EUTRANCELLFDD=LD.....[GHIJYZ]  noOfPucchFormat2PrbPairsPerFrameConf  1
 
-set EUTRANCELLTDD=DL_E_T2_.*  noOfPucchSrUsers   970  
 set EUTRANCELLTDD=LD.....[ABCDEF]  noOfPucchSrUsers   970 
-set EUTRANCELLTDD=DL_E_T1_.*  noOfPucchSrUsers   710  
 set EUTRANCELLTDD=LD.....[STUVWX]  noOfPucchSrUsers   710           
-set EutrancellTDD=.* noOfPucchCqiUsers   620 
 
-set EUTRANCELLFDD=DL_E_F8_.*  noOfPucchSrUsers   160  
 set EUTRANCELLFDD=LD.....[GHIJYZ]  noOfPucchSrUsers   160 
-set EUTRANCELLFDD=DL_E_F8_.*  noOfPucchCqiUsers  160
 set EUTRANCELLFDD=LD.....[GHIJYZ]  noOfPucchCqiUsers  160
 
-set EUTRANCELLFDD=DL_E_F3_.*  noOfPucchSrUsers   780 
 set EUTRANCELLFDD=LD.....[KLMNOP]  noOfPucchSrUsers   780   
-set EUTRANCELLFDD=DL_E_F3_.*  noOfPucchCqiUsers  640
 set EUTRANCELLFDD=LD.....[KLMNOP]  noOfPucchCqiUsers  640
 
-set EUTRANCELLFDD=DL_E_F1_.*  noOfPucchSrUsers   420
 set EUTRANCELLFDD=LU.....[KLMNOP]  noOfPucchSrUsers   420
-set EUTRANCELLFDD=DL_E_F1_.*  noOfPucchCqiUsers  320
 set EUTRANCELLFDD=LU.....[KLMNOP]  noOfPucchCqiUsers  320
 
 #Addition
             
 lset QciTable=default,qciprofilepredefined=qci2 drxProfileRef drxprofile=2
 lset QciTable=default,qciprofilepredefined=qci1 drxProfileRef drxprofile=1
-set AnrFunction=1 pciConflictMobilityEcgiMeas FALSE
 set AnrFunction=1 pciConflictDetectionEcgiMeas FALSE
 set ENodeBFunction=1 rrcConnReestActive TRUE
 
-set ENodeBFunction=1,AnrFunction=1 pciConflictMobilityEcgiMeas       false
+set ENodeBFunction=1,AnrFunction=1 pciConflictMobilityEcgiMeas       true
 set ENodeBFunction=1,AnrFunction=1 pciConflictDetectionEcgiMeas      false
 
 set $mordn SystemInformationBlock3 snonintrasearchP=10
@@ -3645,14 +3503,10 @@ set EUTRANCELLFDD=LD.....[GHIJYZ]  noOfPucchSrUsers   160
 set EUTRANCELLFDD=DL_E_F8_.*  noOfPucchCqiUsers  160
 set EUTRANCELLFDD=LD.....[GHIJYZ]  noOfPucchCqiUsers  160
 
-set EUTRANCELLFDD=DL_E_F3_.*  noOfPucchSrUsers   780 
 set EUTRANCELLFDD=LD.....[KLMNOP]  noOfPucchSrUsers   780   
-set EUTRANCELLFDD=DL_E_F3_.*  noOfPucchCqiUsers  640
 set EUTRANCELLFDD=LD.....[KLMNOP]  noOfPucchCqiUsers  640
 
-set EUTRANCELLFDD=DL_E_F1_.*  noOfPucchSrUsers   420
 set EUTRANCELLFDD=LU.....[KLMNOP]  noOfPucchSrUsers   420
-set EUTRANCELLFDD=DL_E_F1_.*  noOfPucchCqiUsers  320
 set EUTRANCELLFDD=LU.....[KLMNOP]  noOfPucchCqiUsers  320
 
 
@@ -3683,13 +3537,11 @@ set $mordn subframeAssignment 2
 set $mordn specialSubframePattern 7
 set $mordn ductIntOpMode 3
 set EUtranCellTDD=.*   ductIntOpMode  3
-set EUtranCellTDD=.*   ductIntPerfTuning ductIntCharSeqPwrThr=-105
 set $mordn ductIntPerfTuning ductIntBgNoiseThr=-105
 set $mordn ductIntPerfTuning ductIntCharSeqCorrPeakThr=50
 set $mordn ductIntPerfTuning ductIntCharSeqPwrDiff=5
 set $mordn ductIntPerfTuning ductIntRedTriggerThr=14
 set $mordn ductIntPerfTuning ductIntRedRecovThr=10
-set . ductIntCharInfoScheme 0
 set . ductIntFlexibleDetectionEnabled FALSE
 set $mordn ul256qamEnabled True
 done
@@ -3710,7 +3562,7 @@ set $mordn ductIntPerfTuning ductIntCharSeqCorrPeakThr=50
 set $mordn ductIntPerfTuning ductIntCharSeqPwrDiff=5
 set $mordn ductIntPerfTuning ductIntRedTriggerThr=14
 set $mordn ductIntPerfTuning ductIntRedRecovThr=10
-set . ductIntCharInfoScheme 0
+set . ductIntCharInfoScheme 2
 set . ductIntFlexibleDetectionEnabled FALSE
 set $mordn ul256qamEnabled True
 done
@@ -3781,31 +3633,31 @@ set Licensing=1,OptionalFeatureLicense=CarrierAggregationFddTdd$  featureState  
 set Licensing=1,OptionalFeatureLicense=CarrierAggregationAwareIFLB$  featureState  1
 set Licensing=1,OptionalFeatureLicense=DynamicScellSelection$  featureState  1
 set Licensing=1,OptionalFeatureLicense=VoLTEOptimizedCA$  featureState  1
-set FeatureState=CXC4012123 featureState 1
+set FeatureState=CXC4012123 featureState 1
 set Licensing=1,OptionalFeatureLicense=AutomaticSCellManagement$  featureState  1
 set SystemFunctions=1,Lm=1,FeatureState=CXC4011983 featureState 1
-set Licensing=1,OptionalFeatureLicense=InterENBCarrierAggregation$  featureState  1
+set Licensing=1,OptionalFeatureLicense=InterENBCarrierAggregation$  featureState  1
 set EUtranCell.*=.* sCellHandlingAtVolteCall 1
 set EUtranCell.*=.*,EUtranFreqRelation=.*,EUtranCellRelation=.* sCellCandidate    2
 set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=39150 asmSCellDetection 3
 set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=39294 asmSCellDetection 3
 set EUtranCellFDD=LD.*[K,L,M,N,O,P],EUtranFreqRelation=39150 asmSCellDetection 3
 set EUtranCellFDD=LD.*[K,L,M,N,O,P],EUtranFreqRelation=39294 asmSCellDetection 3
-set EUtranCellTDD=DL_E_T1_.*,EUtranFreqRelation=39294 asmSCellDetection 3
-set EUtranCellTDD=DL_E_T2_.*,EUtranFreqRelation=39150 asmSCellDetection 3
+set EUtranCellTDD=DL_E_T1_.*,EUtranFreqRelation=39294 asmSCellDetection 0
+set EUtranCellTDD=DL_E_T2_.*,EUtranFreqRelation=39150 asmSCellDetection 0
 set EUtranCellTDD=DL_E_T1_.*,EUtranFreqRelation=39150 asmSCellDetection 3
 set EUtranCellTDD=DL_E_T2_.*,EUtranFreqRelation=39294 asmSCellDetection 3
 
-set EUtranCellTDD=DL_E_T1_.*,EUtranFreqRelation=240 asmSCellDetection 0
-set EUtranCellTDD=DL_E_T2_.*,EUtranFreqRelation=240 asmSCellDetection 0
+set EUtranCellTDD=DL_E_T1_.*,EUtranFreqRelation=315 asmSCellDetection 0
+set EUtranCellTDD=DL_E_T2_.*,EUtranFreqRelation=315 asmSCellDetection 0
 set EUtranCellTDD=DL_E_T1_.*,EUtranFreqRelation=3676 asmSCellDetection 0
 set EUtranCellTDD=DL_E_T2_.*,EUtranFreqRelation=3676 asmSCellDetection 0
 set EUtranCellTDD=DL_E_T1_.*,EUtranFreqRelation=1346 asmSCellDetection 0
 set EUtranCellTDD=DL_E_T2_.*,EUtranFreqRelation=1346 asmSCellDetection 0
 set EUtranCellTDD=DL_E_T1_.*,EUtranFreqRelation=1345 asmSCellDetection 0
 set EUtranCellTDD=DL_E_T2_.*,EUtranFreqRelation=1345 asmSCellDetection 0
-set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=240 asmSCellDetection 0
-set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=240 asmSCellDetection 0
+set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=315 asmSCellDetection 0
+set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=315 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=3676 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=3676 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=1345 asmSCellDetection 0
@@ -3814,13 +3666,13 @@ set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=1346 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F3_.*,EUtranFreqRelation=1346 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=1300 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=1345 asmSCellDetection 0
-set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=240 asmSCellDetection 0
+set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=315 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=1346 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=3665 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=3667 asmSCellDetection 0
-set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=39150 asmSCellDetection 0
-set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=39151 asmSCellDetection 0
-set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=39294 asmSCellDetection 0
+set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=39150 asmSCellDetection 3
+set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=39151 asmSCellDetection 3
+set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=39294 asmSCellDetection 3
 set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=39299 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=265 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=39025 asmSCellDetection 0
@@ -3828,7 +3680,7 @@ set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=3676 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F1_.*,EUtranFreqRelation=39000 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F8_.*,EUtranFreqRelation=1300 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F8_.*,EUtranFreqRelation=1345 asmSCellDetection 0
-set EUtranCellFDD=DL_E_F8_.*,EUtranFreqRelation=240 asmSCellDetection 0
+set EUtranCellFDD=DL_E_F8_.*,EUtranFreqRelation=315 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F8_.*,EUtranFreqRelation=1346 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F8_.*,EUtranFreqRelation=3665 asmSCellDetection 0
 set EUtranCellFDD=DL_E_F8_.*,EUtranFreqRelation=3667 asmSCellDetection 0
@@ -3940,7 +3792,6 @@ set CXC4012095 featurestate 1
 
 
 set ENodeBFunction=1,EUtranCell.*DD= endcSetupDlPktVolThr 5
-set EUtranCell.*DD=.*,UeMeasControl=1,ReportConfigA5EndcHo=1 hysteresisA5 10
 set UePolicyOptimization=1  endcAwareImc 2
 
 set CarrierAggregationFunction=1 dcSCellActDeactDataThres 30
@@ -3981,10 +3832,6 @@ set . anrstateNR 1
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1          gNodebIdLength 26
 set . endcX2IpAddrViaS1Active 1
 
-set EUtranFreqRelation=39150    endcHoFreqPriority -1
-set EUtranFreqRelation=39294    endcHoFreqPriority -1
-set EUtranFreqRelation=39151    endcHoFreqPriority -1
-set EUtranFreqRelation=39295    endcHoFreqPriority -1
 set EUtranFreqRelation=1415     endcHoFreqPriority 7
 set EUtranFreqRelation=3690    endcHoFreqPriority 6
 
@@ -4006,20 +3853,20 @@ set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= reportQuantityA5  0
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= timeToTriggerA5  100
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold1Rsrp -44
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold1Rsrq -195
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold2Rsrp -113
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold2Rsrp -112
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold2Rsrq -195
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= hysteresisA5 10
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= hysteresisA5 20
 
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 triggerQuantityB1 0
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 b1ThresholdRsrp -105
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 b1ThresholdRsrp -110
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 b1ThresholdRsrq -435
 
 set EUtranCell.DD=.*,GUtranFreqRelation= b1ThrRsrpFreqOffset 0
 set EUtranCell.DD=.*,GUtranFreqRelation=         b1ThrRsrqFreqOffset 0
 set EUtranCell.DD=.*,GUtranFreqRelation= qOffsetFreq 0
 
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 hysteresisB1     6
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 timeToTriggerB1  640
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 hysteresisB1     0
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 timeToTriggerB1  480
 
 set LoadBalancingFunction=1        lbAllowedForEndcUe False
 set EUtranCell.DD=                 lbActionForEndcUe 0
@@ -4226,7 +4073,7 @@ fi
 ## CAIMAC Priority Changes CAIMC for ULS earfcn will be highest followed with preferred anchor layer & then other lte layers ###
 
 
-set UePolicyOptimization zzzTemporary1 1
+set UePolicyOptimization zzzTemporary1 3
 
 set EUtranFreqRelation=39150    endcHoFreqPriority -1
 set EUtranFreqRelation=39294    endcHoFreqPriority -1
@@ -4292,12 +4139,636 @@ ipAddress Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR
 udpPort 4001
 end
 
-crn Transport=1,Router=NR,TwampResponder=NR
-ipAddress Router=NR,InterfaceIPv6=NR,AddressIPv6=NR
-udpPort 4001
-end
-
 #################################################
+
+#################### DEL kget values not set by the scripts above (majority of the DEL kgets) ####################
+
+confbd+
+gs+
+
+pr ENodeBFunction=1,EndcProfile=1$
+if $nr_of_mos = 0
+crn ENodeBFunction=1,EndcProfile=1
+meNbS1TermReqArpLev 0
+splitNotAllowedUeArpLev 0
+end
+fi
+
+pr ENodeBFunction=1,GUtraNetwork=1$
+if $nr_of_mos = 0
+crn ENodeBFunction=1,GUtraNetwork=1
+end
+fi
+
+pr ENodeBFunction=1,GUtraNetwork=1,GUtranSyncSignalFrequency=629952-30$
+if $nr_of_mos = 0
+crn ENodeBFunction=1,GUtraNetwork=1,GUtranSyncSignalFrequency=629952-30
+arfcn 629952
+band 78
+smtcDuration 1
+end
+fi
+
+set ENodeBFunction=1$ channelQualityMode 1
+set ENodeBFunction=1$ drxCycleNb drxCycleNb0=256,drxCycleNb1=2048,drxCycleNb2=8192
+set ENodeBFunction=1$ drxInactivityTimerNb drxInactivityTimerNb0=4,drxInactivityTimerNb1=4,drxInactivityTimerNb2=2
+set ENodeBFunction=1$ endcOverheatingAssistance true
+set ENodeBFunction=1$ intraRanIpAddressRef Transport=1,Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR
+set ENodeBFunction=1$ measuringEcgiWithAgActive true
+set ENodeBFunction=1$ onDurationTimerNb onDurationTimerNb0=4,onDurationTimerNb1=4,onDurationTimerNb2=2
+set ENodeBFunction=1$ pciConflictReportType 2
+set ENodeBFunction=1$ s1GtpuEchoEnable 1
+set ENodeBFunction=1$ sctpEndcX2Ref Transport=1,SctpEndpoint=NR
+set ENodeBFunction=1$ upEndcX2IpAddressRef Transport=1,Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR
+set ENodeBFunction=1,AdmissionControl=1$ paArpOverrideHpa 2
+set ENodeBFunction=1,AnrFunction=1$ pciConflictCellSelection 3
+set ENodeBFunction=1,AnrFunction=1$ pciConflictMobilityEcgiMeas true
+set ENodeBFunction=1,AnrFunction=1$ removeEUtranFreqRelTime -1
+set ENodeBFunction=1,AnrFunction=1$ removeFreqRelTime -1
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1$ cellAddRsrpThresholdNR -110
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1$ endcRachFailThrPerUe 5
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1$ maxNoOfUeForPciConflictDetect 5
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1$ pciConflictDetectionType 3
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1$ scgSessTimeForEndcRachFail 2500
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1$ supportNrFreqChange 1
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionUtran=1$ anrStateUtran 0
+set ENodeBFunction=1,CarrierAggregationFunction=1$ a6TriggerSCellDeconfig false
+set ENodeBFunction=1,CarrierAggregationFunction=1$ waitForAdditionalSCellOpportunity 3000
+set ENodeBFunction=1,DrxProfile=18$ drxRetransmissionTimer 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ additionalPlmnAlarmSupprList false,false,false,false,false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ additionalUpperLayerIndList 1,1,1,1,1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ arpPriorityLevelForSPIFHo false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ decoupledPdcchLaEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ diffPdcchMaxTargetBlerEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ endcSetupUlBsVolThr 5000
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ eutranCellCoverage posCellBearing=-1,posCellOpeningAngle=-1,posCellRadius=0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ includeLcgInMacUeThp false,false,true,true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ lbUlHeavyUeDetectEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ loadBasedCaMsrThr cceUtilThreshHigh=40,cceUtilThreshLow=20,dlPrbUtilThreshHigh=30,dlPrbUtilThreshLow=20,dlSeUtilThreshHigh=60,dlSeUtilThreshLow=40,ulPrbUtilThreshHigh=30,ulPrbUtilThreshLow=25,ulSeUtilThreshHigh=30,ulSeUtilThreshLow=20
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ loopingEndcBackoffDuration 200
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ loopingEndcProtectionEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ loopingEndcShortScgSessTime 3000
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ mappingInfo mappingInfoSIB10=0,mappingInfoSIB11=0,mappingInfoSIB12=7,mappingInfoSIB13=0,mappingInfoSIB15=0,mappingInfoSIB16=0,mappingInfoSIB24=1,mappingInfoSIB3=1,mappingInfoSIB4=2,mappingInfoSIB5=3,mappingInfoSIB6=4,mappingInfoSIB7=5,mappingInfoSIB8=0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ mappingInfoCe mappingInfoSIB10=0,mappingInfoSIB11=0,mappingInfoSIB12=0,mappingInfoSIB13=0,mappingInfoSIB14=0,mappingInfoSIB15=0,mappingInfoSIB16=0,mappingInfoSIB3=0,mappingInfoSIB4=0,mappingInfoSIB5=0,mappingInfoSIB6=0,mappingInfoSIB7=0,mappingInfoSIB8=0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ noOfPucchCqiUsers 320
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ noOfPucchFormat3PrbPairs 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ noOfPucchSrUsers 420
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ optimizedPdcchCceUtilThres 30
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ pdcchCongCtrlParamEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ pdcchFlexibleBlerEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ pdcchMaxTargetBlerHigh 400
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ pdcchOutLoopInitAdjCong -40
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ pdcchOutLoopInitAdjPCellCong -40
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ primaryUpperLayerInd 1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ pwrBoostRaMsg2Pdcch 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ pwrBoostRaMsg2Pdsch 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ subscriptionRatioHighThresh 4000
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ systemInformationBlock24 tReselectionNR=2,tReselectionNRSfHigh=100,tReselectionNRSfMedium=100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*$ threshServingLow 8
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ capCellDlPrbSleepThreshold 90
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ capCellRrcConnSleepThreshold 300
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ capCellSleepMonitorDurTimer 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ capCellSleepProhibitInterval 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ covCellDlPrbWakeUpThreshold 90
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ covCellRrcConnWakeUpThreshold 300
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ coverageCellDiscovery true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ sleepEndTime 01:30
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ sleepMode 1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ sleepStartTime 18:30
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,CellSleepFunction=1$ wakeUpTrafficCriteria 1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=1346$ a5Thr2RsrqFreqOffset 70
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=1346$ endcAwareIdleModePriority 3
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=1346$ endcHoFreqPriority 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=1346$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=315$ caFreqPriority 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=315$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=315$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=315$ connectedModeMobilityPrio 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=315$ endcAwareIdleModePriority 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=315$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=315$ voicePrio 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=3676$ cellSleepCovCellMeasOn true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=3676$ endcAwareIdleModePriority 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=3676$ endcHoFreqPriority -1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=3676$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=3676$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39150$ a5Thr1RsrqFreqOffset 30
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39150$ a5Thr2RsrpFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39150$ a5Thr2RsrqFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39150$ caFreqPriority 7
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39150$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39150$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39150$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39151$ a5Thr1RsrqFreqOffset 20
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39151$ a5Thr2RsrqFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39151$ caFreqPriority 7
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39151$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39151$ lbA5Thr1RsrpFreqOffset 97
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39151$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39151$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39294$ caFreqPriority 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39294$ cellReselectionPriority 4
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39294$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39294$ connectedModeMobilityPrio 4
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39294$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39294$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ a5Thr1RsrpFreqOffset 4
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ a5Thr1RsrqFreqOffset 10
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ a5Thr2RsrpFreqOffset 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ a5Thr2RsrqFreqOffset 20
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ allowedMeasBandwidth 50
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ caFreqPriority 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ connectedModeMobilityPrio 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ lbA5Thr1RsrpFreqOffset 97
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,EUtranFreqRelation=39295$ voicePrio -1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,UeMeasControl=1$ nrB1MeasEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold2RscpUtra -107
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F1_[^,]*,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ timeToTriggerA3 480
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ additionalPlmnAlarmSupprList false,false,false,false,false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ additionalUpperLayerIndList 1,1,1,1,1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ arpPriorityLevelForSPIFHo false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ decoupledPdcchLaEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ diffPdcchMaxTargetBlerEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ endcSetupUlBsVolThr 5000
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ eutranCellCoverage posCellBearing=-1,posCellOpeningAngle=-1,posCellRadius=0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ includeLcgInMacUeThp false,false,true,true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ lbUlHeavyUeDetectEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ loadBasedCaMsrThr cceUtilThreshHigh=40,cceUtilThreshLow=20,dlPrbUtilThreshHigh=30,dlPrbUtilThreshLow=20,dlSeUtilThreshHigh=60,dlSeUtilThreshLow=40,ulPrbUtilThreshHigh=30,ulPrbUtilThreshLow=25,ulSeUtilThreshHigh=30,ulSeUtilThreshLow=20
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ loopingEndcBackoffDuration 200
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ loopingEndcProtectionEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ loopingEndcShortScgSessTime 3000
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ mappingInfo mappingInfoSIB10=0,mappingInfoSIB11=0,mappingInfoSIB12=7,mappingInfoSIB13=0,mappingInfoSIB15=0,mappingInfoSIB16=0,mappingInfoSIB24=1,mappingInfoSIB3=1,mappingInfoSIB4=2,mappingInfoSIB5=3,mappingInfoSIB6=4,mappingInfoSIB7=5,mappingInfoSIB8=0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ mappingInfoCe mappingInfoSIB10=0,mappingInfoSIB11=0,mappingInfoSIB12=0,mappingInfoSIB13=0,mappingInfoSIB14=0,mappingInfoSIB15=0,mappingInfoSIB16=0,mappingInfoSIB3=0,mappingInfoSIB4=0,mappingInfoSIB5=0,mappingInfoSIB6=0,mappingInfoSIB7=0,mappingInfoSIB8=0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ noOfPucchCqiUsers 640
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ noOfPucchFormat3PrbPairs 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ noOfPucchSrUsers 780
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ optimizedPdcchCceUtilThres 30
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ pdcchCongCtrlParamEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ pdcchFlexibleBlerEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ pdcchMaxTargetBlerHigh 400
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ pdcchOutLoopInitAdjCong -40
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ pdcchOutLoopInitAdjPCellCong -40
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ primaryUpperLayerInd 1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ pwrBoostRaMsg2Pdcch 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ pwrBoostRaMsg2Pdsch 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ subscriptionRatioHighThresh 16000
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ systemInformationBlock24 tReselectionNR=2,tReselectionNRSfHigh=100,tReselectionNRSfMedium=100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*$ threshServingLow 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,CellSleepFunction=1$ wakeUpTrafficCriteria 1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=1346$ endcAwareIdleModePriority 3
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=1346$ endcHoFreqPriority 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=1346$ interFreqMeasType 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=1346$ qQualMin -34
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=1346$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ a5Thr1RsrqFreqOffset 60
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ a5Thr2RsrpFreqOffset 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ a5Thr2RsrqFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ connectedModeMobilityPrio 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ endcAwareIdleModePriority 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=315$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=3676$ endcAwareIdleModePriority 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=3676$ endcHoFreqPriority -1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=3676$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=3676$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39150$ a5Thr2RsrqFreqOffset 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39150$ asmSCellDetection 3
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39150$ caTriggeredRedirectionActive true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39150$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39150$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39151$ a5Thr1RsrqFreqOffset 60
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39151$ asmSCellDetection 3
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39151$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39151$ threshXHigh 12
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39151$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39294$ asmSCellDetection 3
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39294$ caTriggeredRedirectionActive true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39294$ cellReselectionPriority 4
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39294$ connectedModeMobilityPrio 4
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39294$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39294$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ a5Thr1RsrpFreqOffset 50
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ a5Thr1RsrqFreqOffset 30
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ a5Thr2RsrpFreqOffset 4
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ a5Thr2RsrqFreqOffset 30
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ allowedMeasBandwidth 50
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ asmSCellDetection 3
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ connectedModeMobilityPrio 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ lbA5Thr1RsrpFreqOffset 97
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,EUtranFreqRelation=39295$ voicePrio -1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,UeMeasControl=1$ nrB1MeasEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold2RscpUtra -107
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F3_[^,]*,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ timeToTriggerA3 480
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ additionalPlmnAlarmSupprList false,false,false,false,false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ additionalUpperLayerIndList 0,0,0,0,0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ arpPriorityLevelForSPIFHo false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ decoupledPdcchLaEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ diffPdcchMaxTargetBlerEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ dlCchAndRefSigBlockActive false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ dlCchAndRefSigBoost false
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ dlConfigurableFrequencyStart 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ dlFrequencyAllocationProportion 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ dlInterferenceManagementActive true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ endcSetupUlBsVolThr 5000
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ eutranCellCoverage posCellBearing=-1,posCellOpeningAngle=-1,posCellRadius=0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ includeLcgInMacUeThp false,false,true,true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ lbUlHeavyUeDetectEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ loadBasedCaMsrThr cceUtilThreshHigh=40,cceUtilThreshLow=20,dlPrbUtilThreshHigh=30,dlPrbUtilThreshLow=20,dlSeUtilThreshHigh=60,dlSeUtilThreshLow=40,ulPrbUtilThreshHigh=30,ulPrbUtilThreshLow=25,ulSeUtilThreshHigh=30,ulSeUtilThreshLow=20
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ loopingEndcBackoffDuration 200
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ loopingEndcProtectionEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ loopingEndcShortScgSessTime 3000
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ mappingInfo mappingInfoSIB10=0,mappingInfoSIB11=0,mappingInfoSIB12=7,mappingInfoSIB13=0,mappingInfoSIB15=0,mappingInfoSIB16=0,mappingInfoSIB24=1,mappingInfoSIB3=1,mappingInfoSIB4=2,mappingInfoSIB5=3,mappingInfoSIB6=4,mappingInfoSIB7=5,mappingInfoSIB8=0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ mappingInfoCe mappingInfoSIB10=0,mappingInfoSIB11=0,mappingInfoSIB12=0,mappingInfoSIB13=0,mappingInfoSIB14=0,mappingInfoSIB15=0,mappingInfoSIB16=0,mappingInfoSIB3=0,mappingInfoSIB4=0,mappingInfoSIB5=0,mappingInfoSIB6=0,mappingInfoSIB7=0,mappingInfoSIB8=0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ noOfPucchFormat3PrbPairs 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ optimizedPdcchCceUtilThres 30
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ pdcchCongCtrlParamEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ pdcchFlexibleBlerEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ pdcchMaxTargetBlerHigh 400
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ pdcchOutLoopInitAdjCong -40
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ pdcchOutLoopInitAdjPCellCong -40
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ pdschTypeBGain 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ pucchOverdimensioning 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ pwrBoostRaMsg2Pdcch 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ pwrBoostRaMsg2Pdsch 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ subscriptionRatioHighThresh 900
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ systemInformationBlock24 tReselectionNR=2,tReselectionNRSfHigh=100,tReselectionNRSfMedium=100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ ulConfigurableFrequencyStart 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*$ ulFrequencyAllocationProportion 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,CellSleepFunction=1$ wakeUpTrafficCriteria 1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=1346$ a5Thr2RsrqFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=1346$ endcAwareIdleModePriority 3
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=1346$ endcHoFreqPriority 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=1346$ interFreqMeasType 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=1346$ lbA5Thr1RsrpFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=1346$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ a5Thr1RsrqFreqOffset 70
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ a5Thr2RsrqFreqOffset -10
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ connectedModeMobilityPrio 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ endcAwareIdleModePriority 6
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ lbA5Thr1RsrpFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=315$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=3676$ endcAwareIdleModePriority 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=3676$ endcHoFreqPriority -1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=3676$ interFreqMeasType 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=3676$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39150$ a5Thr1RsrqFreqOffset 70
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39150$ a5Thr2RsrqFreqOffset 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39150$ interFreqMeasType 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39150$ lbA5Thr1RsrpFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39150$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39151$ a5Thr1RsrqFreqOffset 50
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39151$ a5Thr2RsrqFreqOffset 10
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39151$ lbA5Thr1RsrpFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39151$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39151$ threshXHigh 12
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39151$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39294$ a5Thr1RsrqFreqOffset 70
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39294$ cellReselectionPriority 4
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39294$ connectedModeMobilityPrio 4
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39294$ interFreqMeasType 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39294$ lbA5Thr1RsrpFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39294$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ a5Thr1RsrpFreqOffset -18
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ a5Thr1RsrqFreqOffset 20
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ allowedMeasBandwidth 50
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ asmSCellDetection 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ connectedModeMobilityPrio 5
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ lbA5Thr1RsrpFreqOffset 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ qQualMin 0
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,EUtranFreqRelation=39295$ voicePrio -1
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,UeMeasControl=1$ nrB1MeasEnabled true
+set ENodeBFunction=1,EUtranCellFDD=DL_E_F8_[^,]*,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ timeToTriggerA3 480
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ acBarringInfoPresent false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ acBarringSkipForMmtelVideo false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ acBarringSkipForMmtelVoice false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ acBarringSkipForSms false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ additionalPlmnAlarmSupprList false,false,false,false,false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ additionalUpperLayerIndList 1,1,1,1,1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ arpPriorityLevelForSPIFHo false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ decoupledPdcchLaEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ diffPdcchMaxTargetBlerEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ dlMaxMuMimoLayers 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ endcSetupUlBsVolThr 5000
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ eutranCellCoverage posCellBearing=-1,posCellOpeningAngle=-1,posCellRadius=0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ includeLcgInMacUeThp false,false,true,true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ lbUlHeavyUeDetectEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ loadBasedCaMsrThr cceUtilThreshHigh=40,cceUtilThreshLow=20,dlPrbUtilThreshHigh=30,dlPrbUtilThreshLow=20,dlSeUtilThreshHigh=60,dlSeUtilThreshLow=40,ulPrbUtilThreshHigh=30,ulPrbUtilThreshLow=25,ulSeUtilThreshHigh=30,ulSeUtilThreshLow=20
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ loopingEndcBackoffDuration 200
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ loopingEndcProtectionEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ loopingEndcShortScgSessTime 3000
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ mappingInfoCe mappingInfoSIB10=0,mappingInfoSIB11=0,mappingInfoSIB12=0,mappingInfoSIB13=0,mappingInfoSIB14=0,mappingInfoSIB15=0,mappingInfoSIB16=0,mappingInfoSIB3=0,mappingInfoSIB4=0,mappingInfoSIB5=0,mappingInfoSIB6=0,mappingInfoSIB7=0,mappingInfoSIB8=0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ noOfPucchFormat3PrbPairs 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ optimizedPdcchCceUtilThres 30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ p0ClpcExBadEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ p0ClpcExGoodEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ p0ClpcExGoodSinrOffset256Qam 10
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ p0ClpcExGoodSinrOffset64Qam 3
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ p0ClpcExGoodSinrThr 16
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ pdcchCongCtrlParamEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ pdcchFlexibleBlerEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ pdcchMaxTargetBlerHigh 400
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ pdcchOutLoopInitAdjCong -40
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ pdcchOutLoopInitAdjPCellCong -40
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ primaryUpperLayerInd 1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ pwrBoostRaMsg2Pdcch 30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ pwrBoostRaMsg2Pdsch 30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ qciTableRef 
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ subscriptionRatioHighThresh 2200
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ systemInformationBlock24 tReselectionNR=2,tReselectionNRSfHigh=100,tReselectionNRSfMedium=100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*$ systemInformationBlock3 nCellChangeHigh=16,nCellChangeMedium=16,qHyst=4,qHystSfHigh=0,qHystSfMedium=0,sIntraSearch=44,sIntraSearchP=44,sIntraSearchQ=0,sIntraSearchv920Active=false,sNonIntraSearch=8,sNonIntraSearchP=10,sNonIntraSearchQ=0,sNonIntraSearchv920Active=false,tEvaluation=240,threshServingLowQ=1000,tHystNormal=240
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ capCellDlPrbSleepThreshold 40
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ capCellRrcConnSleepThreshold 90
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ capCellSleepMonitorDurTimer 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ capCellSleepProhibitInterval 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ covCellDlPrbWakeUpThreshold 55
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ covCellRrcConnWakeUpThreshold 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ coverageCellDiscovery true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ sleepEndTime 01:30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ sleepMode 1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ sleepStartTime 19:30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,CellSleepFunction=1$ wakeUpTrafficCriteria 1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=1346$ endcAwareIdleModePriority 3
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=1346$ endcHoFreqPriority 6
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=1346$ presenceAntennaPort1 false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=1346$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=1346$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=1346$ threshXLowQ 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=315$ a5Thr1RsrqFreqOffset 20
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=315$ caFreqPriority 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=315$ caTriggeredRedirectionActive true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=315$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=315$ endcAwareIdleModePriority 6
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=315$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=315$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=3676$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=3676$ endcAwareIdleModePriority 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=3676$ endcHoFreqPriority -1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=3676$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=3676$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39150$ a5Thr1RsrqFreqOffset 20
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39150$ caFreqPriority 7
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39150$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39150$ presenceAntennaPort1 false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39150$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39150$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39150$ threshXLowQ 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39151$ a5Thr2RsrqFreqOffset 10
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39151$ caFreqPriority 7
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39151$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39151$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39151$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39294$ caFreqPriority 6
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39294$ cellReselectionPriority 4
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39294$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39294$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39294$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ a5Thr1RsrpFreqOffset 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ a5Thr2RsrpFreqOffset 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ a5Thr2RsrqFreqOffset 20
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ allowedMeasBandwidth 50
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ asmSCellDetection 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ caFreqPriority 6
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ connectedModeMobilityPrio 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ lbA5Thr1RsrpFreqOffset 97
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,EUtranFreqRelation=39295$ voicePrio -1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,UeMeasControl=1,ReportConfigB1GUtra=1$ b1ThresholdRsrp -110
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,UeMeasControl=1,ReportConfigB1GUtra=1$ reportIntervalB1 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T1_[^,]*,UeMeasControl=1,ReportConfigB1NR=1$ b1ThresholdRsrp -103
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ acBarringInfoPresent false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ acBarringSkipForMmtelVideo false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ acBarringSkipForMmtelVoice false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ acBarringSkipForSms false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ additionalPlmnAlarmSupprList false,false,false,false,false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ additionalUpperLayerIndList 1,1,1,1,1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ arpPriorityLevelForSPIFHo false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ decoupledPdcchLaEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ diffPdcchMaxTargetBlerEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ dlMaxMuMimoLayers 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ endcSetupUlBsVolThr 5000
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ eutranCellCoverage posCellBearing=-1,posCellOpeningAngle=-1,posCellRadius=0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ includeLcgInMacUeThp false,false,true,true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ lbUlHeavyUeDetectEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ loadBasedCaMsrThr cceUtilThreshHigh=40,cceUtilThreshLow=20,dlPrbUtilThreshHigh=30,dlPrbUtilThreshLow=20,dlSeUtilThreshHigh=60,dlSeUtilThreshLow=40,ulPrbUtilThreshHigh=30,ulPrbUtilThreshLow=25,ulSeUtilThreshHigh=30,ulSeUtilThreshLow=20
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ loopingEndcBackoffDuration 200
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ loopingEndcProtectionEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ loopingEndcShortScgSessTime 3000
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ mappingInfoCe mappingInfoSIB10=0,mappingInfoSIB11=0,mappingInfoSIB12=0,mappingInfoSIB13=0,mappingInfoSIB14=0,mappingInfoSIB15=0,mappingInfoSIB16=0,mappingInfoSIB3=0,mappingInfoSIB4=0,mappingInfoSIB5=0,mappingInfoSIB6=0,mappingInfoSIB7=0,mappingInfoSIB8=0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ noOfPucchFormat3PrbPairs 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ optimizedPdcchCceUtilThres 30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ p0ClpcExBadEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ p0ClpcExGoodEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ p0ClpcExGoodSinrOffset256Qam 10
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ p0ClpcExGoodSinrOffset64Qam 3
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ p0ClpcExGoodSinrThr 16
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ pdcchCongCtrlParamEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ pdcchFlexibleBlerEnabled true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ pdcchMaxTargetBlerHigh 400
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ pdcchOutLoopInitAdjCong -40
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ pdcchOutLoopInitAdjPCellCong -40
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ primaryUpperLayerInd 1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ pwrBoostRaMsg2Pdcch 30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ pwrBoostRaMsg2Pdsch 30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ qciTableRef 
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ subscriptionRatioHighThresh 4000
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ systemInformationBlock24 tReselectionNR=2,tReselectionNRSfHigh=100,tReselectionNRSfMedium=100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*$ systemInformationBlock3 nCellChangeHigh=16,nCellChangeMedium=16,qHyst=4,qHystSfHigh=0,qHystSfMedium=0,sIntraSearch=44,sIntraSearchP=44,sIntraSearchQ=0,sIntraSearchv920Active=false,sNonIntraSearch=8,sNonIntraSearchP=10,sNonIntraSearchQ=0,sNonIntraSearchv920Active=false,tEvaluation=240,threshServingLowQ=1000,tHystNormal=240
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ capCellDlPrbSleepThreshold 40
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ capCellRrcConnSleepThreshold 90
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ capCellSleepMonitorDurTimer 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ capCellSleepProhibitInterval 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ covCellDlPrbWakeUpThreshold 55
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ covCellRrcConnWakeUpThreshold 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ coverageCellDiscovery true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ sleepEndTime 01:30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ sleepMode 1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ sleepStartTime 19:30
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,CellSleepFunction=1$ wakeUpTrafficCriteria 1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=1346$ endcAwareIdleModePriority 3
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=1346$ endcHoFreqPriority 6
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=1346$ presenceAntennaPort1 true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=1346$ qQualMin -34
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=1346$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=1346$ threshXHighQ 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=1346$ threshXLowQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=315$ caFreqPriority 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=315$ caTriggeredRedirectionActive true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=315$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=315$ connectedModeMobilityPrio 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=315$ endcAwareIdleModePriority 6
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=315$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=315$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=315$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=3676$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=3676$ endcAwareIdleModePriority 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=3676$ endcHoFreqPriority -1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=3676$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=3676$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=3676$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39150$ caFreqPriority 7
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39150$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39150$ presenceAntennaPort1 true
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39150$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39150$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39150$ threshXHighQ 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39150$ threshXLowQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39151$ a5Thr2RsrqFreqOffset 10
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39151$ asmSCellDetection 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39151$ caFreqPriority 7
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39151$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39151$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39151$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39151$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39294$ a5Thr1RsrqFreqOffset 10
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39294$ caFreqPriority 6
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39294$ cellReselectionPriority 4
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39294$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39294$ connectedModeMobilityPrio 4
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39294$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39294$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39294$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ a5Thr2RsrpFreqOffset 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ a5Thr2RsrqFreqOffset 20
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ allowedMeasBandwidth 50
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ caFreqPriority 6
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ cellReselectionPriority 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ cellSleepCovCellMeasOn false
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ connectedModeMobilityPrio 5
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ lbA5Thr1RsrpFreqOffset 97
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ qQualMin 0
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfHigh 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ tReselectionEutraSfMedium 100
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ threshXHighQ 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,EUtranFreqRelation=39295$ voicePrio -1
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,UeMeasControl=1,ReportConfigB1GUtra=1$ b1ThresholdRsrp -110
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,UeMeasControl=1,ReportConfigB1GUtra=1$ reportIntervalB1 2
+set ENodeBFunction=1,EUtranCellTDD=DL_E_T2_[^,]*,UeMeasControl=1,ReportConfigB1NR=1$ b1ThresholdRsrp -103
+set ENodeBFunction=1,GUtraNetwork=1,GUtranSyncSignalFrequency=629952-30$ band 78
+set ENodeBFunction=1,GUtraNetwork=1,GUtranSyncSignalFrequency=629952-30$ smtcDuration 1
+set ENodeBFunction=1,Paging=1$ pagingDiscardTimerEdrx 13
+set ENodeBFunction=1,PreschedProfile=0$ preschedulingSinrThreshold 15
+set ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ dscp 32
+set ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ dscp 40
+set ENodeBFunction=1,RadioBearerTable=default,DataRadioBearer=1$ ulMaxRetxThresholdLow 16
+set ENodeBFunction=1,RadioBearerTable=default,SignalingRadioBearer=1$ tPollRetransmitNbDl tPollRetransmitNbDlCe0=2000,tPollRetransmitNbDlCe1=3000,tPollRetransmitNbDlCe2=10000
+set ENodeBFunction=1,RadioBearerTable=default,SignalingRadioBearer=1$ tPollRetransmitNbUl tPollRetransmitNbUlCe0=2000,tPollRetransmitNbUlCe1=3000,tPollRetransmitNbUlCe2=10000
+set ENodeBFunction=1,SectorCarrier=[^,]*$ virtualComChBeamfrmWtsAmplitude 0,0,0,0,0,0,0,0
+set ENodeBFunction=1,SectorCarrier=[^,]*$ virtualComChBeamfrmWtsPhase 0,0,0,0,0,0,0,0
+set ENodeBFunction=1,SecurityHandling=1$ cipheringAlgoPrio 1,2,0
+set ENodeBFunction=1,SecurityHandling=1$ integrityProtectAlgoPrio 2,1
+set ENodeBFunction=1,SubscriberGroupProfile=1$ pdcchFlexibleBlerMode 2
+set ENodeBFunction=1,SubscriberGroupProfile=1$ preschedulingMode 2
+set ENodeBFunction=1,SubscriberGroupProfile=2$ pdcchFlexibleBlerMode 2
+set ENodeBFunction=1,SubscriberGroupProfile=3$ pdcchFlexibleBlerMode 2
+set ENodeBFunction=1,SubscriberGroupProfile=4$ pdcchFlexibleBlerMode 2
+set ENodeBFunction=1,SubscriberGroupProfile=5$ pdcchFlexibleBlerMode 2
+set ENodeBFunction=1,UePolicyOptimization=1$ endcAwareImc 2
+set ENodeBFunction=1,UePolicyOptimization=1$ loadAwareImc true
+set ENodeBFunction=1,UePolicyOptimization=1$ zzzTemporary1 3
+set SystemFunctions=1,Lm=1,FeatureState=CXC4010960$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4011062$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4011065$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4011700$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4011809$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4011817$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012324$ featureState 1
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012344$ featureState 1
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012368$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012550$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012582$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012601$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012603$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012678$ featureState 1
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012681$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012752$ featureState 1
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012814$ featureState 1
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012817$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012835$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012842$ featureState 1
+set SystemFunctions=1,Lm=1,FeatureState=CXC4012862$ featureState 1
+set SystemFunctions=1,Lm=1,FeatureState=CXC4040007$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4040011$ featureState 0
+set SystemFunctions=1,Lm=1,FeatureState=CXC4040013$ featureState 0
+
+gs-
+confbd-
 
 $date = `date +%y%m%d_%H%M`
 confb-
@@ -5428,7 +5899,7 @@ crn Transport=1,Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=X2
 address $reqipX2 ###need to change ENDC IP according to plan in AD column###
 configurationMode 0
 duidType 0
-primaryAddress true
+primaryAddress false
 userLabel
 end	
 gs-
@@ -5473,7 +5944,6 @@ end
 set ENodeBFunction=1$  endcAllowed  true                                                                                                                 
 set ENodeBFunction=1$  sctpEndcX2Ref Transport=1,SctpEndpoint=X2_ENDC                                                                                        
 set ENodeBFunction=1$  upEndcX2IpAddressRef Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=X2                                                                     
-set ENodeBFunction=1$  intraRanIpAddressRef Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=X2                                                                  
 set ^EUtranCell.DD= endcAllowedPlmnList mcc=404,mnc=10,mnclength=2                                                                                                
 
 crn ENodeBFunction=1,EndcProfile=1                                                                                                                                
@@ -5497,7 +5967,6 @@ set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1 anrStateNR 1
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1  anrStateNR        1
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1  anrFunctionNRId   1
 set ENodeBFunction=1$   endcAllowed       true
-set ENodeBFunction=1$  intraRanIpAddressRef Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=X2
 set ENodeBFunction=1$  upEndcX2IpAddressRef Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=X2
 
 set  CXC4012095   featureState 1
@@ -5612,13 +6081,17 @@ endfunc
 Relation_121L2_18L        
 
 
-set EUtranCell.DD=.*,GUtranFreqRelation=629952 cellReselectionPriority 5
+set EUtranCell.DD=.*,GUtranFreqRelation=629952$ cellReselectionPriority 7
+set EUtranCell.DD=.*,GUtranFreqRelation=629952$ connectedModeMobilityPrio 7
+set EUtranCell.DD=.*,GUtranFreqRelation=629952$ qRxLevMin -110
+set EUtranCell.DD=.*,GUtranFreqRelation=629952$ threshXHigh 8
+set EUtranCellFDD=.*,GUtranFreqRelation=629952$ endcB1MeasPriority 7
+set EUtranCellTDD=.*,GUtranFreqRelation=629952$ endcB1MeasPriority 4
 set CWA_CRP_2 cellReselectionPriority 2
 
 set ENodeBFunction=1$  endcAllowed  true                                                                                                                 
 set ENodeBFunction=1$  sctpEndcX2Ref Transport=1,SctpEndpoint=X2_ENDC                                                                                        
 set ENodeBFunction=1$  upEndcX2IpAddressRef Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=X2                                                                     
-set ENodeBFunction=1$  intraRanIpAddressRef Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=X2                                                                  
 set ^EUtranCell.DD= endcAllowedPlmnList mcc=404,mnc=10,mnclength=2                                                                                                
 
 """
@@ -5631,14 +6104,6 @@ confb+
 
 crn NodeSupport=1,ServiceDiscovery=1
 localAddress Transport=1,Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR
-nodeCredential
-primaryGsds host=localhost,hostIPs=,port=8301,serviceArea=NR_NSA
-secondaryGsds
-trustCategory SecM=1,CertM=1,TrustCategory=1
-end
-
-crn NodeSupport=1,ServiceDiscovery=1
-localAddress Transport=1,Router=NR,InterfaceIPv6=NR,AddressIPv6=NR
 nodeCredential
 primaryGsds host=localhost,hostIPs=,port=8301,serviceArea=NR_NSA
 secondaryGsds
@@ -5871,7 +6336,7 @@ set CXC4012330 FeatureState 1
 set CXC4012373 FeatureState 1
 set CXC4012406 FeatureState 1
 set CXC4012589 FeatureState 1
-set CXC4012547 FeatureState 0
+set CXC4012547 FeatureState 1
 
 
 ///common_Parameters_32t_8t
@@ -5888,7 +6353,7 @@ set GNBCUUPFunction=1          dcDlPdcpInitialScgRate 100
 set NRCellDU=.* tddSpecialSlotPattern 3
 set NRCellDU=.* tddUlDlPattern 1
 set NRCellDU=.* rachPreambleFormat 0
-set NRCellDU=.* cellRange 5000
+set NRCellDU=.* cellRange 15000
 set NRCellDU=.* csiRsShiftingPrimary 1
 set NRCellDU=.* csiRsShiftingSecondary 1
 set NRCellDU=.* dl256QamEnabled true
@@ -5907,13 +6372,12 @@ set NRCellDU=.* trsPeriodicity 20
 set NRCellDU=.* trsPowerBoosting 0
 set NRCellDU=.* ul256QamEnabled true
 set NRCellDU=.* rachPreambleRecTargetPower -110
-set NRCellDU=.* rachPreambleTransMax 10
+set NRCellDU=.* rachPreambleTransMax 20
 Set NRCellDU=.* maxUsersRachSchedPusch 100
-set NRCellDU=.* pZeroNomPuschGrant -102
+set NRCellDU=.* pZeroNomPuschGrant 1000
 set NRCellDU=.* csiRsPeriodicity 40
 set NRCellDU=.* additionalPucchForCaEnabled FALSE
 set NRSectorCarrier=.* configuredMaxTxPower    200000
-set NRCellDU=.*  maxNoOfAdvancedDlMuMimoLayers 8
 
 #lkf required with dmrs feature for bm
 set NRCellDU=.* pdschAllowedInDmrsSym TRUE
@@ -5941,7 +6405,6 @@ set GNBDUFunction=1,Rrc=1 t319 400
 set GNBCUUPFunction=1    endcDataUsageReportEnabled true
 set GNBDUFunction=1,UeCC=1,Prescheduling=1,PreschedulingUeCfg=Base preschedulingUeMode 1
 set . anrstateNR 1
-set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1          gNodebIdLength 26
 set . endcX2IpAddrViaS1Active 1
 
 set NRCellDU=.* csiRsConfig4P csiRsControl4Ports=0,i11Restriction=
@@ -5949,8 +6412,6 @@ set NRCellDU=.* csiRsConfig8P  csiRsControl8Ports=1,i11Restriction=FFFF,i12Restr
 set NRCellDU=.* csiRsConfig32P csiRsControl32Ports=EIGHT_TWO_N1AZ,i11Restriction=FFFFFFFF,i12Restriction=FF
 set NRCellDU=.* ssbPowerBoost 6
 set NRCellDU=.* advancedDlSuMimoEnabled TRUE
-set NRCellDU=.* pZeroNomSrs -110
-set NRCellDU=.* srsPeriodicity 40
 set NRCellDU=.* dlMaxMuMimoLayers 8
 set NRCellDU=.* ulMaxMuMimoLayers 4
 set NRCellDU=.* pZeroUePuschOffset256Qam 4
@@ -5983,10 +6444,10 @@ set IntraFreqMC=1,IntraFreqMCCellProfile=1,IntraFreqMCCellProfileUeCfg=Base rsrp
 set IntraFreqMC=1,IntraFreqMCCellProfile=1 rsrpSCellCoverage hysteresis=10,threshold=-117
 set IntraFreqMC=1,IntraFreqMCCellProfile=1 rsrpBetterSCell offset=30,hysteresis=10
 set Mcpc=1,McpcPSCellProfile=.*,McpcPSCellProfileUeCfg=Base  rsrpCriticalEnabled true
-set Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base rsrpSearchZone threshold=-112,hysteresis=10,timeToTriggerA1=160
-set Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base rsrpCandidateA5 threshold1=-118,threshold2=-112,hysteresis=10,timeToTrigger=640
+set Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base rsrpSearchZone threshold=-112,hysteresis=10,timeToTriggerA1=-1
+set Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base rsrpCandidateA5 threshold1=-112,threshold2=-115,hysteresis=10,timeToTrigger=640
 set Mcpc=1,McpcPSCellNrFreqRelProfile=Default,McpcPSCellNrFreqRelProfileUeCfg=Base rsrpCandidateA5Offsets threshold1Offset=0,threshold2Offset=0
-set Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base rsrpCritical threshold=-110,timeToTrigger=256,hysteresis=20
+set Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base rsrpCritical threshold=-114,timeToTrigger=640,hysteresis=10
 set QciProfileEndcConfigExt=1  ulDataSplitThresholdMcg -1
 
 set ENodeBFunction=1 dlBbCapacityTarget 300
@@ -6003,12 +6464,6 @@ cvms pre_Twamp_NR
 set SystemFunctions=1,Lm=1,FeatureState=CXC4040009 featureState 1
 gs+
 
-crn Transport=1,Router=NR,TwampResponder=NR
-ipAddress Router=NR,InterfaceIPv6=NR,AddressIPv6=NR
-udpPort 4001
-userLabel
-end
-
 crn Transport=1,Router=LTEUP,TwampResponder=NR
 ipAddress Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR
 udpPort 4001
@@ -6017,7 +6472,7 @@ end
 
 ###################
 
-set NRCellDU=.*  maxNoOfAdvancedDlMuMimoLayers 8
+set NRCellDU=.*  maxNoOfAdvancedDlMuMimoLayers 16
 set PmEventService=1     cellTraceFileSize 30000
 
 ###########################
@@ -6048,7 +6503,6 @@ set QciTable=default,QciProfilePredefined=qci7$ dscp 40
 set QciTable=default,QciProfilePredefined=qci8$ dscp 30
 set QciTable=default,QciProfilePredefined=qci9$ dscp 26
 set SysM=1,OamTrafficClass=1 dscp 28
-set SctpProfile= dscp 46
 set Ntp=1,NtpFrequencySync= dscp 46
 
 set QosProfiles=1,DscpPcpMap=1 pcp0
@@ -6067,8 +6521,6 @@ set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp4 12,14,40
 set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp5 4,28
 set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp6 16,18,34,42,44
 set Transport=1,QosProfiles=1,DscpPcpMap=1 pcp7 20,46
-set SctpProfile=Node_Internal_F1  dscp 46
-set SctpProfile=1 dscp 46
 set Router=.*,DnsClient=1 dscp 28
 
 set . egressQosMarking QosProfiles=1,DscpPcpMap=1
@@ -6295,7 +6747,6 @@ set CXC4012095 featurestate 1
 
 
 set ENodeBFunction=1,EUtranCell.*DD= endcSetupDlPktVolThr 5
-set EUtranCell.*DD=.*,UeMeasControl=1,ReportConfigA5EndcHo=1 hysteresisA5 10
 set UePolicyOptimization=1  endcAwareImc 2
 
 set CarrierAggregationFunction=1 dcSCellActDeactDataThres 30
@@ -6336,10 +6787,6 @@ set . anrstateNR 1
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1          gNodebIdLength 26
 set . endcX2IpAddrViaS1Active 1
 
-set EUtranFreqRelation=39150    endcHoFreqPriority -1
-set EUtranFreqRelation=39294    endcHoFreqPriority -1
-set EUtranFreqRelation=39151    endcHoFreqPriority -1
-set EUtranFreqRelation=39295    endcHoFreqPriority -1
 set EUtranFreqRelation=1415     endcHoFreqPriority 7
 set EUtranFreqRelation=3690    endcHoFreqPriority 6
 
@@ -6361,20 +6808,20 @@ set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= reportQuantityA5  0
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= timeToTriggerA5  100
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold1Rsrp -44
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold1Rsrq -195
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold2Rsrp -113
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold2Rsrp -112
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= a5Threshold2Rsrq -195
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= hysteresisA5 10
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5EndcHo= hysteresisA5 20
 
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 triggerQuantityB1 0
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 b1ThresholdRsrp -105
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 b1ThresholdRsrp -110
 set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 b1ThresholdRsrq -435
 
 set EUtranCell.DD=.*,GUtranFreqRelation= b1ThrRsrpFreqOffset 0
 set EUtranCell.DD=.*,GUtranFreqRelation=         b1ThrRsrqFreqOffset 0
 set EUtranCell.DD=.*,GUtranFreqRelation= qOffsetFreq 0
 
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 hysteresisB1     6
-set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 timeToTriggerB1  640
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 hysteresisB1     0
+set EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1GUtra=1 timeToTriggerB1  480
 
 set LoadBalancingFunction=1        lbAllowedForEndcUe False
 set EUtranCell.DD=                 lbActionForEndcUe 0
@@ -6581,7 +7028,7 @@ fi
 ## CAIMAC Priority Changes CAIMC for ULS earfcn will be highest followed with preferred anchor layer & then other lte layers ###
 
 
-set UePolicyOptimization zzzTemporary1 1
+set UePolicyOptimization zzzTemporary1 3
 
 set EUtranFreqRelation=39150    endcHoFreqPriority -1
 set EUtranFreqRelation=39294    endcHoFreqPriority -1
@@ -6644,11 +7091,6 @@ set EUtranCell.DD=.*,EUtranFreqRelation=.* anrMeasOn true
 
 crn Transport=1,Router=LTEUP,TwampResponder=NR
 ipAddress Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR
-udpPort 4001
-end
-
-crn Transport=1,Router=NR,TwampResponder=NR
-ipAddress Router=NR,InterfaceIPv6=NR,AddressIPv6=NR
 udpPort 4001
 end
 
@@ -7393,285 +7835,216 @@ set GNBCUCPFunction=1 nasInactivityTime 10
 
 ##################################################################
 
-Relations in SA
+# EUtran frequencies and NR cell relations in SA - DEL frequencies and values (DEL gNB kgets)
 
-ARFCN:L1800-1301
-L2100: 240
-
-get . earfcn
+# 315 L2100
+# 1346 L1800
+# 3676 L900
+# 39150 TDD T2
+# 39151 TDD
+# 39294 TDD T1
+# 39295 TDD
 
 lt all
-st cell
-
 
 gs+
-crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=1301
-arfcnValueEUtranDl 1301
-userLabel 
+crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=315
+arfcnValueEUtranDl 315
 end
-gs-
 
-gs+
-crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=240
-arfcnValueEUtranDl 240
-userLabel 
+crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=1346
+arfcnValueEUtranDl 1346
 end
-gs-
 
-gs+
-crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=3672
-arfcnValueEUtranDl 3672
-userLabel 
+crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=3676
+arfcnValueEUtranDl 3676
 end
-gs-
 
-gs+
-crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39126
-arfcnValueEUtranDl 39126
-userLabel 
+crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39150
+arfcnValueEUtranDl 39150
 end
-gs-
 
-gs+
-crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39276
-arfcnValueEUtranDl 39276
-userLabel 
+crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39151
+arfcnValueEUtranDl 39151
 end
-gs-
 
-gs+
-crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39125
-arfcnValueEUtranDl 39125
-userLabel 
+crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39294
+arfcnValueEUtranDl 39294
 end
-gs-
 
-gs+
-crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39275
-arfcnValueEUtranDl 39275
-userLabel 
+crn GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39295
+arfcnValueEUtranDl 39295
 end
+
 gs-
-
-
-
 
 gs+
 ma nrcell GNBDUFunction=1,NRCellDU=
 for $mo in nrcell
 $mordn = rdn($mo)
 $mordn = $mordn -s NRCellDU= -r NRCellCU=
-crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=1301
-allowedMeasBandwidth 100
-allowedPlmnList 
-cellReselectionPriority 6
-eUtranFallbackPrioEc 6
-eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=1301
-mcpcPCellEUtranFreqRelProfileRef 
-pMaxEUtra 23
-presenceAntennaPort1 false
-qQualMin -34
-qRxLevMin -128
-tReselectionEUtra 2
-tReselectionEutraSfHigh 
-tReselectionEutraSfMedium 
-threshXHighP 62
-threshXHighQ 
-threshXLowP 0
-threshXLowQ 
-ueMCEUtranFreqRelProfileRef 
-userLabel 
-voicePrio 0
-end
-gs-
-done
-
-gs+
-ma nrcell GNBDUFunction=1,NRCellDU=
-for $mo in nrcell
-$mordn = rdn($mo)
-$mordn = $mordn -s NRCellDU= -r NRCellCU=
-crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=240
+crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=315
 allowedMeasBandwidth 50
-allowedPlmnList 
-cellReselectionPriority 5
-eUtranFallbackPrioEc 5
-eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=240
-mcpcPCellEUtranFreqRelProfileRef 
+anrMeasOn true
+candidateForSib5 true
+cellReselectionPriority 6
+eUtranFallbackPrioEc 7
 pMaxEUtra 23
 presenceAntennaPort1 false
 qQualMin -34
 qRxLevMin -128
 tReselectionEUtra 2
-tReselectionEutraSfHigh 
-tReselectionEutraSfMedium 
 threshXHighP 62
-threshXHighQ 
-threshXLowP 0
-threshXLowQ 
-ueMCEUtranFreqRelProfileRef 
-userLabel 
-voicePrio 0
+threshXLowP 16
+voicePrio 7
+eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=315
 end
-gs-
 done
-
 gs-
-
-
 
 gs+
 ma nrcell GNBDUFunction=1,NRCellDU=
 for $mo in nrcell
 $mordn = rdn($mo)
 $mordn = $mordn -s NRCellDU= -r NRCellCU=
-crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=3672
-allowedMeasBandwidth 25
-allowedPlmnList 
+crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=1346
+allowedMeasBandwidth 75
+anrMeasOn true
+candidateForSib5 true
 cellReselectionPriority 3
 eUtranFallbackPrioEc 4
-eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=3672
-mcpcPCellEUtranFreqRelProfileRef 
 pMaxEUtra 23
 presenceAntennaPort1 false
 qQualMin -34
 qRxLevMin -128
 tReselectionEUtra 2
-tReselectionEutraSfHigh 
-tReselectionEutraSfMedium 
 threshXHighP 62
-threshXHighQ 
-threshXLowP 0
-threshXLowQ 
-ueMCEUtranFreqRelProfileRef 
-userLabel 
-voicePrio 0
+threshXLowP 16
+voicePrio 4
+eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=1346
 end
-gs-
 done
-
-
-
+gs-
 
 gs+
 ma nrcell GNBDUFunction=1,NRCellDU=
 for $mo in nrcell
 $mordn = rdn($mo)
 $mordn = $mordn -s NRCellDU= -r NRCellCU=
-crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=39126
-allowedMeasBandwidth 75
-allowedPlmnList 
-cellReselectionPriority 6
-eUtranFallbackPrioEc 3
-eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39126
-mcpcPCellEUtranFreqRelProfileRef 
+crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=3676
+allowedMeasBandwidth 25
+anrMeasOn true
+candidateForSib5 true
+cellReselectionPriority 2
+eUtranFallbackPrioEc 6
 pMaxEUtra 23
 presenceAntennaPort1 false
 qQualMin -34
 qRxLevMin -128
 tReselectionEUtra 2
-tReselectionEutraSfHigh 
-tReselectionEutraSfMedium 
 threshXHighP 62
-threshXHighQ 
-threshXLowP 0
-threshXLowQ 
-ueMCEUtranFreqRelProfileRef 
-userLabel 
-voicePrio 0
+threshXLowP 16
+voicePrio 6
+eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=3676
 end
-gs-
 done
+gs-
 
 gs+
 ma nrcell GNBDUFunction=1,NRCellDU=
 for $mo in nrcell
 $mordn = rdn($mo)
 $mordn = $mordn -s NRCellDU= -r NRCellCU=
-crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=39276
-allowedMeasBandwidth 75
-allowedPlmnList 
-cellReselectionPriority 6
-eUtranFallbackPrioEc 0
-eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39276
-mcpcPCellEUtranFreqRelProfileRef 
-pMaxEUtra 23
-presenceAntennaPort1 false
-qQualMin -34
-qRxLevMin -128
-tReselectionEUtra 2
-tReselectionEutraSfHigh 
-tReselectionEutraSfMedium 
-threshXHighP 62
-threshXHighQ 
-threshXLowP 0
-threshXLowQ 
-ueMCEUtranFreqRelProfileRef 
-userLabel 
-voicePrio 0
-end
-gs-
-done
-
-gs+
-ma nrcell GNBDUFunction=1,NRCellDU=
-for $mo in nrcell
-$mordn = rdn($mo)
-$mordn = $mordn -s NRCellDU= -r NRCellCU=
-crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=39275
-allowedMeasBandwidth 75
-allowedPlmnList 
+crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=39150
+allowedMeasBandwidth 100
+anrMeasOn true
+candidateForSib5 true
 cellReselectionPriority 4
 eUtranFallbackPrioEc -1
-eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39275
-mcpcPCellEUtranFreqRelProfileRef 
 pMaxEUtra 23
 presenceAntennaPort1 false
 qQualMin -34
 qRxLevMin -128
 tReselectionEUtra 2
-tReselectionEutraSfHigh 
-tReselectionEutraSfMedium 
 threshXHighP 62
-threshXHighQ 
-threshXLowP 0
-threshXLowQ 
-ueMCEUtranFreqRelProfileRef 
-userLabel 
-voicePrio 0
+threshXLowP 16
+voicePrio -1
+eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39150
 end
-gs-
 done
+gs-
 
 gs+
 ma nrcell GNBDUFunction=1,NRCellDU=
 for $mo in nrcell
 $mordn = rdn($mo)
 $mordn = $mordn -s NRCellDU= -r NRCellCU=
-crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=39125
-allowedMeasBandwidth 75
-allowedPlmnList 
-cellReselectionPriority 4
-eUtranFallbackPrioEc -1
-eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39125
-mcpcPCellEUtranFreqRelProfileRef 
+crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=39151
+allowedMeasBandwidth 100
+anrMeasOn true
+candidateForSib5 true
+cellReselectionPriority 5
+eUtranFallbackPrioEc 5
 pMaxEUtra 23
 presenceAntennaPort1 false
 qQualMin -34
 qRxLevMin -128
 tReselectionEUtra 2
-tReselectionEutraSfHigh 
-tReselectionEutraSfMedium 
 threshXHighP 62
-threshXHighQ 
-threshXLowP 0
-threshXLowQ 
-ueMCEUtranFreqRelProfileRef 
-userLabel 
-voicePrio 0
+threshXLowP 16
+voicePrio 5
+eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39151
 end
-gs-
 done
+gs-
+
+gs+
+ma nrcell GNBDUFunction=1,NRCellDU=
+for $mo in nrcell
+$mordn = rdn($mo)
+$mordn = $mordn -s NRCellDU= -r NRCellCU=
+crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=39294
+allowedMeasBandwidth 50
+anrMeasOn true
+candidateForSib5 true
+cellReselectionPriority 4
+eUtranFallbackPrioEc -1
+pMaxEUtra 23
+presenceAntennaPort1 false
+qQualMin -34
+qRxLevMin -128
+tReselectionEUtra 2
+threshXHighP 62
+threshXLowP 16
+voicePrio -1
+eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39294
+end
+done
+gs-
+
+gs+
+ma nrcell GNBDUFunction=1,NRCellDU=
+for $mo in nrcell
+$mordn = rdn($mo)
+$mordn = $mordn -s NRCellDU= -r NRCellCU=
+crn GNBCUCPFunction=1,$mordn,EUtranFreqRelation=39295
+allowedMeasBandwidth 50
+anrMeasOn true
+candidateForSib5 true
+cellReselectionPriority 5
+eUtranFallbackPrioEc 5
+pMaxEUtra 23
+presenceAntennaPort1 false
+qQualMin -34
+qRxLevMin -128
+tReselectionEUtra 2
+threshXHighP 62
+threshXLowP 16
+voicePrio 5
+eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39295
+end
+done
+gs-
 
 
 set GNBCUCPFunction=1,NRCellCU=.*,EUtranFreqRelation=.* anrMeasOn true 
@@ -7685,7 +8058,7 @@ dtls
 dtlsNodeCredential 
 dtlsSctpSecurityMode 0
 dtlsTrustCategory 
-localIpAddress Transport=1,Router=LTE_NR,InterfaceIPv6=NR,AddressIPv6=NR_S1U_OAM
+localIpAddress Transport=1,Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR
 portNumber 38422
 sctpProfile SctpProfile=1
 userLabel 
@@ -7872,42 +8245,17 @@ set Mcpc=1,McpcPSCellNrFreqRelProfile=Default,McpcPSCellNrFreqRelProfileUeCfg=Ba
 set Mcpc=1,McpcPCellEUtranFreqRelProfile=Default,McpcPCellEUtranFreqRelProfileUeCfg=Base inhibitMeasForCellCandidate false
 set Mcpc=1,McpcPCellEUtranFreqRelProfile=Default,McpcPCellEUtranFreqRelProfileUeCfg=Base rsrpCandidateB2Offsets threshold1Offset=0,threshold2EUtraOffset=0
 set NRCellCU=.*,NRCellRelation=40445-.* isHoAllowed   true 
-set NRCellCU=.*,EUtranFreqRelation=240 cellReselectionPriority 5
-set NRCellCU=.*,EUtranFreqRelation=3672 cellReselectionPriority 3
-set NRCellCU=.*,EUtranFreqRelation=1301 cellReselectionPriority 6
-set NRCellCU=.*,EUtranFreqRelation=39125 cellReselectionPriority 4
-set NRCellCU=.*,EUtranFreqRelation=39126 cellReselectionPriority 6
-set NRCellCU=.*,EUtranFreqRelation=39275 cellReselectionPriority 4
-set NRCellCU=.*,EUtranFreqRelation=39276 cellReselectionPriority 6
 
-set NRCellCU=.*,EUtranFreqRelation=240 eUtranFallbackPrioEc  5
-set NRCellCU=.*,EUtranFreqRelation=3672 eUtranFallbackPrioEc  4
-set NRCellCU=.*,EUtranFreqRelation=1301 eUtranFallbackPrioEc  6
-set NRCellCU=.*,EUtranFreqRelation=39125 eUtranFallbackPrioEc  -1
-set NRCellCU=.*,EUtranFreqRelation=39126 eUtranFallbackPrioEc  3
-set NRCellCU=.*,EUtranFreqRelation=39275 eUtranFallbackPrioEc  -1
-set NRCellCU=.*,EUtranFreqRelation=39276 eUtranFallbackPrioEc  3
 
 set NRCellCU=.*,EUtranFreqRelation=.* tReselectionEUtra 2
 set NRCellCU=.*,EUtranFreqRelation=.* threshXHighP 62
 set NRCellCU=.*,EUtranFreqRelation=.* threshXLowP 16
 
-set NRCellCU=.*,EUtranFreqRelation=3672 voicePrio 4
-set NRCellCU=.*,EUtranFreqRelation=240 voicePrio 5
-set NRCellCU=.*,EUtranFreqRelation=1301 voicePrio 6
-set NRCellCU=.*,EUtranFreqRelation=39125 voicePrio -1
-set NRCellCU=.*,EUtranFreqRelation=39126 voicePrio 3
-set NRCellCU=.*,EUtranFreqRelation=39275 voicePrio -1
-set NRCellCU=.*,EUtranFreqRelation=39276 voicePrio 3
 
 
 set NRCellCU=.*,EUtranFreqRelation=.* qRxLevMin  -128
 set NRCellCU=.*,EUtranFreqRelation=.* anrMeasOn true
 
-set NRCellCU=.*,EUtranFreqRelation=1301 eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=1301
-set NRCellCU=.*,EUtranFreqRelation=240 eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=240
-set NRCellCU=.*,EUtranFreqRelation=3672 eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=3672
-set NRCellCU=.*,EUtranFreqRelation=39... eUtranFrequencyRef GNBCUCPFunction=1,EUtraNetwork=1,EUtranFrequency=39...
 
 set NRCellCU=.*,EUtranFreqRelation=.* trStSaEUtranFreqRelProfileRef TrafficSteering=1,TrStSaEUtranFreqRelProfile=Default
 set TrafficSteering=1,TrStSaEUtranFreqRelProfile=Default,TrStSaEUtranFreqRelProfileUeCfg=Base rsrpPCellCandidateB1Offset 0
@@ -7949,10 +8297,6 @@ cr GNBCUCPFunction=1,Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
 
 lt all
 
-set  NRCellCU=.*,EUtranFreqRelation=3672 mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
-set  NRCellCU=.*,EUtranFreqRelation=240 mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
-set  NRCellCU=.*,EUtranFreqRelation=1301 mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
-set  NRCellCU=.*,EUtranFreqRelation=39... mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
 set GNBCUCPFunction=1,Mcpc=1,McpcPCellEUtranFreqRelProfile=HO,McpcPCellEUtranFreqRelProfileUeCfg=Base inhibitMeasForCellCandidate False
 set GNBCUCPFunction=1,Mcpc=1,McpcPCellEUtranFreqRelProfile=HO,McpcPCellEUtranFreqRelProfileUeCfg=Base  rsrpCandidateB2Offsets threshold1Offset=0,threshold2EUtraOffset=0
 
@@ -7963,56 +8307,89 @@ lt all
 set GNBCUCPFunction=1,Mcpc=1,McpcPCellEUtranFreqRelProfile=NOHO,McpcPCellEUtranFreqRelProfileUeCfg=Base inhibitMeasForCellCandidate  True
 set GNBCUCPFunction=1,Mcpc=1,McpcPCellEUtranFreqRelProfile=NOHO,McpcPCellEUtranFreqRelProfileUeCfg=Base  rsrpCandidateB2Offsets threshold1Offset=0,threshold2EUtraOffset=0
 
-cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2100
-lt all
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2100,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed False
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2100,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2100,UeMCEUtranFreqRelProfileUeCfg=Base  connModePrioPCell 4
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=Default,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed false
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=Default,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell false
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=Default,UeMCEUtranFreqRelProfileUeCfg=Base connModePrioPCell 7
 
 cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L1800
 lt all
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L1800,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed False
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L1800,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed true
 set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L1800,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L1800,UeMCEUtranFreqRelProfileUeCfg=Base  connModePrioPCell 6
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L1800,UeMCEUtranFreqRelProfileUeCfg=Base connModePrioPCell 3
+
+cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2100
+lt all
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2100,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed true
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2100,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2100,UeMCEUtranFreqRelProfileUeCfg=Base connModePrioPCell 6
+
+cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_10
+lt all
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_10,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed false
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_10,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_10,UeMCEUtranFreqRelProfileUeCfg=Base connModePrioPCell 4
+
+cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_10_ULS
+lt all
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_10_ULS,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed false
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_10_ULS,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_10_ULS,UeMCEUtranFreqRelProfileUeCfg=Base connModePrioPCell 5
+
+cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_20
+lt all
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_20,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed false
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_20,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_20,UeMCEUtranFreqRelProfileUeCfg=Base connModePrioPCell 4
+
+cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_20_ULS
+lt all
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_20_ULS,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed false
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_20_ULS,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_20_ULS,UeMCEUtranFreqRelProfileUeCfg=Base connModePrioPCell 5
 
 cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L900
 lt all
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L900,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed False
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L900,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed false
 set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L900,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L900,UeMCEUtranFreqRelProfileUeCfg=Base  connModePrioPCell 3
+set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L900,UeMCEUtranFreqRelProfileUeCfg=Base connModePrioPCell 2
 
-cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2
-lt all
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed False
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2,UeMCEUtranFreqRelProfileUeCfg=Base  connModePrioPCell 5
+set NRCellCU=.*,EUtranFreqRelation=315$ mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
+set NRCellCU=.*,EUtranFreqRelation=315$ offloadEUtranFreqRelProfileRef TrafficOffload=1,OffloadEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=315$ trStSaEUtranFreqRelProfileRef TrafficSteering=1,TrStSaEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=315$ ucmEUtranFreqRelProfileRef UeCovMeas=1,UcmEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=315$ ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2100
+set NRCellCU=.*,EUtranFreqRelation=1346$ mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
+set NRCellCU=.*,EUtranFreqRelation=1346$ offloadEUtranFreqRelProfileRef TrafficOffload=1,OffloadEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=1346$ trStSaEUtranFreqRelProfileRef TrafficSteering=1,TrStSaEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=1346$ ucmEUtranFreqRelProfileRef UeCovMeas=1,UcmEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=1346$ ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L1800
+set NRCellCU=.*,EUtranFreqRelation=3676$ mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
+set NRCellCU=.*,EUtranFreqRelation=3676$ offloadEUtranFreqRelProfileRef TrafficOffload=1,OffloadEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=3676$ trStSaEUtranFreqRelProfileRef TrafficSteering=1,TrStSaEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=3676$ ucmEUtranFreqRelProfileRef UeCovMeas=1,UcmEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=3676$ ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L900
+set NRCellCU=.*,EUtranFreqRelation=39150$ mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
+set NRCellCU=.*,EUtranFreqRelation=39150$ offloadEUtranFreqRelProfileRef TrafficOffload=1,OffloadEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39150$ trStSaEUtranFreqRelProfileRef TrafficSteering=1,TrStSaEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39150$ ucmEUtranFreqRelProfileRef UeCovMeas=1,UcmEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39150$ ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2300_20
+set NRCellCU=.*,EUtranFreqRelation=39151$ mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
+set NRCellCU=.*,EUtranFreqRelation=39151$ offloadEUtranFreqRelProfileRef TrafficOffload=1,OffloadEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39151$ trStSaEUtranFreqRelProfileRef TrafficSteering=1,TrStSaEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39151$ ucmEUtranFreqRelProfileRef UeCovMeas=1,UcmEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39151$ ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2300_20_ULS
+set NRCellCU=.*,EUtranFreqRelation=39294$ mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
+set NRCellCU=.*,EUtranFreqRelation=39294$ offloadEUtranFreqRelProfileRef TrafficOffload=1,OffloadEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39294$ trStSaEUtranFreqRelProfileRef TrafficSteering=1,TrStSaEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39294$ ucmEUtranFreqRelProfileRef UeCovMeas=1,UcmEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39294$ ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2300_10
+set NRCellCU=.*,EUtranFreqRelation=39295$ mcpcPCellEUtranFreqRelProfileRef Mcpc=1,McpcPCellEUtranFreqRelProfile=HO
+set NRCellCU=.*,EUtranFreqRelation=39295$ offloadEUtranFreqRelProfileRef TrafficOffload=1,OffloadEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39295$ trStSaEUtranFreqRelProfileRef TrafficSteering=1,TrStSaEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39295$ ucmEUtranFreqRelProfileRef UeCovMeas=1,UcmEUtranFreqRelProfile=Default
+set NRCellCU=.*,EUtranFreqRelation=39295$ ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2300_10_ULS
 
-cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1
-lt all
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed False
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1,UeMCEUtranFreqRelProfileUeCfg=Base  connModePrioPCell 5
 
-cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1_ULS
-lt all
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1_ULS,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed False
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1_ULS,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1_ULS,UeMCEUtranFreqRelProfileUeCfg=Base  connModePrioPCell 5
-
-cr GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2_ULS
-lt all
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2_ULS,UeMCEUtranFreqRelProfileUeCfg=Base blindRwrAllowed False
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2_ULS,UeMCEUtranFreqRelProfileUeCfg=Base connModeAllowedPCell true
-set GNBCUCPFunction=1,UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2_ULS,UeMCEUtranFreqRelProfileUeCfg=Base  connModePrioPCell 5
-
-
-set NRCellCU=.*,EUtranFreqRelation=240 ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2100
-set NRCellCU=.*,EUtranFreqRelation=1301 ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L1800
-set NRCellCU=.*,EUtranFreqRelation=3672 ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L900
-set NRCellCU=.*,EUtranFreqRelation=39125 ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2
-set NRCellCU=.*,EUtranFreqRelation=39275 ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1
-set NRCellCU=.*,EUtranFreqRelation=39126 ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_2_ULS
-set NRCellCU=.*,EUtranFreqRelation=39276 ueMCEUtranFreqRelProfileRef UeMC=1,UeMCEUtranFreqRelProfile=L2300_15_1_ULS
 
 
 
@@ -8605,7 +8982,7 @@ confb-
 get GNBCUUPFunction=1 gNBId$ > $gnbid
 
 mr nrgroupsub
-ma nrgroupsub ^NRCellCU=KK_5_EE_T1
+ma nrgroupsub ^NRCellCU=DL_5_EE_T1
 
 func Relation_NRCELLREL
 for $mo in nrgroupsub 
@@ -8627,7 +9004,7 @@ done
 endfunc
 
 mr nrgroupmain
-ma nrgroupmain ^NRCellCU=KK_5_EE_T1
+ma nrgroupmain ^NRCellCU=DL_5_EE_T1
 
 func NRRelation_final
 for $mo in nrgroupmain 
@@ -8651,6 +9028,675 @@ lset CXC4012531 featurestate 1
 lset CXC4012659 featurestate 1
 lset CXC4012729 featurestate 1
 
+
+#################### DEL kget values not set by the scripts above (majority of the DEL kgets) ####################
+
+confbd+
+gs+
+
+pr GNBCUCPFunction=1,NrdcSnTermination=SnTerminationProhibited$
+if $nr_of_mos = 0
+crn GNBCUCPFunction=1,NrdcSnTermination=SnTerminationProhibited
+ueConfGroupType 0
+end
+fi
+
+pr GNBDUFunction=1,BWPSet=100$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,BWPSet=100
+allBWPRegularRef GNBDUFunction=1,BWP=DenseSS_DL_100 GNBDUFunction=1,BWP=DenseSS_UL_100 GNBDUFunction=1,BWP=SparseSS_DL_100 GNBDUFunction=1,BWP=SparseSS_UL_100
+startBWPDlRef GNBDUFunction=1,BWP=DenseSS_DL_100
+startBWPUlRef GNBDUFunction=1,BWP=DenseSS_UL_100
+ueConfGroupType 1
+end
+fi
+
+pr GNBCUCPFunction=1,NrdcSnTermination=SnTerminationProhibited,NrdcSnTerminationUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBCUCPFunction=1,NrdcSnTermination=SnTerminationProhibited,NrdcSnTerminationUeCfg=Base
+end
+fi
+
+pr GNBCUCPFunction=1,UeCC=1,DrbData=VONR$
+if $nr_of_mos = 0
+crn GNBCUCPFunction=1,UeCC=1,DrbData=VONR
+end
+fi
+
+pr GNBCUCPFunction=1,UeCC=1,UlDataSplit=Default_endc$
+if $nr_of_mos = 0
+crn GNBCUCPFunction=1,UeCC=1,UlDataSplit=Default_endc
+end
+fi
+
+pr GNBCUCPFunction=1,UeCC=1,UlDataSplit=Default_nrdc$
+if $nr_of_mos = 0
+crn GNBCUCPFunction=1,UeCC=1,UlDataSplit=Default_nrdc
+end
+fi
+
+pr GNBCUUPFunction=1,UeCC=1,AqmCfg=Default_application_signaling$
+if $nr_of_mos = 0
+crn GNBCUUPFunction=1,UeCC=1,AqmCfg=Default_application_signaling
+aqmMode 0
+estimatedE2ERTT 0
+end
+fi
+
+pr GNBCUUPFunction=1,UeCC=1,AqmCfg=Default_conversational_media$
+if $nr_of_mos = 0
+crn GNBCUUPFunction=1,UeCC=1,AqmCfg=Default_conversational_media
+aqmMode 2
+estimatedE2ERTT 0
+end
+fi
+
+pr GNBCUUPFunction=1,UeCC=1,AqmCfg=Default_other$
+if $nr_of_mos = 0
+crn GNBCUUPFunction=1,UeCC=1,AqmCfg=Default_other
+aqmMode 1
+end
+fi
+
+pr GNBCUUPFunction=1,UeCC=1,Drb=Default_application_signaling$
+if $nr_of_mos = 0
+crn GNBCUUPFunction=1,UeCC=1,Drb=Default_application_signaling
+ueConfGroupType 1
+end
+fi
+
+pr GNBCUUPFunction=1,UeCC=1,Drb=Default_conversational_media$
+if $nr_of_mos = 0
+crn GNBCUUPFunction=1,UeCC=1,Drb=Default_conversational_media
+ueConfGroupType 1
+end
+fi
+
+pr GNBCUUPFunction=1,UeCC=1,Drb=Default_other$
+if $nr_of_mos = 0
+crn GNBCUUPFunction=1,UeCC=1,Drb=Default_other
+ueConfGroupType 1
+end
+fi
+
+pr GNBDUFunction=1,AdmissionControl=1,RandomAccessProfile=Default_dynamic_balanced$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,AdmissionControl=1,RandomAccessProfile=Default_dynamic_balanced
+end
+fi
+
+pr GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=1$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=1
+end
+fi
+
+pr GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=vonr$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=vonr
+ueConfGroupList 1
+end
+fi
+
+pr GNBDUFunction=1,BWPSet=100,DynPowerOpt=1$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,BWPSet=100,DynPowerOpt=1
+downDlThreshold 200
+downUlThreshold 200
+upDlThreshold 300
+upUlThreshold 300
+end
+fi
+
+pr GNBDUFunction=1,BWPSet=100,DynPowerOpt=vonr$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,BWPSet=100,DynPowerOpt=vonr
+downDlThreshold 0
+downUlThreshold 0
+upDlThreshold 0
+upUlThreshold 0
+end
+fi
+
+pr GNBDUFunction=1,ResourcePartitions=1,ResourcePartition=2$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,ResourcePartitions=1,ResourcePartition=2
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,AqmCfg=Default_application_signaling$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,AqmCfg=Default_application_signaling
+aqmMode 0
+estimatedE2ERTT 0
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,AqmCfg=Default_conversational_media$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,AqmCfg=Default_conversational_media
+aqmMode 2
+estimatedE2ERTT 0
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,AqmCfg=Default_other$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,AqmCfg=Default_other
+aqmMode 1
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,DrbUp=Default_application_signaling$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,DrbUp=Default_application_signaling
+ueConfGroupType 1
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,DrbUp=Default_conversational_media$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,DrbUp=Default_conversational_media
+ueConfGroupType 1
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,DrbUp=Default_other$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,DrbUp=Default_other
+ueConfGroupType 1
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,LogicalChannel=IMS_Voice$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,LogicalChannel=IMS_Voice
+ueConfGroupType 1
+end
+fi
+
+pr GNBCUCPFunction=1,UeCC=1,DrbData=Default,DrbDataUeCfg=VONR$
+if $nr_of_mos = 0
+crn GNBCUCPFunction=1,UeCC=1,DrbData=Default,DrbDataUeCfg=VONR
+end
+fi
+
+pr GNBCUCPFunction=1,UeCC=1,DrbData=VONR,DrbDataUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBCUCPFunction=1,UeCC=1,DrbData=VONR,DrbDataUeCfg=Base
+end
+fi
+
+pr GNBCUCPFunction=1,UeCC=1,UlDataSplit=Default_endc,UlDataSplitUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBCUCPFunction=1,UeCC=1,UlDataSplit=Default_endc,UlDataSplitUeCfg=Base
+end
+fi
+
+pr GNBCUCPFunction=1,UeCC=1,UlDataSplit=Default_nrdc,UlDataSplitUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBCUCPFunction=1,UeCC=1,UlDataSplit=Default_nrdc,UlDataSplitUeCfg=Base
+end
+fi
+
+pr GNBCUUPFunction=1,UeCC=1,Drb=Default_application_signaling,DrbUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBCUUPFunction=1,UeCC=1,Drb=Default_application_signaling,DrbUeCfg=Base
+aqmCfgRef GNBCUUPFunction=1,UeCC=1,AqmCfg=Default_application_signaling
+dcDlCfgRef GNBCUUPFunction=1,UeCC=1,DcDlCfg=Default
+end
+fi
+
+pr GNBCUUPFunction=1,UeCC=1,Drb=Default_conversational_media,DrbUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBCUUPFunction=1,UeCC=1,Drb=Default_conversational_media,DrbUeCfg=Base
+aqmCfgRef GNBCUUPFunction=1,UeCC=1,AqmCfg=Default_conversational_media
+dcDlCfgRef GNBCUUPFunction=1,UeCC=1,DcDlCfg=Default
+end
+fi
+
+pr GNBCUUPFunction=1,UeCC=1,Drb=Default_other,DrbUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBCUUPFunction=1,UeCC=1,Drb=Default_other,DrbUeCfg=Base
+aqmCfgRef GNBCUUPFunction=1,UeCC=1,AqmCfg=Default_other
+dcDlCfgRef GNBCUUPFunction=1,UeCC=1,DcDlCfg=Default
+end
+fi
+
+pr GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=1,BWPSetCfg=0$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=1,BWPSetCfg=0
+bWPDlRef GNBDUFunction=1,BWP=DenseSS_DL_100
+bWPUlRef GNBDUFunction=1,BWP=DenseSS_UL_100
+end
+fi
+
+pr GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=1,BWPSetCfg=1$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=1,BWPSetCfg=1
+bWPDlRef GNBDUFunction=1,BWP=SparseSS_DL_100
+bWPUlRef GNBDUFunction=1,BWP=SparseSS_UL_100
+dynPowerOptRef GNBDUFunction=1,BWPSet=100,DynPowerOpt=1
+end
+fi
+
+pr GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=vonr,BWPSetCfg=0$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=vonr,BWPSetCfg=0
+bWPDlRef GNBDUFunction=1,BWP=DenseSS_DL_100
+bWPUlRef GNBDUFunction=1,BWP=DenseSS_UL_100
+end
+fi
+
+pr GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=vonr,BWPSetCfg=1$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,BWPSet=100,BWPSetUeCfg=vonr,BWPSetCfg=1
+bWPDlRef GNBDUFunction=1,BWP=SparseSS_DL_100
+bWPUlRef GNBDUFunction=1,BWP=SparseSS_UL_100
+dynPowerOptRef GNBDUFunction=1,BWPSet=100,DynPowerOpt=vonr
+end
+fi
+
+pr GNBDUFunction=1,DUQos=1,AutomatedQos=1,RrpController=NO_AUTO_CONTROL$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,DUQos=1,AutomatedQos=1,RrpController=NO_AUTO_CONTROL
+rrpControllerMode 0
+end
+fi
+
+pr GNBDUFunction=1,ResourcePartitions=1,ResourcePartition=2,ResourcePartitionMember=1$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,ResourcePartitions=1,ResourcePartition=2,ResourcePartitionMember=1
+trafficCategory 0
+end
+fi
+
+pr GNBDUFunction=1,TrafficDefinitions=1,TrafficDefinition=Default,TrafficSet=Default_ENDC$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,TrafficDefinitions=1,TrafficDefinition=Default,TrafficSet=Default_ENDC
+end
+fi
+
+pr GNBDUFunction=1,TrafficGroups=1,TrafficGroup=Default,TrafficGroupMember=Default_ENDC$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,TrafficGroups=1,TrafficGroup=Default,TrafficGroupMember=Default_ENDC
+end
+fi
+
+pr GNBDUFunction=1,TrafficGroups=1,TrafficGroup=Default,TrafficGroupMember=Default_SA$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,TrafficGroups=1,TrafficGroup=Default,TrafficGroupMember=Default_SA
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,Bsr=1,BsrUeCfg=VoNR$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,Bsr=1,BsrUeCfg=VoNR
+reTxBsrTimer 80
+srGrantSize 840
+srGrantSizeMode 0
+srGrantSizeOpt 0
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,DrbUp=Default_application_signaling,DrbUpUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,DrbUp=Default_application_signaling,DrbUpUeCfg=Base
+aqmCfgRef GNBDUFunction=1,UeCC=1,AqmCfg=Default_application_signaling
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,DrbUp=Default_conversational_media,DrbUpUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,DrbUp=Default_conversational_media,DrbUpUeCfg=Base
+aqmCfgRef GNBDUFunction=1,UeCC=1,AqmCfg=Default_conversational_media
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,DrbUp=Default_other,DrbUpUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,DrbUp=Default_other,DrbUpUeCfg=Base
+aqmCfgRef GNBDUFunction=1,UeCC=1,AqmCfg=Default_other
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,Harq=1,HarqUeCfg=VoNR$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,Harq=1,HarqUeCfg=VoNR
+dlHarqMode 1
+ulHarqMode 1
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=VoNR$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=VoNR
+dlMcsTable 0
+linkAdaptationUeMode 3
+ulMcsTable 0
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,LogicalChannel=IMS_Voice,LogicalChannelUeCfg=Base$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,LogicalChannel=IMS_Voice,LogicalChannelUeCfg=Base
+bucketSizeDuration 3
+prioritisedBitRate 2
+prioritisedBitRateFR2 3
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,PowerControl=1,PowerControlUeCfg=clpc$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,PowerControl=1,PowerControlUeCfg=clpc
+puschPowerControlModeFr1 1
+puschPowerControlModeFr2 1
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,PuschRep=Default,PuschRepUeCfg=VoNR$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,PuschRep=Default,PuschRepUeCfg=VoNR
+puschRepMode 1
+ueConfGroupList 1
+ueGroupList 1
+end
+fi
+
+pr GNBDUFunction=1,TrafficDefinitions=1,TrafficDefinition=Default,TrafficSet=Default,TrafficSetMember=Default_SA$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,TrafficDefinitions=1,TrafficDefinition=Default,TrafficSet=Default,TrafficSetMember=Default_SA
+end
+fi
+
+pr GNBDUFunction=1,TrafficDefinitions=1,TrafficDefinition=Default,TrafficSet=Default_ENDC,TrafficSetMember=Default_ENDC$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,TrafficDefinitions=1,TrafficDefinition=Default,TrafficSet=Default_ENDC,TrafficSetMember=Default_ENDC
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=VoNR,DlLinkAdaptation=1$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=VoNR,DlLinkAdaptation=1
+dlBlerTarget 100
+dlMaxMcsIndex 16
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=VoNR,PdcchLinkAdaptation=1$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=VoNR,PdcchLinkAdaptation=1
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=VoNR,UlLinkAdaptation=1$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=VoNR,UlLinkAdaptation=1
+ulBlerTarget 100
+ulMaxMcsIndex 16
+ulMinTbs -1
+end
+fi
+
+pr GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=VoNR$
+if $nr_of_mos = 0
+crn GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=VoNR
+bsrUeCfgRef GNBDUFunction=1,UeCC=1,Bsr=1,BsrUeCfg=VoNR
+configuredGrantUeCfgRef GNBDUFunction=1,UeCC=1,ConfiguredGrant=1,ConfiguredGrantUeCfg=Base
+dlMimoUeCfgRef GNBDUFunction=1,UeCC=1,DlMimo=1,DlMimoUeCfg=Base
+harqUeCfgRef GNBDUFunction=1,UeCC=1,Harq=1,HarqUeCfg=VoNR
+linkAdaptationUeCfgRef GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=VoNR
+powerControlUeCfgRef GNBDUFunction=1,UeCC=1,PowerControl=1,PowerControlUeCfg=Base
+prefUeGroupList 1
+preschedulingUeCfgRef GNBDUFunction=1,UeCC=1,Prescheduling=1,PreschedulingUeCfg=Base
+prototypeConfigUeCfgRef GNBDUFunction=1,UeCC=1,PrototypeConfig=1,PrototypeConfigUeCfg=Base
+rimOffloadUeCfgRef GNBDUFunction=1,UeCC=1,RimOffload=1,RimOffloadUeCfg=Base
+ueConfGroupList 1
+ulServiceDefinitionUeCfgRef GNBDUFunction=1,UeCC=1,UlServiceDefinition=1,UlServiceDefinitionUeCfg=VoNR
+ulWfPortSwitchUeCfgRef GNBDUFunction=1,UeCC=1,UlWfPortSwitch=1,UlWfPortSwitchUeCfg=Base
+end
+fi
+
+set GNBCUCPFunction=1,AnrFunction=1,AnrFunctionNR=1,AnrFunctionNRUeCfg=Base$ anrRsrpThreshold -112
+set GNBCUCPFunction=1,CUCP5qiTable=1,CUCP5qi=5qi1$ tReorderingDl 40
+set GNBCUCPFunction=1,CUCP5qiTable=1,CUCP5qi=5qi1$ tReorderingUl 20
+set GNBCUCPFunction=1,CUCP5qiTable=1,CUCP5qi=5qi2$ tReorderingDl 40
+set GNBCUCPFunction=1,CUCP5qiTable=1,CUCP5qi=5qi5$ tReorderingUl 200
+set GNBCUCPFunction=1,CUCP5qiTable=1,CUCP5qi=5qi6$ tReorderingUl 50
+set GNBCUCPFunction=1,CUCP5qiTable=1,CUCP5qi=5qi7$ tReorderingUl 50
+set GNBCUCPFunction=1,CUCP5qiTable=1,CUCP5qi=5qi8$ tReorderingUl 50
+set GNBCUCPFunction=1,CUCP5qiTable=1,CUCP5qi=5qi9$ tReorderingUl 50
+set GNBCUCPFunction=1,CarrierAggregation=1,CaCellMeasProfile=1,CaCellMeasProfileUeCfg=Base$ rsrpSCellCoverage hysteresis=10,threshold=-156,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,CarrierAggregation=1,CaCellMeasProfile=Default,CaCellMeasProfileUeCfg=Base$ rsrpBetterSCell hysteresis=10,offset=30,timeToTrigger=160
+set GNBCUCPFunction=1,CarrierAggregation=1,CaCellMeasProfile=Default,CaCellMeasProfileUeCfg=Base$ rsrpSCellCoverage hysteresis=10,threshold=-156,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,CarrierAggregation=1,CaCellMeasProfile=Default,CaCellMeasProfileUeCfg=Base$ rsrqSCellCoverage hysteresis=10,threshold=-435,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,EndpointResource=1,LocalSctpEndpoint=3$ sctpEndpointRef Transport=1,SctpEndpoint=F1_NRCUCP
+set GNBCUCPFunction=1,IntraFreqMC=1,IntraFreqMCCellProfile=Default,IntraFreqMCCellProfileUeCfg=Base$ rsrpBetterSpCell hysteresis=10,offset=30,timeToTrigger=640
+set GNBCUCPFunction=1,IntraFreqMC=1,IntraFreqMCCellProfile=Default,IntraFreqMCCellProfileUeCfg=Base$ rsrqBetterSpCell hysteresis=10,offset=30,timeToTrigger=640
+set GNBCUCPFunction=1,IntraFreqMC=1,IntraFreqMCCellProfile=Default,IntraFreqMCCellProfileUeCfg=Base$ sinrBetterSpCell hysteresis=10,offset=30,timeToTrigger=640
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base$ rsrpCellCandidate hysteresis=10,threshold=-113,timeToTrigger=40
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base$ rsrqCellCandidate hysteresis=10,threshold=-195,timeToTrigger=40
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base$ rsrqCriticalCoverage hysteresis=10,threshold=-435,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base$ sinrCellCandidate hysteresis=10,threshold=-230,timeToTrigger=40
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base$ sinrCriticalCoverage hysteresis=10,threshold=-230,timeToTrigger=160
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=Default,McfbCellProfileUeCfg=Base$ epsFallbackOperation 5
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=Default,McfbCellProfileUeCfg=Base$ rsrpCellCandidate hysteresis=10,threshold=-113,timeToTrigger=40
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=Default,McfbCellProfileUeCfg=Base$ rsrpCriticalCoverage hysteresis=10,threshold=-156,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=Default,McfbCellProfileUeCfg=Base$ rsrqCellCandidate hysteresis=10,threshold=-195,timeToTrigger=40
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=Default,McfbCellProfileUeCfg=Base$ rsrqCriticalCoverage hysteresis=10,threshold=-435,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=Default,McfbCellProfileUeCfg=Base$ sinrCellCandidate hysteresis=10,threshold=-230,timeToTrigger=40
+set GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=Default,McfbCellProfileUeCfg=Base$ sinrCriticalCoverage hysteresis=10,threshold=-230,timeToTrigger=160
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ mcpcQuantityList 0
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ rsrpCandidateA5 hysteresis=10,threshold1=-156,threshold2=-156,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ rsrpCandidateB2 hysteresis=10,threshold1=-156,threshold2EUtra=-140,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ rsrpCritical hysteresis=10,threshold=-156,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ rsrpSearchZone hysteresis=10,threshold=-156,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ rsrqCandidateA5 hysteresis=10,threshold1=-435,threshold2=-435,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ rsrqCandidateB2 hysteresis=10,threshold1=-435,threshold2EUtra=-195,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ rsrqCritical hysteresis=10,threshold=-435,timeToTrigger=160
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ rsrqSearchZone hysteresis=10,threshold=-435,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ sinrCandidateA5 hysteresis=10,threshold1=-230,threshold2=-230,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ sinrCandidateB2 hysteresis=10,threshold1=-230,threshold2EUtra=-230,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ sinrCritical hysteresis=10,threshold=-230,timeToTrigger=160
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ sinrSearchZone hysteresis=10,threshold=-230,timeToTrigger=640,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=Default,McpcPCellProfileUeCfg=Base$ ulQualMcpcMeasCfgRef GNBCUCPFunction=1,UeUlResMon=1,UlQualMcpcMeasCfg=Default
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ rsrpCritical hysteresis=10,threshold=-111,timeToTrigger=320,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ rsrqCandidateA5 hysteresis=10,threshold1=-435,threshold2=-435,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ rsrqCandidateB2 hysteresis=10,threshold1=-435,threshold2EUtra=-195,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ rsrqCritical hysteresis=10,threshold=-435,timeToTrigger=160
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ rsrqSearchZone hysteresis=10,threshold=-435,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ sinrCandidateA5 hysteresis=10,threshold1=-230,threshold2=-230,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ sinrCandidateB2 hysteresis=10,threshold1=-230,threshold2EUtra=-230,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ sinrCritical hysteresis=10,threshold=-230,timeToTrigger=160
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ sinrSearchZone hysteresis=10,threshold=-230,timeToTrigger=640,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=Base$ ulQualMcpcMeasCfgRef GNBCUCPFunction=1,UeUlResMon=1,UlQualMcpcMeasCfg=Default
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ rsrpCriticalEnabled true
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ rsrqCandidateA5 hysteresis=10,threshold1=-435,threshold2=-435,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ rsrqCandidateB2 hysteresis=10,threshold1=-435,threshold2EUtra=-195,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ rsrqCritical hysteresis=10,threshold=-435,timeToTrigger=160
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ rsrqSearchZone hysteresis=10,threshold=-435,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ sinrCandidateA5 hysteresis=10,threshold1=-230,threshold2=-230,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ sinrCandidateB2 hysteresis=10,threshold1=-230,threshold2EUtra=-230,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ sinrCritical hysteresis=10,threshold=-230,timeToTrigger=160
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ sinrSearchZone hysteresis=10,threshold=-230,timeToTrigger=640,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand,McpcPCellProfileUeCfg=VONR$ ulQualMcpcMeasCfgRef GNBCUCPFunction=1,UeUlResMon=1,UlQualMcpcMeasCfg=Default
+set GNBCUCPFunction=1,Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base$ mcpcQuantityList 0
+set GNBCUCPFunction=1,Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base$ rsrqCandidateA5 hysteresis=10,threshold1=-435,threshold2=-435,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base$ rsrqCritical hysteresis=10,threshold=-435,timeToTrigger=160
+set GNBCUCPFunction=1,Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base$ rsrqSearchZone hysteresis=10,threshold=-435,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base$ sinrCandidateA5 hysteresis=10,threshold1=-230,threshold2=-230,timeToTrigger=640
+set GNBCUCPFunction=1,Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base$ sinrCritical hysteresis=10,threshold=-230,timeToTrigger=160
+set GNBCUCPFunction=1,Mcpc=1,McpcPSCellProfile=Default,McpcPSCellProfileUeCfg=Base$ sinrSearchZone hysteresis=10,threshold=-230,timeToTrigger=640,timeToTriggerA1=-1
+set GNBCUCPFunction=1,NRCellCU=[^,]*$ mcpcNrdcPSCellProfileRef GNBCUCPFunction=1,Mcpc=1,McpcNrdcPSCellProfile=Default
+set GNBCUCPFunction=1,NRCellCU=[^,]*$ mcpcPCellProfileRef GNBCUCPFunction=1,Mcpc=1,McpcPCellProfile=MidBand
+set GNBCUCPFunction=1,NRCellCU=[^,]*$ pmUeIntraFreqCellProfileRef GNBCUCPFunction=1,PmUeMeas=1,PmUeIntraFreqCellProfile=Default
+set GNBCUCPFunction=1,NRCellCU=[^,]*$ sNonIntraSearchP 4
+set GNBCUCPFunction=1,NRCellCU=[^,]*$ threshServingLowP 2
+set GNBCUCPFunction=1,NRCellCU=[^,]*$ transmitSib4 false
+set GNBCUCPFunction=1,NRCellCU=[^,]*,NRFreqRelation=629952$ pMax 26
+set GNBCUCPFunction=1,NRCellCU=[^,]*,NRFreqRelation=629952$ qRxLevMin -110
+set GNBCUCPFunction=1,NRCellCU=[^,]*,NRFreqRelation=629952$ sIntraSearchP 40
+set GNBCUCPFunction=1,NRCellCU=[^,]*,NRFreqRelation=629952$ threshXHighP 0
+set GNBCUCPFunction=1,NRCellCU=[^,]*,NRFreqRelation=629952$ trStPSCellNrFreqRelProfileRef GNBCUCPFunction=1,TrafficSteering=1,TrStPSCellNrFreqRelProfile=Default
+set GNBCUCPFunction=1,NrdcControl=1,NrdcMnCellProfile=Default,NrdcMnCellProfileUeCfg=Base$ rsrpPSCellCandidate hysteresis=10,threshold=-156,timeToTrigger=0
+set GNBCUCPFunction=1,PciHandling=1$ pciConflictHandlingEnabled true
+set GNBCUCPFunction=1,PciHandling=1,PciConflictEUtran=1$ pciConflictDetectionThreshLTE 85
+set GNBCUCPFunction=1,PciHandling=1,PciConflictEUtran=1,PciConflictEUtranUeCfg=Base$ pciConflictDetectionEcgiMeas 1
+set GNBCUCPFunction=1,PciHandling=1,PciConflictNR=1$ pciConflictDetectionThreshNr 95
+set GNBCUCPFunction=1,PciHandling=1,PciConflictNR=1,PciConflictNRUeCfg=Base$ pciConflictDetectionNcgiMeas 1
+set GNBCUCPFunction=1,PciHandling=1,PciConflictNR=1,PciConflictNRUeCfg=Base$ pciConflictMobilityNcgiMeas 1
+set GNBCUCPFunction=1,PmUeMeas=1,PmUeIntraFreqCellProfile=Default$ reportConfigA2Rsrp hysteresis=10,threshold=-156,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,PmUeMeas=1,PmUeIntraFreqCellProfile=Default$ reportConfigA2Rsrq hysteresis=10,threshold=-435,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUCPFunction=1,PmUeMeas=1,PmUeIntraFreqCellProfile=Default$ reportConfigA3Rsrp hysteresis=10,offset=30,timeToTrigger=640
+set GNBCUCPFunction=1,PmUeMeas=1,PmUeIntraFreqCellProfile=Default$ reportConfigA3Rsrq hysteresis=10,offset=30,timeToTrigger=640
+set GNBCUCPFunction=1,PmUeMeas=1,PmUeIntraFreqCellProfile=Default$ reportQuantityCell rsrp=true,rsrq=true,sinr=false
+set GNBCUCPFunction=1,TrafficOffload=1,OffloadCellProfile=Default,OffloadCellProfileUeCfg=Base$ rsrpPCellCandidate hysteresis=10,threshold2=-156,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficOffload=1,OffloadCellProfile=Default,OffloadCellProfileUeCfg=Base$ rsrpPCellCandidateB1 hysteresis=10,threshold=-140,timeToTrigger=40
+set GNBCUCPFunction=1,TrafficSteering=1,TrStPSCellProfile=Default,TrStPSCellProfileUeCfg=Base$ rsrpCandidateA5 hysteresis=10,threshold2=-156,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStPSCellProfile=Default,TrStPSCellProfileUeCfg=Base$ rsrqCandidateA5 hysteresis=10,threshold2=-435,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStPSCellProfile=Default,TrStPSCellProfileUeCfg=Base$ sinrCandidateA5 hysteresis=10,threshold2=-230,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStSaCellProfile=Default,TrStSaCellProfileUeCfg=Base$ rsrpPCellCandidate hysteresis=10,threshold2=-156,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStSaCellProfile=Default,TrStSaCellProfileUeCfg=Base$ rsrpPCellCandidateB2 hysteresis=10,threshold1=-156,threshold2EUtra=-140,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStSaCellProfile=Default,TrStSaCellProfileUeCfg=Base$ rsrpSCellCandidate hysteresis=10,threshold2=-156,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStSaCellProfile=Default,TrStSaCellProfileUeCfg=Base$ rsrqPCellCandidate hysteresis=10,threshold2=-435,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStSaCellProfile=Default,TrStSaCellProfileUeCfg=Base$ rsrqPCellCandidateB2 hysteresis=10,threshold1=-435,threshold2EUtra=-195,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStSaCellProfile=Default,TrStSaCellProfileUeCfg=Base$ rsrqSCellCandidate hysteresis=10,threshold2=-435,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStSaCellProfile=Default,TrStSaCellProfileUeCfg=Base$ sinrPCellCandidate hysteresis=10,threshold2=-230,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStSaCellProfile=Default,TrStSaCellProfileUeCfg=Base$ sinrPCellCandidateB2 hysteresis=10,threshold1=-230,threshold2EUtra=-230,timeToTrigger=640
+set GNBCUCPFunction=1,TrafficSteering=1,TrStSaCellProfile=Default,TrStSaCellProfileUeCfg=Base$ sinrSCellCandidate hysteresis=10,threshold2=-230,timeToTrigger=640
+set GNBCUCPFunction=1,UeCC=1,Rrc=1,RrcUeCfg=Base$ dedicatedSib1AtHo true
+set GNBCUCPFunction=1,UeCC=1,RrcInactiveProfile=Default,RrcInactiveProfileUeCfg=5QI6$ rrcInactiveStateSupport false
+set GNBCUCPFunction=1,UeCC=1,RrcInactiveProfile=Default,RrcInactiveProfileUeCfg=5QI6$ ueConfGroupList 
+set GNBCUCPFunction=1,UeCC=1,RrcInactiveProfile=Default,RrcInactiveProfileUeCfg=5QI7$ rrcInactiveStateSupport false
+set GNBCUCPFunction=1,UeCC=1,RrcInactiveProfile=Default,RrcInactiveProfileUeCfg=5QI7$ ueConfGroupList 
+set GNBCUCPFunction=1,UeGroupSelection=1,PrefUeGroupSelectionProfile=5QI9$ prefUeGroupPriority 9999
+set GNBCUCPFunction=1,UeGroupSelection=1,PrefUeGroupSelectionProfile=qci9$ prefUeGroupPriority 10000
+set GNBCUCPFunction=1,UeGroupSelection=1,UeGroupSelectionProfile=5QI9$ ueGroupPriority 9999
+set GNBCUCPFunction=1,UeGroupSelection=1,UeGroupSelectionProfile=qci9$ ueGroupPriority 10000
+set GNBCUCPFunction=1,UeGroupSelection=1,UeMobilityGroupDefinition=5QI9$ ueMobilityGroupPriority 9999
+set GNBCUCPFunction=1,UeGroupSelection=1,UeMobilityGroupDefinition=qci9$ ueMobilityGroupPriority 10000
+set GNBCUCPFunction=1,UeGroupSelection=1,UeServiceGroupDefinition=5QI9$ ueServiceGroupPriority 9999
+set GNBCUCPFunction=1,UeGroupSelection=1,UeServiceGroupDefinition=qci9$ ueServiceGroupPriority 10000
+set GNBCUCPFunction=1,UeMC=1,UeMCCellProfile=Default$ sMeasure 
+set GNBCUCPFunction=1,UeUlResMon=1,UlQualMcpcMeasCfg=Default$ ulQualCritical hysteresis=0,threshold=-50,timeToTrigger=160
+set GNBCUCPFunction=1,UeUlResMon=1,UlQualMcpcMeasCfg=Default$ ulQualSearchZone hysteresis=40,threshold=70,timeToTrigger=160,timeToTriggerA1=-1
+set GNBCUUPFunction=1$ altDepHServAdapUPProfEnabled true
+set GNBCUUPFunction=1,CUUP5qiTable=1,CUUP5qi=5qi1$ drbRef GNBCUUPFunction=1,UeCC=1,Drb=Default_conversational_media
+set GNBCUUPFunction=1,CUUP5qiTable=1,CUUP5qi=5qi2$ drbRef GNBCUUPFunction=1,UeCC=1,Drb=Default_conversational_media
+set GNBCUUPFunction=1,CUUP5qiTable=1,CUUP5qi=5qi3$ drbRef GNBCUUPFunction=1,UeCC=1,Drb=Default_other
+set GNBCUUPFunction=1,CUUP5qiTable=1,CUUP5qi=5qi4$ drbRef GNBCUUPFunction=1,UeCC=1,Drb=Default_other
+set GNBCUUPFunction=1,CUUP5qiTable=1,CUUP5qi=5qi5$ drbRef GNBCUUPFunction=1,UeCC=1,Drb=Default_application_signaling
+set GNBCUUPFunction=1,CUUP5qiTable=1,CUUP5qi=5qi6$ drbRef GNBCUUPFunction=1,UeCC=1,Drb=Default_other
+set GNBCUUPFunction=1,CUUP5qiTable=1,CUUP5qi=5qi7$ drbRef GNBCUUPFunction=1,UeCC=1,Drb=Default_other
+set GNBCUUPFunction=1,CUUP5qiTable=1,CUUP5qi=5qi8$ drbRef GNBCUUPFunction=1,UeCC=1,Drb=Default_other
+set GNBCUUPFunction=1,CUUP5qiTable=1,CUUP5qi=5qi9$ drbRef GNBCUUPFunction=1,UeCC=1,Drb=Default_other
+set GNBCUUPFunction=1,CardinalityLimits=1$ maxS1UPath 1800
+set GNBCUUPFunction=1,GtpuSupervision=1,GtpuSupervisionProfile=NG$ gtpuEchoEnabled false
+set GNBCUUPFunction=1,GtpuSupervision=1,GtpuSupervisionProfile=X2$ gtpuEchoEnabled false
+set GNBDUFunction=1$ altDepHServAdapUPProfEnabled true
+set GNBDUFunction=1$ mixedSrsModeEnabled true
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=1$ drbRlcRef GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=1$ drbUpRef GNBDUFunction=1,UeCC=1,DrbUp=Default_conversational_media
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=1$ logicalChannelRef GNBDUFunction=1,UeCC=1,LogicalChannel=IMS_Voice
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=2$ drbRlcRef GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=2$ drbUpRef GNBDUFunction=1,UeCC=1,DrbUp=Default_other
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=2$ logicalChannelRef GNBDUFunction=1,UeCC=1,LogicalChannel=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=2$ packetDelayBudget 130
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=3$ drbRlcRef GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=3$ drbUpRef GNBDUFunction=1,UeCC=1,DrbUp=Default_other
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=3$ logicalChannelRef GNBDUFunction=1,UeCC=1,LogicalChannel=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=4$ drbRlcRef GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=4$ drbUpRef GNBDUFunction=1,UeCC=1,DrbUp=Default_other
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=4$ logicalChannelRef GNBDUFunction=1,UeCC=1,LogicalChannel=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=5$ drbRlcRef GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=5$ drbUpRef GNBDUFunction=1,UeCC=1,DrbUp=Default_application_signaling
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=5$ logicalChannelRef GNBDUFunction=1,UeCC=1,LogicalChannel=IMS_Voice
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=6$ drbRlcRef GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=6$ drbUpRef GNBDUFunction=1,UeCC=1,DrbUp=Default_other
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=6$ logicalChannelRef GNBDUFunction=1,UeCC=1,LogicalChannel=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=7$ drbRlcRef GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=7$ drbUpRef GNBDUFunction=1,UeCC=1,DrbUp=Default_other
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=7$ logicalChannelRef GNBDUFunction=1,UeCC=1,LogicalChannel=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=8$ drbRlcRef GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=8$ drbUpRef GNBDUFunction=1,UeCC=1,DrbUp=Default_other
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=8$ logicalChannelRef GNBDUFunction=1,UeCC=1,LogicalChannel=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=9$ drbRlcRef GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=9$ drbUpRef GNBDUFunction=1,UeCC=1,DrbUp=Default_other
+set GNBDUFunction=1,DU5qiTable=1,DU5qi=9$ logicalChannelRef GNBDUFunction=1,UeCC=1,LogicalChannel=Default
+set GNBDUFunction=1,NRCellDU=[^,]*$ aperiodicSrsEnabled true
+set GNBDUFunction=1,NRCellDU=[^,]*$ bWPRef GNBDUFunction=1,BWP=Init_DL_100 GNBDUFunction=1,BWP=Init_UL_100
+set GNBDUFunction=1,NRCellDU=[^,]*$ bWPSetRef GNBDUFunction=1,BWPSet=100
+set GNBDUFunction=1,NRCellDU=[^,]*$ extCaPriorityRef GNBDUFunction=1,DUQos=1,ExtCaPriority=Default
+set GNBDUFunction=1,NRCellDU=[^,]*$ improvedUlLinkAdaptation false
+set GNBDUFunction=1,NRCellDU=[^,]*$ pdcchReuseForPdschRef GNBDUFunction=1,UeCC=1,PdcchReuseForPdsch=Default
+set GNBDUFunction=1,NRCellDU=[^,]*$ pdcchSymbConfig 2
+set GNBDUFunction=1,NRCellDU=[^,]*$ rachPreambleDetThrFraction 20
+set GNBDUFunction=1,NRCellDU=[^,]*$ rachRef GNBDUFunction=1,UeCC=1,Rach=Default
+set GNBDUFunction=1,NRCellDU=[^,]*$ resourceAllocTypeDlRef GNBDUFunction=1,UeCC=1,ResourceAllocTypeDl=Default
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimLocationEnabled true
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimPdschSlotBlankDlSsThresh -107
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimPdschSlotBlankMode 4
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimPdschSlotBlankSsThresh -107
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimPdschSlotBlankStopThresh -111
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimPdschSlotPcBlankThrOffset 6
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimPdschSlotPcSinrThresh 13
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimPdschSlotPcThreshHigh -90
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimPdschSlotPcThreshLow -93
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimRS1DetectedThresh 2
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimRS1FarThresh 0
+set GNBDUFunction=1,NRCellDU=[^,]*$ rimRS2DetectedThresh 2
+set GNBDUFunction=1,NRCellDU=[^,]*$ sibType9 includeReferenceTimeInfo=false,siBroadcastStatus=0,siPeriodicity=64
+set GNBDUFunction=1,NRCellDU=[^,]*$ speedAdvMuThresh 100
+set GNBDUFunction=1,NRCellDU=[^,]*$ srPeriodicityRef GNBDUFunction=1,UeCC=1,SrPeriodicity=Default
+set GNBDUFunction=1,NRCellDU=[^,]*$ srsHoppingBandwidth 0
+set GNBDUFunction=1,NRCellDU=[^,]*$ ssbPowerBoostMMimoSleep 3
+set GNBDUFunction=1,NRCellDU=[^,]*$ ssbTimeShiftEnabled true
+set GNBDUFunction=1,NRCellDU=[^,]*$ ueBbProfileRef GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default
+set GNBDUFunction=1,NRSectorCarrier=[^,]*$ mMimoSleepTimeGroupRef GNBDUFunction=1,MassiveMimoSleep=1,MMimoSleepTimeGroup=1
+set GNBDUFunction=1,NRSectorCarrier=[^,]*$ massiveMimoSleepEnabled 1
+set GNBDUFunction=1,NRSectorCarrier=[^,]*,CommonBeamforming=1$ digitalTilt 50
+set GNBDUFunction=1,RadioBearerTable=1,SignalingRadioBearer=1$ tReassemblyDl 50
+set GNBDUFunction=1,RadioBearerTable=1,SignalingRadioBearer=1$ tReassemblyUl 50
+set GNBDUFunction=1,UeCC=1,CgSwitchCfg=[^,]*$ dlScgLowQualHyst 30
+set GNBDUFunction=1,UeCC=1,CgSwitchCfg=[^,]*$ dlScgLowQualThresh 0
+set GNBDUFunction=1,UeCC=1,PdcchReuseForPdsch=Default,PdcchReuseForPdschUeCfg=Base$ pdcchReuseForPdschEnabled true
+set GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default,DrbRlcUeCfg=Base$ dlMaxRetxThreshold 32
+set GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default,DrbRlcUeCfg=Base$ rlcSNLength 12
+set GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default,DrbRlcUeCfg=Base$ tPollRetransmitDl 80
+set GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default,DrbRlcUeCfg=Base$ tPollRetransmitUl 80
+set GNBDUFunction=1,UeCC=1,ResourceAllocTypeDl=Default,ResourceAllocTypeDlUeCfg=Base$ prefUeResourceAllocDlTypeFr1 2
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ bsrUeCfgRef GNBDUFunction=1,UeCC=1,Bsr=1,BsrUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ configuredGrantUeCfgRef GNBDUFunction=1,UeCC=1,ConfiguredGrant=1,ConfiguredGrantUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ dlMimoUeCfgRef GNBDUFunction=1,UeCC=1,DlMimo=1,DlMimoUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ harqUeCfgRef GNBDUFunction=1,UeCC=1,Harq=1,HarqUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ linkAdaptationUeCfgRef GNBDUFunction=1,UeCC=1,LinkAdaptation=1,LinkAdaptationUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ powerControlUeCfgRef GNBDUFunction=1,UeCC=1,PowerControl=1,PowerControlUeCfg=clpc
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ preschedulingUeCfgRef GNBDUFunction=1,UeCC=1,Prescheduling=1,PreschedulingUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ prototypeConfigUeCfgRef GNBDUFunction=1,UeCC=1,PrototypeConfig=1,PrototypeConfigUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ rimOffloadUeCfgRef GNBDUFunction=1,UeCC=1,RimOffload=1,RimOffloadUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ ulServiceDefinitionUeCfgRef GNBDUFunction=1,UeCC=1,UlServiceDefinition=1,UlServiceDefinitionUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=Base$ ulWfPortSwitchUeCfgRef GNBDUFunction=1,UeCC=1,UlWfPortSwitch=1,UlWfPortSwitchUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ configuredGrantUeCfgRef GNBDUFunction=1,UeCC=1,ConfiguredGrant=1,ConfiguredGrantUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ dlMimoUeCfgRef GNBDUFunction=1,UeCC=1,DlMimo=1,DlMimoUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ powerControlUeCfgRef GNBDUFunction=1,UeCC=1,PowerControl=1,PowerControlUeCfg=clpc
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ preschedulingUeCfgRef GNBDUFunction=1,UeCC=1,Prescheduling=1,PreschedulingUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ prototypeConfigUeCfgRef GNBDUFunction=1,UeCC=1,PrototypeConfig=1,PrototypeConfigUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ rimOffloadUeCfgRef GNBDUFunction=1,UeCC=1,RimOffload=1,RimOffloadUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ ueConfGroupList 
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ ueGroupList 66,77,99
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ ulServiceDefinitionUeCfgRef GNBDUFunction=1,UeCC=1,UlServiceDefinition=1,UlServiceDefinitionUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UeBb=1,UeBbProfile=Default,UeBbProfileUeCfg=MBB$ ulWfPortSwitchUeCfgRef GNBDUFunction=1,UeCC=1,UlWfPortSwitch=1,UlWfPortSwitchUeCfg=Base
+set GNBDUFunction=1,UeCC=1,UlServiceDefinition=1,UlServiceDefinitionUeCfg=VoNR,UlService=1$ ulPacketPredictionMode 1
+set GNBDUFunction=1,UeCC=1,UlServiceDefinition=1,UlServiceDefinitionUeCfg=VoNR,UlService=1$ ulService5qi 1
+set GNBDUFunction=1,UeCC=1,UlServiceDefinition=1,UlServiceDefinitionUeCfg=VoNR,UlService=1$ ulServicePacketInterval 20
+set GNBDUFunction=1,UeCC=1,UlServiceDefinition=1,UlServiceDefinitionUeCfg=VoNR,UlService=1$ ulServicePacketSize 75
+set GNBDUFunction=1,UeCC=1,UlWfPortSwitch=1,UlWfPortSwitchUeCfg=Base$ ulWfPuschStartFr1RsrpThresh -90
+set GNBDUFunction=1,UeCC=1,UlWfPortSwitch=1,UlWfPortSwitchUeCfg=Base$ ulWfSwitchFr1Mode 2
+set GNBDUFunction=1,UeCC=1,UlWfPortSwitch=1,UlWfPortSwitchUeCfg=Base$ ulWfSwitchFr1QualHyst 30
+set GNBDUFunction=1,UeCC=1,UlWfPortSwitch=1,UlWfPortSwitchUeCfg=Base$ ulWfSwitchFr1QualThresh 330
+
+gs-
+confbd-
 
 $date = `date +%y%m%d_%H%M`
 cvms Post_SA_$date
