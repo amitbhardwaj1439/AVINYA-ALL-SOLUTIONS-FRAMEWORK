@@ -161,6 +161,10 @@ class SiteData:
     key: str                       # normalised site id, e.g. HY9532
     requested: str                 # what the user typed
     hits: list[SheetHit] = field(default_factory=list)
+    # every input workbook, for a circle whose lookup tab is keyed on another id (MP_Vi G900_DT: VIL id)
+    workbooks: list = field(default_factory=list)
+    # kgets of the site's running nodes uploaded with the workbooks (kget.Kget; MP_Vi 5G layer addition: the FDD node)
+    kgets: list = field(default_factory=list)
     sources: dict[str, str] = field(default_factory=dict)
 
     # -- discovery ---------------------------------------------------------
@@ -297,6 +301,7 @@ def collect(site: str, inputs: list[Path],
 
     data = SiteData(key=canonical_site(ids) or site.upper(), requested=site)
     data.hits = hits
+    data.workbooks = workbooks
     return data, workbooks
 
 

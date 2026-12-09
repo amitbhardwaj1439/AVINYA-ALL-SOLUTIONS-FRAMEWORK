@@ -103,6 +103,9 @@ def write_workbook(template_path: Path, out_path: Path,
                     ws.column_dimensions[get_column_letter(ci)].width = max(widths[src] or 0, len(name) + 4)
             if src in data_styles:
                 styles[ci] = copy(data_styles[src])
+        # a layout with fewer columns than the template (Airtel layout): no stale template headers after the last one
+        for ci in range(len(columns) + 1, len(names) + 1):
+            ws.cell(row=HEADER_ROW, column=ci).value = None
 
         # Drop the template's sample data, keeping the header and everything
         # sheet-level (widths, freeze panes, tab colour).

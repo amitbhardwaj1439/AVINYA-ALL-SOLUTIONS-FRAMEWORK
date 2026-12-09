@@ -153,7 +153,27 @@ from tools.lte.circles.RJ.RJ_COMISSION_SCRIPT import (
     RJ_SiteBasic_ipv6_6631,
     RJ_SiteBasic_ipv6_6651,
     RJ_SiteBasic_ipv6_6655,
+    RJ_SiteBasic_ipv6_6631_NR_OAM,
+    RJ_SiteBasic_ipv6_6651_NR_OAM,
+    RJ_SiteBasic_ipv6_6655_NR_OAM,
+    RJ_SiteBasic_ipv6_6630_NR_OAM,
+    RJ_SiteBasic_ipv6_6353_NR_OAM,
+    RJ_SiteBasic_ipv6_6339_NR_OAM,
+    RJ_SiteBasic_ipv6_6303_NR_OAM,
 )
+
+
+def rj_oam_on_nr(row):
+    """RJ: OAM on the NR (ENDC anchor) address - Site_Basic OAM_IP / OAM_GW equal to Anchor_ENDC_IP / Anchor_ENDC_GW
+    (JPR800 RF, TDJP688 kget): the SiteBasic has no OAM VLAN, its OamAccessPoint is Router=LTEUP,InterfaceIPv6=NR"""
+    def addr(col):
+        v = str(row.get(col, "")).strip().split("/")[0]
+        try:
+            return ipaddress.ip_address(v)
+        except ValueError:
+            return None
+    oam, gw = addr("OAM_IP"), addr("OAM_GW")
+    return oam is not None and gw is not None and oam == addr("Anchor_ENDC_IP") and gw == addr("Anchor_ENDC_GW")
 
 from tools.lte.circles.AP.AP_INTEGRATION_SCRIPT import (
     AP_SA_cUCP5qiTable_XML,
@@ -355,6 +375,14 @@ from tools.lte.circles.MP_Vi.MP_Vi_INTEGRATION_SCRIPT import (
     MP_Vi_CGSWITCH_SCRIPT,
     MP_Vi_5G_LOCAL_LINK,
     MP_Vi_5G_ANCHOR_LOCAL_LINK,
+    MP_Vi_NR_GNSS_SYNC,
+    MP_Vi_IPV6_MIGRATION_HEAD,
+    MP_Vi_IPV6_MIGRATION_HEAD_DUAL,
+    MP_Vi_IPV6_MIGRATION_V4,
+    MP_Vi_IPV6_MIGRATION_PLANE,
+    MP_Vi_IPV6_MIGRATION_ROUTE,
+    MP_Vi_IPV6_MIGRATION_DUAL_STACK,
+    MP_Vi_IPV6_MIGRATION_OAM,
 )
 
 from tools.lte.circles.MP_Vi.MP_Vi_COMISSIONING_SCRIPT import (
@@ -738,7 +766,125 @@ def _mp_vi_ipv6(value, prefix, what, node):
     return with_prefix, addr
 
 
-def mp_vi_nr_scripts(base_path_url, current_time, site_basic_df, nr_cell_df, lte_nodes):
+# MP_Vi 5G layer addition (converter, user 2026-12-09): the site's running FDD node comes in the RF with its own rows,
+# Site_Basic Configuration_in_Node LTE_Existing. It gets the full commissioning and remote integration scripts, as
+# any node, and, in LTE_4G/IPV4_To_IPV6_Migration_Scripts,
+# the 00 IPv4 -> IPv6 migration (mp_vi_ipv6_migration) + the 04 ENDC anchor script with its side of the local link
+# (mp_vi_nr_scripts) - user 2026-12-09.
+MP_VI_EXISTING = "LTE_EXISTING"
+MP_VI_MIGRATION_DIR = "IPV4_To_IPV6_Migration_Scripts"
+MP_VI_PTP_GM_IPV6 = "2400:5200:a000:0:0:4:1a00:56"       # MP_Vi_SiteBasic_ipv6_6631 grandmaster
+MP_VI_SNMP_IPV6 = ("ENMFM", "2400:5200:a000:0:0:4:f00:2de")
+MP_VI_NTP_IPV6 = ("2400:5200:a000::4:f00:242", "2400:5200:a000::4:f00:241")
+
+
+def mp_vi_existing_rows(site_basic_df):
+    """Site_Basic rows of the LTE_Existing (running) nodes"""
+    if "Configuration_in_Node" not in site_basic_df:
+        return site_basic_df.iloc[0:0]
+    mask = site_basic_df["Configuration_in_Node"].astype(str).str.strip().str.upper() == MP_VI_EXISTING
+    existing = site_basic_df[mask].reset_index(drop=True)
+    if not existing.empty:
+        print(f"MP_Vi: running node(s) {sorted(existing['eNodeBName'].astype(str))} (LTE_Existing) - full scripts "
+              f"+ IPv4 -> IPv6 migration scripts")
+    return existing
+
+
+def mp_vi_migration_dir(base_path_url, node):
+    path = os.path.join(create_script_paths(base_path_url, node)["lte"], MP_VI_MIGRATION_DIR)
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+
+def _mp_vi_mme_ipv6(row):
+    """set lines for the IPv6 addresses of the MP MMEs (01 LTE_Config TermPointToMme blocks), under the TermPointToMme
+    names of the node's ENM (MP_VI_ENM_PROFILES 'mme'); a name the node does not have just fails the set"""
+    enm = (_site_value(row, "ENM") or "").upper().replace(" ", "")
+    names = next((v.get("mme", {}) for k, v in MP_VI_ENM_PROFILES.items() if k in enm), {})
+    lines = []
+    for m in re.finditer(r"crn ENodeBFunction=1,TermPointToMme=(\S+)\n(.*?)\nend", MP_Vi_TN_RN_GPS_MME_SCRIPT, flags=re.S):
+        for attr in ("ipv6Address1", "ipv6Address2"):
+            v = re.search(rf"^{attr} (\S+)", m.group(2), flags=re.M)
+            if v:
+                lines.append(f"set ENodeBFunction=1,TermPointToMme={names.get(m.group(1), m.group(1))}$ {attr} {v.group(1)}")
+    return "\n".join(lines) + "\n"
+
+
+def mp_vi_ipv6_migration(base_path_url, current_time, row):
+    """00 IPv4 -> IPv6 / dual-stack script of a running MP_Vi node (LTE_Existing row): IPv6 OAM / CP / UP from the RF
+    (OAM_* / LTE_S1_* / LTE_UP_*, the 5G order's 4G IPv6) on tnPortId, dual-stack SCTP, S1-U on IPv6, OAM moved last"""
+    node = str(row["eNodeBName"])
+    port = _site_value(row, "tnPortId")
+    if not port:
+        print(f"MP_Vi: {node} (LTE_Existing) has no tnPortId - no IPv6 migration script")
+        return
+    planes = (
+        # plane, Site_Basic columns, RouteTableIPv6Static id, routes (Dst id, dst, NextHop id), BFD on the next hop
+        ("LTE_CP", ("LTE_S1_vlan", "LTE_S1_IP", "LTE_S1_GW"), 3, (("LTE_CP", "::/0", 51),), True),
+        ("LTE_UP", ("LTE_UP_vlan", "LTE_UP_IP", "LTE_UP_GW"), 2,
+         (("LTE_UP", "::/0", 2), ("TWAMP", "2400:5200:a000:0:0:4:f00:0/123", 3)), True),
+        ("LTE_OM", ("OAM_vlan", "OAM_IP", "OAM_GW"), 1, (("LTE_OM", "::/0", 1),), False),
+    )
+    values, body = {}, ""
+    for plane, (vlan_col, ip_col, gw_col), table, routes, bfd in planes:
+        vlan, gw = _mp_vi_value(row, vlan_col), _mp_vi_value(row, gw_col)
+        ip, addr = _mp_vi_ipv6(_mp_vi_value(row, ip_col), 126, ip_col, node)
+        values.update({vlan_col: vlan, ip_col: ip, gw_col: gw})
+        try:
+            ok = ipaddress.ip_address(addr).version == 6 and ipaddress.ip_address(gw).version == 6 and vlan
+        except ValueError:
+            ok = False
+        if not ok:
+            print(f"MP_Vi: {node} {vlan_col} / {ip_col} / {gw_col} not an IPv6 plan - {plane} left out of the migration")
+            body += f"\n# {plane}: no IPv6 VLAN / address / gateway in Site_Basic - not migrated\n"
+            if plane == "LTE_OM":
+                values["no_oam"] = True
+            continue
+        route_text = "".join(MP_Vi_IPV6_MIGRATION_ROUTE.format(
+            plane=plane, table=table, dst_id=dst_id, dst=dst, hop=hop, gw=gw, bfd="bfdMonitoring true\n" if bfd else "")
+            for dst_id, dst, hop in routes)
+        body += MP_Vi_IPV6_MIGRATION_PLANE.format(plane=plane, ip=ip, vlan=vlan, port=port, table=table, routes=route_text)
+    v4 = vi_dual_stack_values(row, warn=False)
+    # dual stack only when the RF plans the IPv4 side (*_V4); without it the node goes IPv6-only - its IPv4 drops
+    # once it is cabled behind the gNB node (user 2026-12-09)
+    dual = bool(v4["LTE_S1_IP_V4"])
+    gm = _site_value(row, "PTP_GM_IP")
+    try:
+        gm = gm if ipaddress.ip_address(gm).version == 6 else MP_VI_PTP_GM_IPV6
+    except ValueError:
+        gm = MP_VI_PTP_GM_IPV6
+    head = MP_Vi_IPV6_MIGRATION_HEAD_DUAL if dual else MP_Vi_IPV6_MIGRATION_HEAD
+    text = head.format(
+        node=node, OAM_IP_ADDR=values["OAM_IP"].split("/")[0],
+        LTE_S1_IP_V4=v4["LTE_S1_IP_V4"], LTE_S1_GW_V4=v4["LTE_S1_GW_V4"],
+        LTE_UP_IP_V4=v4["LTE_UP_IP_V4"], LTE_UP_GW_V4=v4["LTE_UP_GW_V4"],
+        **{k: v for k, v in values.items() if k != "no_oam"})
+    text += body
+    if dual:
+        text += "".join(MP_Vi_IPV6_MIGRATION_V4.format(plane=p, ip=v4[f"{c}_IP_V4"], gw=v4[f"{c}_GW_V4"],
+                                                        vlan=values[f"{c}_vlan"])
+                        for p, c in (("LTE_CP", "LTE_S1"), ("LTE_UP", "LTE_UP")) if v4[f"{c}_IP_V4"])
+    sctp = ("Transport=1,Router=LTE_CP,InterfaceIPv6=LTE_CP,AddressIPv6=LTE_CP"
+            + (" Transport=1,Router=LTE_CP,InterfaceIPv4=LTE_CP,AddressIPv4=LTE_CP" if dual else ""))
+    text += MP_Vi_IPV6_MIGRATION_DUAL_STACK.format(PTP_GM=gm, MME=_mp_vi_mme_ipv6(row), SCTP=sctp,
+                                                   STACK="IPv6 + IPv4 (dual stack)" if dual else "IPv6 only")
+    if values.get("no_oam"):
+        text += "\n# OAM stays on IPv4: no IPv6 OAM plan in Site_Basic\n\ngs-\nconfb-\n"
+    else:
+        enm = (_site_value(row, "ENM") or "").upper().replace(" ", "")
+        prof = next((v for k, v in MP_VI_ENM_PROFILES.items() if k in enm), None)
+        snmp_id, snmp = (prof["snmpTargetV2CId"][1], prof["snmp"][1]) if prof else MP_VI_SNMP_IPV6
+        ntp = (prof["ntp1"][1], prof["ntp2"][1]) if prof else MP_VI_NTP_IPV6
+        text += MP_Vi_IPV6_MIGRATION_OAM.format(node=node, OAM_IP_ADDR=values["OAM_IP"].split("/")[0],
+                                                SNMP_ID=snmp_id, SNMP=snmp, NTP1=ntp[0], NTP2=ntp[1])
+    name = f"00_{node}_IPv4_to_IPv6_{'DualStack' if dual else 'IPv6_Only'}_{current_time}.txt"
+    with open(os.path.join(mp_vi_migration_dir(base_path_url, node), name), "w") as f:
+        f.write(text)
+    print(f"MP_Vi: {node} IPv4 -> IPv6 migration script, {'dual stack' if dual else 'IPv6 only'} (OAM {values['OAM_IP']})")
+
+
+def mp_vi_nr_scripts(base_path_url, current_time, site_basic_df, nr_cell_df, lte_nodes, existing_nodes=()):
     """MP_Vi 01 / 02 NR scripts per gNB node + 03 EN-DC anchor scripts (gNB node with LTE cells, other LTE nodes of
     the same Site ID with the local link)."""
     if nr_cell_df is None or nr_cell_df.empty:
@@ -764,17 +910,31 @@ def mp_vi_nr_scripts(base_path_url, current_time, site_basic_df, nr_cell_df, lte
         # the site's other LTE nodes = EN-DC anchors; the first is the cascaded FDD node of the local link
         site_id = _mp_vi_value(sb, "Site ID")
         anchors = []
+        pool = site_basic_df
         if site_id:
-            same = site_basic_df[(site_basic_df["Site ID"].astype(str).str.strip() == site_id)
-                                 & (site_basic_df["eNodeBName"] != node)]
+            same = pool[(pool["Site ID"].astype(str).str.strip() == site_id) & (pool["eNodeBName"] != node)]
             anchors = [r for _, r in same.iterrows() if _mp_vi_value(r, "eNodeBName")]
+        # the running FDD baseband the gNB is added next to, when it is no node of this RF (5G layer addition,
+        # converter: '5G RF Data' present BB), in the gNB row's Anchor columns: Anchor Gnb ID = anchor eNodeB name,
+        # Anchor_ENDC_IP = its S1-C (X2) IPv6, Anchor NR IP = its S1-U IPv6; its uplink port is not in the RF
+        named = _site_value(sb, "Anchor Gnb ID")
+        if named and named != node and named not in [str(a["eNodeBName"]) for a in anchors]:
+            anchors.append(pd.Series({"eNodeBName": named, "tnPortId": None,
+                                      "LTE_UP_IP": _site_value(sb, "Anchor NR IP"),
+                                      "LTE_S1_IP": _site_value(sb, "Anchor_ENDC_IP")}))
         local_link = "# no other LTE node with the same Site ID in Site_Basic - no local X2 / UP link to an FDD node\n"
         fdd = anchors[0] if anchors else None
         if fdd is not None:
             _, fdd_up = _mp_vi_ipv6(_mp_vi_value(fdd, "LTE_UP_IP"), 126, "LTE_UP_IP", fdd["eNodeBName"])
             _, fdd_cp = _mp_vi_ipv6(_mp_vi_value(fdd, "LTE_S1_IP"), 126, "LTE_S1_IP", fdd["eNodeBName"])
-            local_port = _mp_vi_value(sb, "Bridge_tnPortId") or MP_VI_LOCAL_PORT
-            local_link = MP_Vi_5G_LOCAL_LINK.format(LOCAL_PORT=local_port, FDD_LTE_UP_IP=fdd_up, FDD_LTE_CP_IP=fdd_cp)
+            # 'NA' (converter default) is no port
+            local_port = _site_value(sb, "Bridge_tnPortId") or MP_VI_LOCAL_PORT
+            if fdd_up and fdd_cp:
+                local_link = MP_Vi_5G_LOCAL_LINK.format(LOCAL_PORT=local_port, FDD_LTE_UP_IP=fdd_up, FDD_LTE_CP_IP=fdd_cp)
+            else:
+                local_link = (f"# {fdd['eNodeBName']} LTE_UP_IP / LTE_S1_IP unknown (Site_Basic Anchor NR IP / "
+                              "Anchor_ENDC_IP) - no local X2 / UP link\n")
+                print(f"MP_Vi 5G: {node} - anchor {fdd['eNodeBName']} has no LTE_UP_IP / LTE_S1_IP, no local link")
 
         du = cu = cg = ""
         for _, row in cells.iterrows():
@@ -794,12 +954,18 @@ def mp_vi_nr_scripts(base_path_url, current_time, site_basic_df, nr_cell_df, lte
             cu += MP_Vi_GNBCUCPFunction.format(**values) + "\n"
             cg += MP_Vi_CGSWITCH_SCRIPT.format(**values) + "\n"
 
+        text = MP_Vi_5G_Cell_creation_Sctp_Endpoint_Creation.format(
+            NR_PORT=nr_port, NR_vlan=nr_vlan, NR_IP=nr_ip, NR_GW=_mp_vi_value(sb, "NR_GW"),
+            NR_ENDC_vlan=x2_vlan, NR_ENDC_IP=x2_ip, NR_ENDC_GW=_mp_vi_value(sb, "NR_ENDC_GW"),
+            LOCAL_LINK=local_link, gNBId=gnb_id,
+            MP_Vi_GNBDUFunction=du, MP_Vi_GNBCUCPFunction=cu, MP_Vi_CGSWITCH_SCRIPT=cg)
+        if node not in lte_nodes:
+            # no 01 LTE_Config on this node, which is where the sync of a node with LTE cells is
+            text = MP_Vi_NR_GNSS_SYNC.format(FRU=_site_value(sb, "fieldReplaceableUnitId") or "BB-1",
+                                             tnPortId=_site_value(sb, "tnPortId") or nr_port) + text
+            print(f"MP_Vi 5G: {node} has no LTE cells - DscpPcpMap + GNSS sync in its 01 NR script")
         with open(os.path.join(nr_dir, f"01_{node}_5G_Cell_Creation_Sctp_Endpoint_Creation_{current_time}.txt"), "w") as f:
-            f.write(MP_Vi_5G_Cell_creation_Sctp_Endpoint_Creation.format(
-                NR_PORT=nr_port, NR_vlan=nr_vlan, NR_IP=nr_ip, NR_GW=_mp_vi_value(sb, "NR_GW"),
-                NR_ENDC_vlan=x2_vlan, NR_ENDC_IP=x2_ip, NR_ENDC_GW=_mp_vi_value(sb, "NR_ENDC_GW"),
-                LOCAL_LINK=local_link, gNBId=gnb_id,
-                MP_Vi_GNBDUFunction=du, MP_Vi_GNBCUCPFunction=cu, MP_Vi_CGSWITCH_SCRIPT=cg) + "\n")
+            f.write(text + "\n")
         with open(os.path.join(nr_dir, f"02_{node}_NR_GPL_LMS_{current_time}.txt"), "w") as f:
             f.write(MP_Vi_NR_GPL_LMS_SCRIPT + "\n")
 
@@ -809,12 +975,21 @@ def mp_vi_nr_scripts(base_path_url, current_time, site_basic_df, nr_cell_df, lte
             targets.append((node, ""))
         for i, a in enumerate(anchors):
             link = ""
-            if i == 0:
+            if i == 0 and local_link.startswith("#"):
+                link = "# no local X2 / UP link on the gNB side - none here either\n"
+            elif i == 0 and not _site_value(a, "tnPortId"):
+                link = (f"# {a['eNodeBName']} uplink port unknown (not in the RF) - local X2 / UP link of this side "
+                        "not configured\n")
+                print(f"MP_Vi 5G: {node} - anchor {a['eNodeBName']} has no tnPortId, its side of the local link left out")
+            elif i == 0:
                 link = MP_Vi_5G_ANCHOR_LOCAL_LINK.format(
-                    FDD_LOCAL_PORT=_mp_vi_value(a, "tnPortId"), NR_UP_IP=nr_ip_addr, NR_X2CP_IP=x2_ip_addr)
+                    FDD_LOCAL_PORT=_site_value(a, "tnPortId"), NR_UP_IP=nr_ip_addr, NR_X2CP_IP=x2_ip_addr)
             targets.append((a["eNodeBName"], link))
         for anchor_node, link in targets:
             folder = create_script_paths(base_path_url, anchor_node)["nr" if anchor_node == node else "lte"]
+            if str(anchor_node) in existing_nodes:
+                # running node: its anchor script (local link) goes with its IPv4 -> IPv6 migration
+                folder = mp_vi_migration_dir(base_path_url, anchor_node)
             name = f"03_{anchor_node}_Termpoint_GUtranFreqRelation_{current_time}.txt" if anchor_node == node else \
                 f"04_{anchor_node}_ENDC_Anchor_to_{node}_{current_time}.txt"
             with open(os.path.join(folder, name), "w") as f:
@@ -1246,6 +1421,29 @@ MP_VI_BRIDGES = [
 ]
 
 
+def _mp_vi_add_bridge_port(text, tn, port, fru, qos_ports, node):
+    """SiteBasic with TnPort + EthernetPort `port` (1G_FULL, mtu 9000) after the tnPortId's; None when the SiteBasic
+    has no TnPort `tn`"""
+    me = "ManagedElement=1"
+    if f"<tnPortId>{port}</tnPortId>" not in text:
+        m = re.search(rf"<tnPortId>{re.escape(tn)}</tnPortId>.*?</TnPort>", text, re.S)
+        if not m:
+            print(f"MP_Vi: {node} SiteBasic has no TnPort {tn} - no bridge")
+            return None
+        text = text[:m.end()] + (f'\n            <TnPort xmlns="urn:com:ericsson:ecim:ReqTnPort">\n              <tnPortId>{port}</tnPortId>'
+                                 '\n            </TnPort>') + text[m.end():]
+    if f"<ethernetPortId>{port}</ethernetPortId>" not in text:
+        m = re.search(rf"<ethernetPortId>{re.escape(tn)}</ethernetPortId>.*?</EthernetPort>", text, re.S)
+        text = text[:m.end()] + (
+            f'\n          <EthernetPort xmlns="urn:com:ericsson:ecim:RtnL2EthernetPort">\n            <ethernetPortId>{port}</ethernetPortId>'
+            f'\n            <administrativeState>UNLOCKED</administrativeState>\n            <admOperatingMode>1G_FULL</admOperatingMode>'
+            f'\n            <autoNegEnable>true</autoNegEnable>\n            <mtu>9000</mtu>'
+            f'\n            <encapsulation>{me},Equipment=1,FieldReplaceableUnit={fru},TnPort={port}</encapsulation>'
+            '\n          </EthernetPort>') + text[m.end():]
+        qos_ports.append(f"Transport=1,EthernetPort={port}")
+    return text
+
+
 def mp_vi_site_basic_bridge(commissioning_dir, lte_dir, row):
     """MP_Vi 01 SiteBasic: Bridge configuration from the RF Site_Basic, laid out as on the Vi MP gNB node NO01IDMP107838
     (kget 2026-11-21), which carries the cascaded FDD baseband's traffic on TN_IDL_C:
@@ -1279,24 +1477,10 @@ def mp_vi_site_basic_bridge(commissioning_dir, lte_dir, row):
         return (f'\n          <Bridge xmlns="urn:com:ericsson:ecim:RtnBridging">\n            <bridgeId>{bid}</bridgeId>'
                 + "".join(f'\n            <port>{me},Transport=1,VlanPort={p}</port>' for p in ports) + '\n          </Bridge>')
 
-    # bridge port: TnPort after the tnPortId's, EthernetPort after the tnPortId's
-    if f"<tnPortId>{bridge_port}</tnPortId>" not in text:
-        m = re.search(rf"<tnPortId>{re.escape(tn)}</tnPortId>.*?</TnPort>", text, re.S)
-        if not m:
-            print(f"MP_Vi: {row.get('eNodeBName')} SiteBasic has no TnPort {tn} - no bridge")
-            return []
-        text = text[:m.end()] + (f'\n            <TnPort xmlns="urn:com:ericsson:ecim:ReqTnPort">\n              <tnPortId>{bridge_port}</tnPortId>'
-                                 '\n            </TnPort>') + text[m.end():]
-    if f"<ethernetPortId>{bridge_port}</ethernetPortId>" not in text:
-        m = re.search(rf"<ethernetPortId>{re.escape(tn)}</ethernetPortId>.*?</EthernetPort>", text, re.S)
-        text = text[:m.end()] + (
-            f'\n          <EthernetPort xmlns="urn:com:ericsson:ecim:RtnL2EthernetPort">\n            <ethernetPortId>{bridge_port}</ethernetPortId>'
-            f'\n            <administrativeState>UNLOCKED</administrativeState>\n            <admOperatingMode>1G_FULL</admOperatingMode>'
-            f'\n            <autoNegEnable>true</autoNegEnable>\n            <mtu>9000</mtu>'
-            f'\n            <encapsulation>{me},Equipment=1,FieldReplaceableUnit={fru},TnPort={bridge_port}</encapsulation>'
-            '\n          </EthernetPort>') + text[m.end():]
-        qos_ports.append(f"Transport=1,EthernetPort={bridge_port}")
     made = []
+    text = _mp_vi_add_bridge_port(text, tn, bridge_port, fru, qos_ports, row.get("eNodeBName"))
+    if text is None:
+        return []
     for kind, col, own, name in MP_VI_BRIDGES:
         vlan = _site_value(row, col)
         if not vlan:
@@ -1326,13 +1510,79 @@ def mp_vi_site_basic_bridge(commissioning_dir, lte_dir, row):
         made.append(f"{name} ({vlan})")
     with open(path, "wb") as f:
         f.write(text.encode("utf-8"))
-    lte01 = _newest(lte_dir, "01_", "TN_RN_GPS_MME")
+    # QoS map: created by the LTE 01, or by the NR 01 of a gNB node without LTE cells (MP_Vi_NR_GNSS_SYNC)
+    lte01 = _newest(lte_dir, "01_", "TN_RN_GPS_MME") or _newest(os.path.join(os.path.dirname(lte_dir), "NR_5G"), "01_",
+                                                                "5G_Cell_Creation")
     if lte01 and qos_ports:
         with open(lte01, "a", encoding="utf-8") as f:
             f.write("\n####################### egressQosMarking of the bridge port / bridge VlanPorts (01 SiteBasic) #######################\n"
                     + "".join(f"lset {mo}$ egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1\n" for mo in qos_ports))
-    print(f"MP_Vi: {row.get('eNodeBName')} SiteBasic bridge port {bridge_port}" + (": " + ", ".join(made) if made else " (no Bridge_*_vlan in the RF - no bridge)"))
+    print(f"MP_Vi: {row.get('eNodeBName')} SiteBasic bridge port {bridge_port}"
+          + (": " + ", ".join(made) if made else " (no Bridge_*_vlan in the RF - no bridge)"))
     return made
+
+
+# LTE-CELL "No Of TRX" (user 2026-12-09), on the L900 cell of a GSM sector: 'G900-2,G1800-1' = 2 G900 Trx on the
+# sector's L900 SectorEquipmentFunction + 1 G1800 Trx on its L1800 one (the SEF each band's cell / SectorCarrier uses).
+# The count is per sector and decides how many Trx are made; an empty column keeps the circle's default Trx.
+# band -> (cell name key, frequencyBand, arfcnMin, arfcnMax of a circle without its own, LTE earfcndl range)
+GSM_TRX_BANDS = {"G900": ("_F8_", 8, 1, 124, (3450, 3799)), "G1800": ("_F3_", 3, 512, 885, (1200, 1949))}
+
+
+def parse_no_of_trx(value):
+    """LTE-CELL No Of TRX 'G900-2,G1800-1' -> {'G900': 2, 'G1800': 1} in the given order; None when empty or unreadable"""
+    text = str(value if value is not None else "").strip()
+    if not text or text.lower() in ("nan", "none"):
+        return None
+    counts = {}
+    short = re.fullmatch(r"(\d+)(?:\.0)?\s*(?:\+\s*(\d+))?", text)     # '2+2' = G900-2,G1800-2; '2' = G900-2 only
+    if short:
+        counts["G900"] = int(short.group(1))
+        if short.group(2):
+            counts["G1800"] = int(short.group(2))
+        return counts
+    for m in re.finditer(r"G\s*(900|1800)\s*[-:=x]?\s*(\d+)", text, re.I):
+        counts[f"G{m.group(1)}"] = int(m.group(2))
+    if not counts:
+        print(f"LTE-CELL No Of TRX '{text}' not read (expected e.g. G900-2,G1800-1) - default Trx used")
+    return counts or None
+
+
+def cell_gsm_band(cell_row):
+    """'G900' / 'G1800' for an L900 / L1800 cell (earfcndl, else _F8_ / _F3_ in the cell name), else None"""
+    try:
+        earfcn = int(float(cell_row.get("earfcndl")))
+        for band, (_, _, _, _, (low, high)) in GSM_TRX_BANDS.items():
+            if low <= earfcn <= high:
+                return band
+        return None
+    except (TypeError, ValueError):
+        cell = str(cell_row.get("eUtranCellFDDId", ""))
+        return next((band for band, spec in GSM_TRX_BANDS.items() if spec[0] in cell), None)
+
+
+def ngs_g1800_sef(node, cells, same_sector):
+    """SEF on `node` (the Abis BBU) of the sector's L1800 RRU when the L1800 cell is on the site's other BBU and the
+    RRU is shared to this node through NGS (cascaded radio: the same Radio_UnitId, else the same SEF, in this node's
+    Radio_HW) - the G1800 Trx of No Of TRX go on it. same_sector(cell id) tells the sector's cells; Radio_HW / all
+    LTE cells come with the frame (lte_df.attrs, set where the RF is read). None when there is no such RRU."""
+    hw, all_cells = cells.attrs.get("radio_hw"), cells.attrs.get("lte_all")
+    if hw is None or all_cells is None or not {"eNodeBName", "Radio_UnitId", "sectorEquipmentFunctionId"} <= set(hw):
+        return None
+    hw_node, hw_sef = hw["eNodeBName"].astype(str).str.strip(), hw["sectorEquipmentFunctionId"].astype(str).str.strip()
+    hw_unit = hw["Radio_UnitId"].astype(str).str.strip()
+    for _, c in all_cells[all_cells["eNodeBName"].astype(str).str.strip() != node].iterrows():
+        if cell_gsm_band(c) != "G1800" or not same_sector(str(c["eUtranCellFDDId"])):
+            continue
+        other, sef = str(c["eNodeBName"]).strip(), str(c["sectorEquipmentFunctionId"]).strip()
+        for unit in hw_unit[(hw_node == other) & (hw_sef == sef)]:
+            mine = hw_sef[(hw_node == node) & (hw_unit == unit)]
+            if mine.empty:
+                mine = hw_sef[(hw_node == node) & (hw_sef == sef)]
+            if not mine.empty:
+                print(f"{node}: G1800 Trx on SEF {mine.iloc[0]} - L1800 RRU {unit} of {other} shared by NGS")
+                return mine.iloc[0]
+    return None
 
 
 def rj_vi_gsm_amos(node, site_row, node_cells_df, gsm=None):
@@ -1360,12 +1610,35 @@ def rj_vi_gsm_amos(node, site_row, node_cells_df, gsm=None):
             continue
         name = _site_value(c, "GSM_Sector_Name")
         if name:
-            sectors.append((m.group(1), name, _site_value(c, "sectorEquipmentFunctionId") or f"S1{m.group(1)}"))
+            sectors.append((m.group(1), name, _site_value(c, "sectorEquipmentFunctionId") or f"S1{m.group(1)}",
+                            parse_no_of_trx(c.get("No Of TRX"))))
         else:
             print(f"{node}: {cell} has no GSM_Sector_Name - no GSM sector on it")
     if not sectors:
         print(f"{node}: ABIS_IP given but no L900 cell with a GSM_Sector_Name - no GSM part in the 02 Cell_Def")
         return ""
+    # L1800 SEF of each sector (cell F2n, L1800 earfcn, same sector digit n) for the G1800 Trx of No Of TRX
+    l1800_sef = {}
+    for _, c in node_cells_df.iterrows():
+        m = re.search(r"F\d(\d)$", str(c.get("eUtranCellFDDId", "")))
+        if m and cell_gsm_band(c) == "G1800":
+            l1800_sef.setdefault(m.group(1), _site_value(c, "sectorEquipmentFunctionId"))
+    trxs_of = {}        # sector -> [(Trx id, settings, SEF)]
+    for sector, name, sef, given in sectors:
+        if not given:
+            trxs_of[sector] = [(n, g["trx"], sef) for n in range(g["trx_per_sector"])]
+            continue
+        trxs = []
+        for band, count in given.items():
+            band_sef = sef if band == "G900" else (l1800_sef.get(sector) or ngs_g1800_sef(
+                node, node_cells_df, lambda other, s=sector: bool(re.search(rf"F\d{s}$", other))))
+            if not band_sef:
+                print(f"{node}: GSM sector {name} No Of TRX {band}-{count} but no {band.replace('G', 'L')} cell in sector {sector} - no {band} Trx")
+                continue
+            _, freq_band, arfcn_min, arfcn_max, _ = GSM_TRX_BANDS[band]
+            settings = g["trx"] if band == "G900" else dict(g["trx"], arfcnMin=arfcn_min, arfcnMax=arfcn_max, frequencyBand=freq_band)
+            trxs += [(len(trxs) + n, settings, band_sef) for n in range(count)]
+        trxs_of[sector] = trxs
     bsc = (_site_value(site_row, "BSC") or "").upper()
     broker = _site_value(site_row, "BSC_Broker_IP") or _site_value(site_row, "Broker_IP") or g["brokers"].get(bsc)
     if broker:
@@ -1377,23 +1650,23 @@ def rj_vi_gsm_amos(node, site_row, node_cells_df, gsm=None):
              "confbd+", "gs+", ""]
     lines += [f"set FeatureState={f} featureState 1" for f in g["features"]]
     lines += ["", "pr BtsFunction=1$", "if $nr_of_mos = 0", "crn BtsFunction=1", "end", "fi"]
-    for sector, name, sef in sectors:
+    for sector, name, sef, _ in sectors:
         lines += ["", f"crn BtsFunction=1,GsmSector={sector}", "end",
                   f"crn BtsFunction=1,GsmSector={sector},AbisIp=1", "administrativeState 0"]
         lines += [f"bscBrokerIpAddress {broker}"] if broker else []
         lines += [f"gsmSectorName {name}", "ipv4Address Transport=1,Router=GSM_ABIS,InterfaceIPv4=GSM_ABIS,AddressIPv4=GSM_ABIS"]
         lines += [f"{k} {v}" for k, v in g["abis_ip"].items()] + ["end"]
-        for trx in range(g["trx_per_sector"]):
+        for trx, trx_attrs, trx_sef in trxs_of[sector]:
             lines += [f"crn BtsFunction=1,GsmSector={sector},Trx={trx}", "administrativeState 0"]
-            lines += [f"{k} {v}" for k, v in g["trx"].items()]
-            lines += [f"sectorEquipmentFunctionRef NodeSupport=1,SectorEquipmentFunction={sef}", "end"]
+            lines += [f"{k} {v}" for k, v in trx_attrs.items()]
+            lines += [f"sectorEquipmentFunctionRef NodeSupport=1,SectorEquipmentFunction={trx_sef}", "end"]
     lines += [""]
     if not broker:
         lines += [f"# BSC {bsc or '?'}: broker IP unknown - set bscBrokerIpAddress on the AbisIp MOs, then deb them"]
-    for sector, _, _ in sectors:
+    for sector, _, _, _ in sectors:
         if broker:
             lines += [f"deb BtsFunction=1,GsmSector={sector},AbisIp=1$"]
-        lines += [f"deb BtsFunction=1,GsmSector={sector},Trx={trx}$" for trx in range(g["trx_per_sector"])]
+        lines += [f"deb BtsFunction=1,GsmSector={sector},Trx={trx}$" for trx, _, _ in trxs_of[sector]]
     return "\n".join(lines + ["", "gs-", "confbd-", ""])
 
 
@@ -1559,30 +1832,30 @@ def kk_lte_config_xml_gsm(node, site_row, node_cells_df, sef_branches=None):
     broker = plan["broker"]
     broker_tag = "bscBrokerIpv6Address" if ":" in broker else "bscBrokerIpAddress"
     abis_settings = "".join(f"<{k}>{v}</{k}>\n" for k, v in KK_GSM_ABIS_IP.items())
-    trx_settings = "".join(f"<{k}>{v}</{k}>\n" for k, v in KK_GSM_TRX.items())
     bts = "<BtsFunction>\n<btsFunctionId>1</btsFunctionId>\n"
     rpcs.append(rpc("GSM_BtsFunction", bts + "<userLabel>GSM</userLabel>\n</BtsFunction>\n"))
     # one RPC per GSM sector: with all AbisIp in one transaction the node checks the first ones against AbisIp not yet
     # complete and raises "Inconsistent Configuration ... ipv4Address" on them (HSN143-2: A and B, not C), cleared only by a restart
-    for sector, sef, branches in sectors:
+    for sector, _, _, trxs in sectors:
         body = (f'<GsmSector xc:operation="create">\n<gsmSectorId>{sector}</gsmSectorId>\n<userLabel>{sector}</userLabel>\n'
                  f"<AbisIp>\n<abisIpId>1</abisIpId>\n<administrativeState>LOCKED</administrativeState>\n"
                  f"{f'<{broker_tag}>{broker}</{broker_tag}>' + chr(10) if broker else ''}"
                  f"<gsmSectorName>{sector}</gsmSectorName>\n<{ip.lower()}Address>{address_ref}</{ip.lower()}Address>\n"
                  f"{abis_settings}</AbisIp>\n")
-        for trx in range(KK_GSM_TRX_PER_SECTOR):
-            body += (f"<Trx>\n<trxId>{trx}</trxId>\n<administrativeState>LOCKED</administrativeState>\n{trx_settings}"
-                     f"<rfBranchRxRef>{branches[0]}</rfBranchRxRef>\n<rfBranchRxRef>{branches[1]}</rfBranchRxRef>\n"
-                     f"<rfBranchTxRef>{branches[0] if trx < 2 else branches[1]}</rfBranchTxRef>\n"
-                     f"<sectorEquipmentFunctionRef>{me},NodeSupport=1,SectorEquipmentFunction={sef}</sectorEquipmentFunctionRef>\n"
+        for trx in trxs:
+            trx_settings = "".join(f"<{k}>{v}</{k}>\n" for k, v in trx["settings"].items())
+            body += (f"<Trx>\n<trxId>{trx['id']}</trxId>\n<administrativeState>LOCKED</administrativeState>\n{trx_settings}"
+                     f"<rfBranchRxRef>{trx['rx'][0]}</rfBranchRxRef>\n<rfBranchRxRef>{trx['rx'][1]}</rfBranchRxRef>\n"
+                     f"<rfBranchTxRef>{trx['tx']}</rfBranchTxRef>\n"
+                     f"<sectorEquipmentFunctionRef>{me},NodeSupport=1,SectorEquipmentFunction={trx['sef']}</sectorEquipmentFunctionRef>\n"
                      f"</Trx>\n")
         body += "</GsmSector>\n"
         rpcs.append(rpc(f"GSM_{sector}_create", bts + body + "</BtsFunction>\n"))
-    for sector, _, _ in sectors:
+    for sector, _, _, trxs in sectors:
         unlock = (f"<GsmSector>\n<gsmSectorId>{sector}</gsmSectorId>\n"
                   f"<AbisIp>\n<abisIpId>1</abisIpId>\n<administrativeState>UNLOCKED</administrativeState>\n</AbisIp>\n"
-                  + "".join(f"<Trx>\n<trxId>{trx}</trxId>\n<administrativeState>UNLOCKED</administrativeState>\n</Trx>\n"
-                            for trx in range(KK_GSM_TRX_PER_SECTOR))
+                  + "".join(f"<Trx>\n<trxId>{trx['id']}</trxId>\n<administrativeState>UNLOCKED</administrativeState>\n</Trx>\n"
+                            for trx in trxs)
                   + "</GsmSector>\n")
         rpcs.append(rpc(f"GSM_{sector}_unlock", bts + unlock + "</BtsFunction>\n"))
     return rpcs
@@ -1881,7 +2154,11 @@ def write_lte_config_xml(base_path_url, node, current_time, system, anchor=None,
 LTE_GPL_OVERWRITE = {"RJ": RJ_LTE_GPL_OVERWRITE}
 
 ANCHOR_TERMPOINT = {"AS": AS_Termpoint_GUtranFreqRelation_script, "NE": NE_Termpoint_GUtranFreqRelation_script,
-                    "RJ": RJ_Termpoint_GUtranFreqRelation}
+                    "RJ": RJ_Termpoint_GUtranFreqRelation,
+                    # Airtel circles completed as RJ / AS / NE / JK (user 2026-12-09): their own NR 03 Termpoint
+                    "DEL": DEL_Termpoint_GUtranFreqRelation_script, "HR": HR_Termpoint_GUtranFreqRelation,
+                    "TN": TN_Termpoint_GUtranFreqRelation, "CHN": CHN_Termpoint_GUtranFreqRelation,
+                    "AP": AP_Termpoint_GUtranFreqRelation, "UPW": UPW_Termpoint_GUtranFreqRelation_script}
 
 # RJ AIR SiteEquipment: the shared AIR template makes baseband RiPorts K/L/M only, but its RiLink uses the RF's RiPort_BB
 # (RJ-NLRJNT02-1: N / P, beyond the A-M of the 6651/6655 baseband section) -> the RiLink pointed to a missing RiPort and
@@ -1894,36 +2171,142 @@ RJ_AIR_5G_GENERATION_SCRIPT = re.sub(
     AIR_5G_GENERATION_SCRIPT, count=1, flags=re.S)
 
 
-def anchor_4g_only_amos(site_row, site_basic_xml, termpoint_script):
+# ENDC anchor MO names per circle. Default (RJ / AS / NE / HR / DEL / AP, HR-NLGNUR77 kget): Router=LTEUP,
+# InterfaceIPv6=NR, AddressIPv6=NR (4G only site) / X2, RouteTableIPv6Static=1,Dst=default. TN / CHN kgets
+# (TN-NLNGVLI5, CN-NLTOND42): Router=LTE_NR,InterfaceIPv6=NR with AddressIPv6=NR_S1U_OAM (OAM / gNB, primary) and
+# X2_ENDC (eNB X2, the X2_ENDC SctpEndpoint and upEndcX2IpAddressRef), RouteTableIPv6Static=2,Dst=ENM_SGW. The router
+# is the one holding the LTE UP interface of the node's SiteBasic (6655: LTE_NR / LTE_UP, 6630: LTEUP / <tn>_UP).
+ANCHOR_NAMES_DEFAULT = {"x2": "X2", "x2_4g_only": "NR", "nr": "NR", "table": "1", "dst": "default"}
+ANCHOR_NAMES = {c: {"x2": "X2_ENDC", "x2_4g_only": "X2_ENDC", "nr": "NR_S1U_OAM", "table": "2", "dst": "ENM_SGW"}
+                for c in ("TN", "CHN")}
+
+
+def site_basic_up_interface(site_basic_xml, router=None):
+    """(router, InterfaceIPv4 id, encapsulation) of the LTE UP interface of a SiteBasic: the first InterfaceIPv4
+    with an encapsulation whose id ends in UP (router given: only on that router), else None. Other Router children
+    (6655: DnsClient) may come before the interface."""
+    for m in re.finditer(r"<routerId>([^<]+)</routerId>(?:(?!</Router>).)*?<InterfaceIPv4[^>]*>\s*<interfaceIPv4Id>([^<]*UP)</interfaceIPv4Id>"
+                         r"((?:(?!</InterfaceIPv4>).)*?)</InterfaceIPv4>", site_basic_xml, re.S):
+        enc = re.search(r"<encapsulation>(?:ManagedElement=[^,]*,)?([^<]+)</encapsulation>", m.group(3))
+        if enc and (router is None or m.group(1) == router):
+            return m.group(1), m.group(2), enc.group(1)
+    return None
+
+
+def anchor_termpoint_names(script, circle, site_basic_xml, made_here=False):
+    """NR 03 Termpoint written with the RJ names (Router=LTEUP, AddressIPv6=X2 / NR, RouteTableIPv6Static=1,Dst=default,
+    InterfaceIPv4=TN_._UP) -> the circle's anchor names (ANCHOR_NAMES) on the router of the node's LTE UP interface.
+    What the SiteBasic already creates (6655: InterfaceIPv6=NR with X2_ENDC + NR_S1U_OAM, the ENM_SGW route) is not
+    created again, nor asked for (readinput of the X2 IP / next hop)."""
+    names = ANCHOR_NAMES.get(circle)
+    up = site_basic_up_interface(site_basic_xml)
+    if not names or not up:
+        return script
+    router, up_if = up[0], up[1]
+    out = script.replace("Router=LTEUP,", f"Router={router},")
+    out = re.sub(r"InterfaceIPv4=TN_\._UP", f"InterfaceIPv4={up_if}", out)
+    out = re.sub(r"AddressIPv6=X2\b", f"AddressIPv6={names['x2']}", out)
+    out = re.sub(r"AddressIPv6=NR\b", f"AddressIPv6={names['nr']}", out)
+    out = re.sub(r"RouteTableIPv6Static=1\b", f"RouteTableIPv6Static={names['table']}", out)
+    out = re.sub(r"Dst=default\b", f"Dst={names['dst']}", out)
+    nr_router = re.search(rf"<routerId>{re.escape(router)}</routerId>(?:(?!</Router>).)*?<InterfaceIPv6[^>]*>\s*<interfaceIPv6Id>NR</interfaceIPv6Id>",
+                          site_basic_xml, re.S)
+    if nr_router or made_here:     # made_here: the 4G only anchor has just created them
+        lines, kept, i = out.split("\n"), [], 0
+        # the 4G only anchor also made the X2_ENDC SctpEndpoint (a 6655 SiteBasic has none: the NR 03 keeps it)
+        made = re.compile(rf"crn Transport=1,(Router={re.escape(router)},(InterfaceIPv6=NR|RouteTableIPv6Static={names['table']})"
+                          + (r"|SctpEndpoint=X2_ENDC" if made_here else "") + r")\b")
+        while i < len(lines):
+            s = lines[i].strip()
+            if made.match(s):
+                while i < len(lines) and lines[i].strip() != "end":
+                    i += 1
+            elif not re.match(r"\$req(ipX2|hopadd)\s*=\s*readinput", s):
+                kept.append(lines[i])
+            i += 1
+        out = "\n".join(kept)
+    return out
+
+
+# 4G only anchor: SctpEndpoint / NextHop ids and route BFD per circle (default X2_ENDC / NextHop=1). DEL 4G only
+# nodes: SctpEndpoint=NR on AddressIPv6=NR (= sctpEndcX2Ref), RouteTableIPv6Static=1,Dst=default,NextHop=NR with
+# bfdMonitoring true
+ANCHOR_4G_ONLY_IDS = {"DEL": {"sctp": "NR", "next_hop": "NR", "bfd": True}}
+
+
+def drop_anchor_creates(script, router, table="1"):
+    """A circle's NR 03 Termpoint inside the 4G only anchor: without its creates of what the anchor has just made
+    (Router=<router>,InterfaceIPv6=NR / RouteTableIPv6Static=<table>, SctpEndpoint=X2_ENDC) and without the
+    readinput of their X2 IP / next hop"""
+    made = re.compile(rf"crn Transport=1,(Router={re.escape(router)},(InterfaceIPv6=NR|RouteTableIPv6Static={table})"
+                      r"|SctpEndpoint=X2_ENDC)\b")
+    lines, kept, i = script.split("\n"), [], 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if made.match(s):
+            while i < len(lines) and lines[i].strip() != "end":
+                i += 1
+        elif not re.match(r"\$req(ipX2|hopadd)\s*=\s*readinput", s):
+            kept.append(lines[i])
+        i += 1
+    return "\n".join(kept)
+
+
+def anchor_4g_only_amos(site_row, site_basic_xml, termpoint_script, circle=None):
     """AMOS of the ENDC anchor part of a 4G only site, as on the 2G/4G nodes of all three circles (RJ LJP608 / LOGT03,
     AS LDP052, NE LDM346 / LNOE10): Router=LTEUP,InterfaceIPv6=NR on the LTE UP interface's encapsulation,
     AddressIPv6=NR = Anchor_ENDC_IP (user 2026-11-02: AddressIPv6=X2 only on 4G+5G nodes, where NR is the gNB's),
     RouteTableIPv6Static=1,Dst=default via Anchor_ENDC_GW, SctpEndpoint=X2_ENDC, ENodeBFunction sctpEndcX2Ref /
     upEndcX2IpAddressRef / intraRanIpAddressRef, then the circle's NR 03 Termpoint script (GUtraNetwork,
     GUtranSyncSignalFrequency, GUtranFreqRelation) with its AddressIPv6=X2 refs on NR. Its ExternalGNodeBFunction /
-    TermPointToGNB / GUtranCellRelation need the gNBId - a 4G only site has none, the conversion leaves them out."""
+    TermPointToGNB / GUtranCellRelation need the gNBId - a 4G only site has none, the conversion leaves them out.
+    TN / CHN (ANCHOR_NAMES): router of the LTE UP interface (6655 LTE_NR), AddressIPv6=X2_ENDC,
+    RouteTableIPv6Static=2,Dst=ENM_SGW; on a 6655 SiteBasic that has them already only the X2_ENDC address is set."""
     ip, gw = (str(site_row.get(c, "")).strip() for c in ("Anchor_ENDC_IP", "Anchor_ENDC_GW"))
     if not ip or ip.lower() == "nan" or not gw or gw.lower() == "nan":
         return ""
-    enc = re.search(r"<routerId>LTEUP</routerId>\s*<InterfaceIPv4[^>]*>\s*<interfaceIPv4Id>[^<]*</interfaceIPv4Id>\s*"
-                    r"<encapsulation>(?:ManagedElement=[^,]*,)?([^<]+)</encapsulation>", site_basic_xml)
-    if not enc:
+    names = ANCHOR_NAMES.get(circle)
+    # other InterfaceIPv4 attributes may come before the encapsulation (DEL: arpTimeout, bfdStaticRoutes)
+    up = site_basic_up_interface(site_basic_xml, None if names else "LTEUP")
+    if not up:
         return ""
-    return "\n".join([
-        "crn Transport=1,Router=LTEUP,InterfaceIPv6=NR", f"encapsulation {enc.group(1)}", "mtu 1500", "end",
-        "crn Transport=1,Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR", f"address {ip}", "end",
-        "crn Transport=1,Router=LTEUP,RouteTableIPv6Static=1", "end",
-        "crn Transport=1,Router=LTEUP,RouteTableIPv6Static=1,Dst=default", "dst ::/0", "end",
-        "crn Transport=1,Router=LTEUP,RouteTableIPv6Static=1,Dst=default,NextHop=1", f"address {gw}", "adminDistance 1",
-        "end",
-        "crn Transport=1,SctpEndpoint=X2_ENDC", "dtlsSctpSecurityMode 0",
-        "localIpAddress Transport=1,Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR", "portNumber 36422",
+    router, enc = up[0], up[2]
+    names = names or ANCHOR_NAMES_DEFAULT
+    ids = ANCHOR_4G_ONLY_IDS.get(circle, {})
+    sctp, next_hop = ids.get("sctp", "X2_ENDC"), ids.get("next_hop", "1")
+    x2 = f"Router={router},InterfaceIPv6=NR,AddressIPv6={names['x2_4g_only']}"
+    table = f"Transport=1,Router={router},RouteTableIPv6Static={names['table']}"
+    # OAM on NR (rj_oam_on_nr / TN-CHN 6655): the SiteBasic already has InterfaceIPv6=NR and the ::/0 route
+    nr_in_site_basic = bool(re.search(rf"<routerId>{re.escape(router)}</routerId>(?:(?!</Router>).)*?<InterfaceIPv6[^>]*>\s*"
+                                      r"<interfaceIPv6Id>NR</interfaceIPv6Id>", site_basic_xml, re.S)) \
+        or (names is ANCHOR_NAMES_DEFAULT and "<interfaceIPv6Id>NR</interfaceIPv6Id>" in site_basic_xml)
+    if not nr_in_site_basic:
+        made = ["crn Transport=1," + x2.rsplit(",", 1)[0], f"encapsulation {enc}", "mtu 1500", "end",
+                "crn Transport=1," + x2, f"address {ip}", "end",
+                f"crn {table}", "end",
+                f"crn {table},Dst={names['dst']}", "dst ::/0", "end",
+                f"crn {table},Dst={names['dst']},NextHop={next_hop}", f"address {gw}", "adminDistance 1"]
+        made += ["bfdMonitoring true"] if ids.get("bfd") else []
+        made += ["end"]
+    else:
+        have = re.search(rf"<addressIPv6Id>{re.escape(names['x2_4g_only'])}</addressIPv6Id>\s*<address>([^<]*)</address>",
+                         site_basic_xml)
+        made = [] if names is ANCHOR_NAMES_DEFAULT else \
+            [f"set Transport=1,{x2} address {ip}"] if have else ["crn Transport=1," + x2, f"address {ip}", "primaryAddress false", "end"]
+    termpoint = re.sub(r"InterfaceIPv6=NR,AddressIPv6=X2\b", "InterfaceIPv6=NR,AddressIPv6=NR", termpoint_script) \
+        if circle not in ANCHOR_NAMES else anchor_termpoint_names(termpoint_script, circle, site_basic_xml, True)
+    if ids:
+        # the Termpoint's own creates of what the anchor made, and its X2_ENDC refs on the circle's SctpEndpoint
+        termpoint = drop_anchor_creates(termpoint, router, names["table"]).replace("SctpEndpoint=X2_ENDC", f"SctpEndpoint={sctp}")
+    return "\n".join(made + [
+        f"crn Transport=1,SctpEndpoint={sctp}", "dtlsSctpSecurityMode 0",
+        f"localIpAddress Transport=1,{x2}", "portNumber 36422",
         "sctpProfile SctpProfile=1", "end",
-        "set ENodeBFunction=1 sctpEndcX2Ref Transport=1,SctpEndpoint=X2_ENDC",
-        "set ENodeBFunction=1 upEndcX2IpAddressRef Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR",
-        "set ENodeBFunction=1 intraRanIpAddressRef Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=NR",
+        f"set ENodeBFunction=1 sctpEndcX2Ref Transport=1,SctpEndpoint={sctp}",
+        f"set ENodeBFunction=1 upEndcX2IpAddressRef {x2}",
+        f"set ENodeBFunction=1 intraRanIpAddressRef {x2}",
         "set ENodeBFunction=1 endcX2IpAddrViaS1Active true",
-        "", re.sub(r"InterfaceIPv6=NR,AddressIPv6=X2\b", "InterfaceIPv6=NR,AddressIPv6=NR", termpoint_script)])
+        "", termpoint])
 
 
 SITE_COLUMNS = ("Site ID", "Site Name")      # standard Airtel RF: Site ID; older RFs: Site Name
@@ -1993,7 +2376,7 @@ def write_circle_config_xmls(base_path_url, nodes, current_time, system, site_ba
             circle_site_basic_bridge(paths["commissioning"], row)
         anchor = None
         if not has_nr and row is not None and system in ANCHOR_TERMPOINT:
-            anchor = lambda sb, row=row: anchor_4g_only_amos(row, sb, ANCHOR_TERMPOINT[system])
+            anchor = lambda sb, row=row: anchor_4g_only_amos(row, sb, ANCHOR_TERMPOINT[system], system)
         elif not has_nr and row is not None and system == "JK":
             anchor = lambda sb, row=row: jk_anchor_4g_only_amos(row)
         cells = lte_df[lte_df["eNodeBName"] == node] if lte_df is not None else None
@@ -2105,16 +2488,32 @@ CIRCLE_ALARMS = {
            ("DG ON LOAD", "MAJOR"), ("DG FAILED TO START", "CRITICAL"), ("FIRE AND SMOKE", "MAJOR"),
            ("DG FUEL LEVEL LOW", "MAJOR")],                                        # JK FSRI347 / FVIJ781 kgets 301126
 }
+
+
+def circle_alarms(circle):
+    """[(alarmSlogan, perceivedSeverity)] of the circle's 2G/4G baseband AlarmPort 1-8; a circle with no kget of its
+    own (DEL / HR / TN / CHN / AP / UPW, user 2026-12-09: same logic, no kget needed) takes the KK set (KK_EXTERNAL_ALARMS)"""
+    if circle in CIRCLE_ALARMS:
+        return CIRCLE_ALARMS[circle]
+    words = {v: k for k, v in AMOS_SEVERITY.items()}
+    return [(slogan.upper(), words[sev]) for _, slogan, sev in KK_EXTERNAL_ALARMS]
+
+
 # band of the LTE cell -> (Trx prefix, frequencyBand, arfcnMin, arfcnMax, Trx count per GSM sector)
 CIRCLE_GSM_BANDS = {
     "RJ": {"_F8_": ("G900", 8, 1, 124, 2), "_F3_": ("G1800", 3, 662, 736, 1)},
     "AS": {"_F8_": ("G900", 8, 10, 84, 2)},
     "NE": {"_F8_": ("G900", 8, 18, 92, 2)},
     "JK": {"_F8_": ("G900", 8, 1, 100, 2)},             # JK 2G/4G kgets: Trx G900-1 / -2 on the L900 SEF, arfcn 1-100
+    # DEL 2G SSIS (S_2G_RN): G900 arfcn 51-80 on the L900 SEF, G1800 539-573 on the L1800 SEF; G1800 Trx only when
+    # LTE-CELL No Of TRX asks for them
+    "DEL": {"_F8_": ("G900", 8, 51, 80, 2)},
 }
+# arfcn range of a band a circle has no default Trx on (only made when No Of TRX asks): (frequencyBand, min, max)
+CIRCLE_GSM_EXTRA_ARFCN = {"DEL": {"_F3_": (3, 539, 573)}}
 # Trx without rfBranchRxRef / rfBranchTxRef (the radio's SEF branches are used): all JK 2G/4G kgets
 CIRCLE_GSM_NO_RF_BRANCH = {"JK"}
-CIRCLE_GSM_TX_ALTERNATE = {"RJ": True}
+CIRCLE_GSM_TX_ALTERNATE = {"RJ": True, "DEL": True}      # DEL 2G SSIS: G900-1 Tx RfBranch=1, G900-2 RfBranch=2
 # external alarms of these BBUs (user 2026-12-01, Downloads\External_alarm_6355_6303_6339.txt): (port, alarmSlogan,
 # perceivedSeverity) - replaces the circle's / KK's 8 ports on a node of that BB_Type
 BBU_ALARMS = {
@@ -2159,7 +2558,7 @@ def circle_external_alarm_rpc(node, fru, circle):
         f"<AlarmPort>\n<alarmPortId>{n}</alarmPortId>\n<administrativeState>UNLOCKED</administrativeState>\n"
         f"<alarmSlogan>{slogan}</alarmSlogan>\n<filterAlgorithm>NONE</filterAlgorithm>\n<filterTime>0</filterTime>\n"
         f"<normallyOpen>true</normallyOpen>\n<perceivedSeverity>{severity}</perceivedSeverity>\n</AlarmPort>\n"
-        for n, (slogan, severity) in enumerate(CIRCLE_ALARMS[circle], 1))
+        for n, (slogan, severity) in enumerate(circle_alarms(circle), 1))
     return KK_LTE_CONFIG_XML_RPC.format(mid="External_Alarm_para", node=node, body=(
         f"<Equipment>\n<equipmentId>1</equipmentId>\n<FieldReplaceableUnit>\n<fieldReplaceableUnitId>{fru}</fieldReplaceableUnitId>\n"
         f"{ports}</FieldReplaceableUnit>\n</Equipment>\n"))
@@ -2270,7 +2669,7 @@ def circle_commissioning_bridges(base_path_url, site_basic_df, radio_hw_df=None)
     (as KK), a multi-band radio shared by two nodes of the site isSharedWithExternalMe true in the SiteEquipment, and
     the bridging feature in the LTE 01 TN_RN_GPS_MME of a bridged node"""
     circle_site_equipment_shared(base_path_url, site_basic_df, radio_hw_df)
-    for node in site_basic_df["eNodeBName"].unique():
+    for node in site_basic_df["eNodeBName"].dropna().unique():      # a stray cell below the RF rows: no eNodeBName
         paths = create_script_paths(base_path_url, node)
         circle_site_basic_bridge(paths["commissioning"], site_basic_df[site_basic_df["eNodeBName"] == node].iloc[0])
         sb = _newest(paths["commissioning"], "01_", "SiteBasic")
@@ -2313,6 +2712,12 @@ def kk_sector_rf_branch_refs(node, node_cells_df, sef_branches, shared_only=Fals
         if needed > len(branches):
             print(f"{node}: {sef} has {len(branches)} RfBranches but its sectors need {needed} - no rfBranch refs written")
             continue
+        carriers = [c for sec in sectors.values() for c in dict.fromkeys(sec["carriers"])]
+        if len(carriers) != len(set(carriers)):
+            # one sectorCarrierId in two sectors (RF HR SNS251: _A and _L both 31 on S31) - it cannot take two branch sets
+            print(f"{node}: {sef} - the same sectorCarrierId in two sectors ({sorted(c for c in set(carriers) if carriers.count(c) > 1)}) "
+                  "- no rfBranch refs written, check LTE-CELL sectorCarrierId")
+            continue
         start = 0
         for _, sector in sorted(sectors.items()):
             refs = [re.sub(r"^ManagedElement=[^,]+", f"ManagedElement={node}", b) for b in branches[start:start + sector["antennas"]]]
@@ -2348,17 +2753,43 @@ def kk_gsm_plan(node, site_row, node_cells_df, sef_branches=None):
     # the L900 cells can keep an old site's name (MYE757 node run 2026-10-25), the GSM sector must not
     site = re.match(r"^[A-Z]+-(?:NL|L)?([A-Z0-9]+)-\d+$", node)
     me = f"ManagedElement={node}"
+
+    def sef_rx(sef):
+        # Rx on the first two RfBranches of the SEF, Tx on the 1st (Trx 0-1) / 2nd (Trx 2+) as in RfbranchRxTxRef_Settings
+        branches = [re.sub(r"^ManagedElement=[^,]+", me, b) for b in (sef_branches or {}).get(sef, [])][:2]
+        if len(branches) < 2:
+            aug = re.sub(r"\D", "", sef)
+            branches = [f"{me},Equipment=1,AntennaUnitGroup={aug},RfBranch={n}" for n in (1, 2)]
+        return branches
+
+    # L1800 SEF per sector letter, for the G1800 Trx of LTE-CELL No Of TRX
+    l1800_sef = {}
+    for _, row in node_cells_df.iterrows():
+        cell = str(row["eUtranCellFDDId"])
+        if cell_gsm_band(row) == "G1800" and len(cell.split("_")) > 2:
+            l1800_sef.setdefault(cell.split("_")[-1], str(row["sectorEquipmentFunctionId"]).strip())
     for _, row in node_cells_df.iterrows():
         cell = str(row["eUtranCellFDDId"])
         sef = str(row["sectorEquipmentFunctionId"]).strip()
         if "_F8_" in cell and len(cell.split("_")) > 2:
             name = site.group(1) + cell.split("_")[-1] if site else cell.split("_")[-2]
-            # Rx on the first two RfBranches of the SEF, Tx on the 1st (Trx 0-1) / 2nd (Trx 2+) as in RfbranchRxTxRef_Settings
-            branches = [re.sub(r"^ManagedElement=[^,]+", me, b) for b in (sef_branches or {}).get(sef, [])][:2]
-            if len(branches) < 2:
-                aug = re.sub(r"\D", "", sef)
-                branches = [f"{me},Equipment=1,AntennaUnitGroup={aug},RfBranch={n}" for n in (1, 2)]
-            plan["sectors"].append((name, sef, branches))
+            # LTE-CELL GSM_Sector_Name (as RJ_Vi) wins when the RF gives it
+            name = _site_value(row, "GSM_Sector_Name") or name
+            given = parse_no_of_trx(row.get("No Of TRX")) or {"G900": KK_GSM_TRX_PER_SECTOR}
+            trxs = []                       # Trx ids 0.. as on the KK nodes, G900 first
+            for band, count in given.items():
+                band_sef = sef if band == "G900" else (l1800_sef.get(cell.split("_")[-1]) or ngs_g1800_sef(
+                    node, node_cells_df, lambda other, letter=cell.split("_")[-1]: other.split("_")[-1] == letter))
+                if not band_sef:
+                    print(f"{node}: GSM sector {name} No Of TRX {band}-{count} but no {band.replace('G', 'L')} cell in its sector - no {band} Trx")
+                    continue
+                _, freq_band, arfcn_min, arfcn_max, _ = GSM_TRX_BANDS[band]
+                settings = KK_GSM_TRX if band == "G900" else dict(KK_GSM_TRX, arfcnMin=arfcn_min, arfcnMax=arfcn_max,
+                                                                   frequencyBand=freq_band)
+                branches = sef_rx(band_sef)
+                trxs += [{"id": len(trxs) + n, "sef": band_sef, "rx": branches, "tx": branches[0] if n < 2 else branches[1],
+                          "settings": settings} for n in range(count)]
+            plan["sectors"].append((name, sef, sef_rx(sef), trxs))
     if not plan["sectors"]:
         print(f"{node}: ABIS_IP given but no L900 (F8) cell - Abis transport only, no GsmSector / Trx")
         return plan
@@ -2442,21 +2873,20 @@ def kk_gsm_amos(plan):
     if plan["sectors"]:
         broker_attr = "bscBrokerIpv6Address" if ":" in plan["broker"] else "bscBrokerIpAddress"
         lines += ["", "pr BtsFunction=1$", "if $nr_of_mos = 0", "crn BtsFunction=1", "end", "fi", "set BtsFunction=1$ userLabel GSM"]
-        for sector, sef, branches in plan["sectors"]:
+        for sector, _, _, trxs in plan["sectors"]:
             lines += ["", f"crn BtsFunction=1,GsmSector={sector}", f"userLabel {sector}", "end",
                       f"crn BtsFunction=1,GsmSector={sector},AbisIp=1", "administrativeState 0", f"{broker_attr} {plan['broker']}",
                       f"gsmSectorName {sector}", f"{ip.lower()}Address Transport=1,Router=ABIS,Interface{ip}=ABIS,Address{ip}=ABIS"]
             lines += [f"{k} {v}" for k, v in KK_GSM_ABIS_IP.items()] + ["end"]
-            rx = " ".join(_amos_ref(b) for b in branches)
-            for trx in range(KK_GSM_TRX_PER_SECTOR):
-                lines += [f"crn BtsFunction=1,GsmSector={sector},Trx={trx}", "administrativeState 0"]
-                lines += [f"{k} {_AMOS_ENUM.get(v, v)}" for k, v in KK_GSM_TRX.items()]
-                lines += [f"rfBranchRxRef {rx}", f"rfBranchTxRef {_amos_ref(branches[0] if trx < 2 else branches[1])}",
-                          f"sectorEquipmentFunctionRef NodeSupport=1,SectorEquipmentFunction={sef}", "end"]
+            for trx in trxs:
+                lines += [f"crn BtsFunction=1,GsmSector={sector},Trx={trx['id']}", "administrativeState 0"]
+                lines += [f"{k} {_AMOS_ENUM.get(v, v)}" for k, v in trx["settings"].items()]
+                lines += [f"rfBranchRxRef {' '.join(_amos_ref(b) for b in trx['rx'])}", f"rfBranchTxRef {_amos_ref(trx['tx'])}",
+                          f"sectorEquipmentFunctionRef NodeSupport=1,SectorEquipmentFunction={trx['sef']}", "end"]
         lines += [""]
-        for sector, _, _ in plan["sectors"]:
+        for sector, _, _, trxs in plan["sectors"]:
             lines += [f"deb BtsFunction=1,GsmSector={sector},AbisIp=1$"]
-            lines += [f"deb BtsFunction=1,GsmSector={sector},Trx={trx}$" for trx in range(KK_GSM_TRX_PER_SECTOR)]
+            lines += [f"deb BtsFunction=1,GsmSector={sector},Trx={trx['id']}$" for trx in trxs]
     return "\n".join(lines + ["", "gs-", "confbd-", ""])
 
 
@@ -2512,14 +2942,31 @@ def circle_gsm_plan(node, row, cells, sef_branches, site_basic_text, circle):
         return None
     ip = m.group(1)
     me = f"ManagedElement={node}"
-    bands = CIRCLE_GSM_BANDS.get(circle, CIRCLE_GSM_BANDS["AS"])
+    # a circle with no kget of its own: G900 Trx over the whole P-GSM range 1-124 (as RJ), 2 Trx per sector
+    bands = CIRCLE_GSM_BANDS.get(circle, {"_F8_": ("G900", 8, 1, 124, 2)})
     sef_of = {}                                       # (sector name, band key) -> SEF
+    # LTE-CELL GSM_Sector_Name (as RJ_Vi): the GSM sector name of the L900 cell's sector, when the RF gives it -
+    # every band's Trx of that sector go under it
+    gsm_name = {}
+    for _, c in cells.iterrows():
+        parts = str(c["eUtranCellFDDId"]).split("_")
+        given = _site_value(c, "GSM_Sector_Name")
+        if given and "_F8_" in str(c["eUtranCellFDDId"]) and len(parts) > 2:
+            gsm_name.setdefault(parts[-2], given)
+    given_of = {}                                     # sector name -> LTE-CELL No Of TRX of its L900 cell
+    raw_of = {}                                       # sector name -> sector part of its cell ids (X46772A)
     for _, c in cells.iterrows():
         cell, sef = str(c["eUtranCellFDDId"]), str(c["sectorEquipmentFunctionId"]).strip()
         parts = cell.split("_")
-        for key in bands:
+        # the circle's bands, plus L1800 for a G1800 Trx asked in No Of TRX
+        for key in set(bands) | {spec[0] for spec in GSM_TRX_BANDS.values()}:
             if key in cell and len(parts) > 2:
-                sef_of.setdefault((parts[-2], key), sef)
+                sef_of.setdefault((gsm_name.get(parts[-2], parts[-2]), key), sef)
+        if "_F8_" in cell and len(parts) > 2:
+            given = parse_no_of_trx(c.get("No Of TRX"))
+            if given:
+                given_of.setdefault(gsm_name.get(parts[-2], parts[-2]), given)
+                raw_of.setdefault(gsm_name.get(parts[-2], parts[-2]), parts[-2])
     sectors = sorted({name for name, key in sef_of if key == "_F8_"})
     if not sectors:
         print(f"{node}: ABIS_IP given but no L900 (F8) cell - no GsmSector / Trx")
@@ -2535,7 +2982,23 @@ def circle_gsm_plan(node, row, cells, sef_branches, site_basic_text, circle):
             "bts_label": sectors[0][:-1], "sectors": []}
     for name in sectors:
         trxs = []
-        for key, (prefix, band, arfcn_min, arfcn_max, count) in bands.items():
+        sector_bands = bands
+        if name in given_of:
+            # No Of TRX: these bands with these counts; arfcn range of the circle's band, else the full band
+            sector_bands = {}
+            for gband, count in given_of[name].items():
+                key, freq_band, arfcn_min, arfcn_max, _ = GSM_TRX_BANDS[gband]
+                own = bands.get(key) or (None,) + CIRCLE_GSM_EXTRA_ARFCN.get(circle, {}).get(key, (freq_band, arfcn_min, arfcn_max))
+                sector_bands[key] = (gband, freq_band, own[2], own[3], count)
+                if not sef_of.get((name, key)) and gband == "G1800":
+                    # L1800 cell on the site's other BBU, its RRU shared to this node by NGS
+                    shared = ngs_g1800_sef(node, cells, lambda cell, raw=raw_of.get(name): len(cell.split("_")) > 2
+                                           and cell.split("_")[-2] == raw)
+                    if shared:
+                        sef_of[(name, key)] = shared
+                if not sef_of.get((name, key)):
+                    print(f"{node}: GSM sector {name} No Of TRX {gband}-{count} but no {gband.replace('G', 'L')} cell in its sector - no {gband} Trx")
+        for key, (prefix, band, arfcn_min, arfcn_max, count) in sector_bands.items():
             sef = sef_of.get((name, key))
             if not sef:
                 continue
@@ -2681,7 +3144,7 @@ def circle_lte_amos_extras(base_path_url, site_basic_df, lte_df, nr_cell_df, cir
         if lte02:
             # 02 Cell_Def (user 2026-11-13): ENDC anchor of a 4G only site (anchor_4g_only_amos with the NR 03 Termpoint
             # without its gNBId parts; the SSB relation is in 02 already), RfBranch refs, 2G/4G GSM part
-            anchor = anchor_4g_only_amos(row, site_basic_text, termpoint_without_gnb(ANCHOR_TERMPOINT[circle])) \
+            anchor = anchor_4g_only_amos(row, site_basic_text, termpoint_without_gnb(ANCHOR_TERMPOINT[circle]), circle) \
                 if node not in nr_nodes and circle in ANCHOR_TERMPOINT else ""
             if circle == "JK" and node not in nr_nodes:
                 anchor = jk_anchor_4g_only_amos(row)
@@ -2696,7 +3159,7 @@ def circle_lte_amos_extras(base_path_url, site_basic_df, lte_df, nr_cell_df, cir
                 bbu = bbu_alarms(_site_value(row, "BB_Type"))       # 6355 / 6303 / 6339: their own alarm set
                 file.write(external_alarm_amos(_site_value(row, "fieldReplaceableUnitId") or "1",
                                                [(n, slogan, AMOS_SEVERITY[sev]) for n, slogan, sev in bbu] if bbu else
-                                               [(n, slogan, AMOS_SEVERITY[sev]) for n, (slogan, sev) in enumerate(CIRCLE_ALARMS[circle], 1)],
+                                               [(n, slogan, AMOS_SEVERITY[sev]) for n, (slogan, sev) in enumerate(circle_alarms(circle), 1)],
                                                BBU_ALARM_SETTINGS_AMOS if bbu else "filterAlgorithm 0 filterTime 0 normallyOpen true"))
         if lte03:
             text = ""
@@ -2708,6 +3171,112 @@ def circle_lte_amos_extras(base_path_url, site_basic_df, lte_df, nr_cell_df, cir
             if text:
                 with open(lte03, "a") as file:
                     file.write(text)
+
+
+# Airtel circles completed as KK / NE / AS / RJ / JK (user 2026-12-09) with the same logic - no kget of their own:
+# Bridge / PIU in the 01 SiteBasic, ABIS / GSM Trx, external alarms, 4G only ENDC anchor, RfBranch refs, NGS
+AIRTEL_AMOS_CIRCLES = ("DEL", "HR", "TN", "CHN", "AP", "UPW")
+
+
+def unbridge_site_basic(commissioning_dir, row):
+    """01 SiteBasic of a template with Bridges built in (HR all, TN / CHN IPv4 6630): back to the plain layout - the
+    interfaces on the tnPortId VlanPort, the bridge port's VlanPorts / EthernetPort / TnPort and the Bridges removed - so
+    that circle_site_basic_bridge builds them from the RF as for the other circles (none without Bridge_tnPortId;
+    before this a template bridge with no Bridge_tnPortId gave TnPort 'nan')"""
+    path = _newest(commissioning_dir, "01_", "SiteBasic")
+    tn = _site_value(row, "tnPortId")
+    if not path or not tn:
+        return
+    with open(path, "rb") as f:
+        text = f.read().decode("utf-8", errors="replace")
+    bridges = list(re.finditer(r"[ \t]*<Bridge [^>]*>\s*<bridgeId>([^<]+)</bridgeId>(.*?)</Bridge>[ \t]*\r?\n?", text, re.S))
+    if not bridges:
+        return
+    eth_ports = set()
+    for m in bridges:
+        ports = re.findall(r"VlanPort=([^<]+)</port>", m.group(2))
+        own = next((p for p in ports if p.startswith(f"{tn}_")), None)
+        if own is None:
+            continue
+        text = re.sub(rf"(<encapsulation>(?:ManagedElement=[^,]*,)?Transport=1,)Bridge={re.escape(m.group(1))}(</encapsulation>)",
+                      rf"\g<1>VlanPort={own}\g<2>", text)
+        for other in (p for p in ports if p != own):
+            vm = re.search(rf"[ \t]*<VlanPort [^>]*>\s*<vlanPortId>{re.escape(other)}</vlanPortId>.*?</VlanPort>[ \t]*\r?\n?", text, re.S)
+            if vm:
+                eth = re.search(r"EthernetPort=([^<]+)</encapsulation>", vm.group(0))
+                if eth:
+                    eth_ports.add(eth.group(1))
+                text = text.replace(vm.group(0), "", 1)
+        text = text.replace(m.group(0), "", 1)
+    for eth in eth_ports - {tn}:
+        if re.search(rf"EthernetPort={re.escape(eth)}</encapsulation>", text):
+            continue        # still used
+        text = re.sub(rf"[ \t]*<EthernetPort [^>]*>\s*<ethernetPortId>{re.escape(eth)}</ethernetPortId>.*?</EthernetPort>[ \t]*\r?\n?", "", text, flags=re.S)
+        if not re.search(rf"TnPort={re.escape(eth)}</encapsulation>", text):
+            text = re.sub(rf"[ \t]*<TnPort [^>]*>\s*<tnPortId>{re.escape(eth)}</tnPortId>.*?</TnPort>[ \t]*\r?\n?", "", text, flags=re.S)
+    with open(path, "wb") as f:
+        f.write(text.encode("utf-8"))
+
+
+def airtel_amos_completion(base_path_url, site_basic_df, radio_hw_df, lte_df, nr_cell_df, circle):
+    """DEL / HR / TN / CHN / AP / UPW after their 01 SiteBasic / 02 SiteEquipment / LTE 01-03 are written: the RJ / AS / NE /
+    JK steps - Bridge / PIU from the RF (template bridges first taken out), multi-band radio shared by two nodes,
+    cascaded radio NodeGroupSyncMember, site userLabel, and circle_lte_amos_extras (RfBranch refs of shared radios,
+    4G only ENDC anchor with the circle's NR 03 Termpoint, on 2G/4G sites external alarms + GSM BtsFunction /
+    GsmSector / AbisIp / Trx)"""
+    for node in site_basic_df["eNodeBName"].dropna().unique():
+        unbridge_site_basic(create_script_paths(base_path_url, node)["commissioning"],
+                            site_basic_df[site_basic_df["eNodeBName"] == node].iloc[0])
+    circle_commissioning_bridges(base_path_url, site_basic_df, radio_hw_df)
+    cascaded_radio_sync(base_path_url, site_basic_df, radio_hw_df, lte_df, nr_cell_df)
+    ensure_site_userlabel(base_path_url, site_basic_df)
+    circle_lte_amos_extras(base_path_url, site_basic_df, lte_df, nr_cell_df, circle)
+    if circle in ANCHOR_NAMES:
+        # TN / CHN 4G+5G node: NR 03 Termpoint on the circle's anchor names (LTE_NR, X2_ENDC, ENM_SGW route)
+        for node in site_basic_df["eNodeBName"].dropna().astype(str).str.strip().unique():
+            paths = create_script_paths(base_path_url, node)
+            sb, tp = _newest(paths["commissioning"], "01_", "SiteBasic"), _newest(paths["nr"], "03_", "Termpoint")
+            if not (sb and tp):
+                continue
+            text = open(tp, encoding="utf-8", errors="replace").read()
+            new = anchor_termpoint_names(text, circle, open(sb, encoding="utf-8", errors="replace").read())
+            if new != text:
+                with open(tp, "w", encoding="utf-8") as f:
+                    f.write(new)
+
+
+def generic_radio_template(radio_type):
+    """SiteEquipment block of a Radio_Type no circle table names (user 2026-12-09: every RRU / AIR gets its block):
+    AIR -> AIR, else by the model family - Radio / RRU 2xxx and RRUS 0x / 1x 2T2R (2219), 4xxx and RRUS 3x / 7x 4T4R,
+    6xxx 6T6R (6626), 8xxx 8T8R (8863). None when nothing in the name says what it is."""
+    kind = _radio_kind(radio_type)
+    if not kind or kind in ("NAN", "NA", "NONE"):
+        return None
+    if "AIR" in kind:
+        return AIR_5G_GENERATION_SCRIPT
+    m = re.search(r"([2468])\d{3}", kind)
+    if m:
+        return {"2": RRU_2219_B0_B1_B3_2X2, "4": RRU_4412_4418_4427_4428_4471_4X4, "6": RRU_6626_6X6,
+                "8": RRU_8863_8X8}[m.group(1)]
+    m = re.search(r"RRUS?(\d)\d", kind)
+    if m:
+        return RRU_4412_4418_4427_4428_4471_4X4 if m.group(1) in "37" else RRU_2219_B0_B1_B3_2X2
+    return None
+
+
+def radio_template_match(templates, radio_type, normalize=True):
+    """[(key, template)] of a Radio_Type: the circle table's first key in it, else generic_radio_template (key = the
+    Radio_Type itself, so the caller's 'key in Radio_Type' test passes); [] with a warning when there is none"""
+    key = _radio_kind(radio_type) if normalize else str(radio_type)
+    for k, t in templates.items():
+        if k in key:
+            return [(k, t)]
+    t = generic_radio_template(radio_type)
+    if t is not None:
+        print(f"Radio_Type '{radio_type}' not in the circle's radio table - SiteEquipment block by its model family")
+        return [(key, t)]
+    print(f"Radio_Type '{radio_type}' unknown - no SiteEquipment block for this radio")
+    return []
 
 
 def ri_port_chain(ri_port_bb):
@@ -3051,7 +3620,7 @@ def nr_script_for_radio(script, variant):
 # the 06 XML)
 # circles whose scripts handle shared RRUs: SectorCarrier RfBranch (radio shared by sectors), cascade NodeGroupSyncMember
 # (DATA_1 / DATA_2 on two nodes), multi-band radio on two nodes (isSharedWithExternalMe)
-SHARING_CIRCLES = ("KK", "RJ", "NE", "AS", "JK")
+SHARING_CIRCLES = ("KK", "RJ", "NE", "AS", "JK") + AIRTEL_AMOS_CIRCLES
 VONR_CIRCLES = ("KK", "RJ", "AS", "NE", "JK")      # JK kgets: VoNR profiles active (2026-12-01)
 
 
@@ -3256,6 +3825,33 @@ def canonical_ipv6_cells(df: pd.DataFrame) -> pd.DataFrame:
     return df.map(fix)
 
 
+def drop_stray_site_rows(df: pd.DataFrame) -> pd.DataFrame:
+    """Site_Basic without rows that have no eNodeBName. A stray cell below the RF rows (RJ JPR800 RF: 'e' in OAM_GW
+    row 13) makes pandas read empty rows, so integer columns come as float: FieldReplaceableUnit=4.0, vlanId 3100.0,
+    and the bridge step then took the next VLAN (PIU on the Abis VLAN). Whole-number floats go back to int."""
+    if "eNodeBName" not in df:
+        return df
+    df = df[df["eNodeBName"].notna() & (df["eNodeBName"].astype(str).str.strip() != "")].copy()
+    for col in df.columns:
+        values = df[col].dropna()
+        if df[col].dtype.kind == "f" and not values.empty and (values % 1 == 0).all():
+            df[col] = df[col].map(lambda v: int(v) if pd.notna(v) else v).astype(object)
+    return df
+
+
+def check_site_oam_ip(df: pd.DataFrame) -> None:
+    """Every circle's commissioning splits Site_Basic OAM_IP as address/prefix; an empty one (MP_Vi 5G site not in
+    the ATOM report yet, IDMP109732) crashed with "'float' object has no attribute 'split'". ValueError naming the
+    nodes instead."""
+    if "OAM_IP" not in df:
+        return
+    bad = [str(r.get("eNodeBName")) for _, r in df.iterrows()
+           if pd.isna(r.get("OAM_IP")) or "/" not in str(r.get("OAM_IP"))]
+    if bad:
+        raise ValueError(f"Site_Basic OAM_IP is empty or has no prefix length (address/prefix) for {', '.join(bad)} "
+                         "- fill OAM_IP and OAM_GW for these nodes and run again")
+
+
 ####################################################################### MAKING THE COLUMNS VALIDATER #####################################################
 
 
@@ -3353,6 +3949,10 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
     except ValueError as ve:
         raise ScriptGenerationError(str(ve))
+
+    # MP_Vi running nodes (LTE_Existing, converter with a kget): every script as any node, plus the IPv4 -> IPv6
+    # migration (MNIT2 a232f32)
+    mp_vi_existing_df = mp_vi_existing_rows(site_basic_df) if circle == "MP_Vi" else site_basic_df.iloc[0:0]
 
     # -----------------------------------------------------------------------------------------------------------------------------------------------------------
     # -        -                    -          - ----------------------- defining the output path -------------------- -           -                 -
@@ -3555,6 +4155,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 bbu_scritps_template = {
                     "6651" : KK_SITE_BASIC_SCRIPT_6651,
                     "6655" : KK_SITE_BASIC_SCRIPT_6655,
@@ -3571,9 +4173,9 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             LTE_UP_IP=row["LTE_UP_IP"],
                             NR_ENDC_IP=row["NR_ENDC_IP"],
@@ -3634,19 +4236,19 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             )
 
             site_equipment_script_text = KK_SITE_EQUIPMENT_SCRIPT.format(
-                fieldReplaceableUnitId=site_basic_df_N["fieldReplaceableUnitId"].values[0],
+                fieldReplaceableUnitId=_xml_value(site_basic_df_N["fieldReplaceableUnitId"].values[0]),
                 Phy_SiteID_Userlabel=site_basic_df_N["Phy_SiteID_Userlabel"].values[0],
             )
 
             for idx, row in site_specific_rru_df.iterrows():
                 radio_type = row.get("Radio_Type", "")
 
-                for prefix, template in radio_templates.items():
+                for prefix, template in radio_template_match(radio_templates, radio_type, normalize=False):
                     if prefix in radio_type:
                         site_equipment_text += template.format(
                             eNodeBName=row.get("eNodeBName", ""),
                             Radio_UnitId=row.get("Radio_UnitId", ""),
-                            fieldReplaceableUnitId=site_basic_df_N["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(site_basic_df_N["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row.get("RiPort_BB", ""),
                             RiPort_Radio=row.get("RiPort_Radio", ""),
                             sectorEquipmentFunctionId=row.get("sectorEquipmentFunctionId", ""),
@@ -3822,6 +4424,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in sitebasic_df_node.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 oam_ip_type = ip_type(str(row.get("OAM_IP", "")).split("/")[0].strip())
 
                 # IP-specific templates take precedence (BBU 6630 + IPv4, BBU 6655 + IPv6)
@@ -3859,7 +4463,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
                             Bridge_tnPortId=row["Bridge_tnPortId"],
                             ABIS_vlan=site_vlan(row["ABIS_vlan"]),
@@ -3885,7 +4489,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             
             sitebasic_df_node.rename(columns={"Phy SiteID/Userlabel": "Phy_SiteID_Userlabel"}, inplace=True)
             site_equipment_script_text = TN_SITEEQUIPMENT_SCRIPT.format(
-                fieldReplaceableUnitId=sitebasic_df_node["fieldReplaceableUnitId"].values[0],
+                fieldReplaceableUnitId=_xml_value(sitebasic_df_node["fieldReplaceableUnitId"].values[0]),
                 Phy_SiteID_Userlabel=sitebasic_df_node["Phy_SiteID_Userlabel"].values[0],
             )
             
@@ -3907,12 +4511,12 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             
             site_equipment_text = ""
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df_node["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df_node["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -4063,6 +4667,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in sitebasic_df_node.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 oam_ip_type = ip_type(str(row.get("OAM_IP", "")).split("/")[0].strip())
 
                 # IP-specific templates take precedence (BBU 6630 + IPv4, BBU 6655 + IPv6)
@@ -4100,7 +4706,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
                             Bridge_tnPortId=row["Bridge_tnPortId"],
                             ABIS_vlan=site_vlan(row["ABIS_vlan"]),
@@ -4126,7 +4732,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             
             sitebasic_df_node.rename(columns={"Phy SiteID/Userlabel": "Phy_SiteID_Userlabel"}, inplace=True)
             site_equipment_script_text = CHN_SITEEQUIPMENT_SCRIPT.format(
-                fieldReplaceableUnitId=sitebasic_df_node["fieldReplaceableUnitId"].values[0],
+                fieldReplaceableUnitId=_xml_value(sitebasic_df_node["fieldReplaceableUnitId"].values[0]),
                 Phy_SiteID_Userlabel=sitebasic_df_node["Phy_SiteID_Userlabel"].values[0],
             )
             
@@ -4147,12 +4753,12 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             }
             site_equipment_text = ""
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df_node["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df_node["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -4330,6 +4936,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             # sitebasic_df.replace('NA', '',inplace=True)
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 oam_ip, subnet = (row.get("OAM_IP", "UnknownOAMID").split("/")[0],row.get("OAM_IP", "UnknownOAMID").split("/")[1])
                 abis_ip = row.get("ABIS_IP", "NA")
                 print(abis_ip)
@@ -4360,15 +4968,15 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                     if bbu_prefix in bbu_type:
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                         )
@@ -4433,7 +5041,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
@@ -4459,13 +5067,13 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in site_specific_rru_df.iterrows():
                 print(row['Radio_Type'])
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         print(rru)
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -4647,6 +5255,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             # sitebasic_df.replace('NA', '',inplace=True)
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 oam_ip, subnet = (row.get("OAM_IP", "UnknownOAMID").split("/")[0],row.get("OAM_IP", "UnknownOAMID").split("/")[1])
                 abis_ip = row.get("ABIS_IP", "NA")
                 print(abis_ip)
@@ -4671,7 +5281,22 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                     "6339": RJ_SiteBasic_ipv6_6339,
                     "6303": RJ_SiteBasic_ipv6_6303,
                 }
-                bbu_script_mapping = (bbu_script_mapping_ipv4 if oam_ip_type == "IPv4" else bbu_script_mapping_ipv6)
+                bbu_script_mapping_nr_oam = {
+                    "6651": RJ_SiteBasic_ipv6_6651_NR_OAM,
+                    "6655": RJ_SiteBasic_ipv6_6655_NR_OAM,
+                    "6631": RJ_SiteBasic_ipv6_6631_NR_OAM,
+                    "6630": RJ_SiteBasic_ipv6_6630_NR_OAM,
+                    "6353": RJ_SiteBasic_ipv6_6353_NR_OAM,
+                    "6339": RJ_SiteBasic_ipv6_6339_NR_OAM,
+                    "6303": RJ_SiteBasic_ipv6_6303_NR_OAM,
+                }
+                if oam_ip_type == "IPv4":
+                    bbu_script_mapping = bbu_script_mapping_ipv4
+                elif rj_oam_on_nr(row):
+                    print(f"{node}: OAM_IP / OAM_GW = Anchor_ENDC_IP / _GW - SiteBasic with OAM on InterfaceIPv6=NR")
+                    bbu_script_mapping = bbu_script_mapping_nr_oam
+                else:
+                    bbu_script_mapping = bbu_script_mapping_ipv6
 
                 for bbu_prefix, template in bbu_script_mapping.items():
                     if bbu_prefix in bbu_type:
@@ -4679,15 +5304,15 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                         )
@@ -4752,7 +5377,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
@@ -4778,13 +5403,13 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in site_specific_rru_df.iterrows():
                 print(row['Radio_Type'])
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         print(rru)
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -4977,6 +5602,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             # sitebasic_df.replace('NA', '',inplace=True)
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 oam_ip, subnet = (row.get("OAM_IP", "UnknownOAMID").split("/")[0],row.get("OAM_IP", "UnknownOAMID").split("/")[1])
                 abis_ip = row.get("ABIS_IP", "NA")
                 print(abis_ip)
@@ -5011,15 +5638,15 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                         )
@@ -5084,7 +5711,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
@@ -5110,13 +5737,13 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in site_specific_rru_df.iterrows():
                 print(row['Radio_Type'])
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         print(rru)
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -5323,6 +5950,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 
                 oam_ip, subnet = row.get("OAM_IP", "UnknownOAMID").split("/")[0],row.get("OAM_IP", "UnknownOAMID").split("/")[1]
                 
@@ -5359,15 +5988,15 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                         )
@@ -5446,18 +6075,18 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
 
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -5656,6 +6285,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 
                 oam_ip, subnet = row.get("OAM_IP", "UnknownOAMID").split("/")[0],row.get("OAM_IP", "UnknownOAMID").split("/")[1]
                 
@@ -5693,15 +6324,15 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                         )
@@ -5780,18 +6411,18 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
 
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -5833,7 +6464,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         eNBId=row["eNBId"],
                         Phy_SiteID_Userlabel=row["Phy SiteID/Userlabel"],
                         tnPortId=row["tnPortId"],
-                        fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                        fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                     )
                     script_path = os.path.join(
                         node_dir, f"01_{node_name}_TN_RN_GPS_MME_{current_time}.txt"
@@ -5847,7 +6478,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         Phy_SiteID_Userlabel=row["Phy SiteID/Userlabel"],
                         eNBId=row["eNBId"],
                         tnPortId=row["tnPortId"],
-                        fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                        fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                     )
                     script_path = os.path.join(
                         node_dir, f"01_{node_name}_TN_RN_GPS_MME_{current_time}.txt"
@@ -5985,6 +6616,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 
                 oam_ip, subnet = row.get("OAM_IP", "UnknownOAMID").split("/")[0],row.get("OAM_IP", "UnknownOAMID").split("/")[1]
                 
@@ -6021,21 +6654,21 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                             # ABIS_* are not in every SiteBasic template; str.format ignores
                             # extras, so passing them keeps the 6631 IPv6 variant working
                             # without touching the other twelve.
-                            ABIS_vlan=row["ABIS_vlan"],
+                            ABIS_vlan=_xml_value(row["ABIS_vlan"]),
                             ABIS_IP=row["ABIS_IP"],
                             ABIS_GW=row["ABIS_GW"],
                         )
@@ -6121,18 +6754,18 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
 
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -6184,7 +6817,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         eNBId=row["eNBId"],
                         Phy_SiteID_Userlabel=row["Phy SiteID/Userlabel"],
                         tnPortId=row["tnPortId"],
-                        fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                        fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                         CP_IP_IPV4=row["LTE_S1_IP_V4"],
                         CP_GW_IPV4=row["LTE_S1_GW_V4"],
                         UP_IP_IPV4=row["LTE_UP_IP_V4"],
@@ -6203,7 +6836,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         Phy_SiteID_Userlabel=row["Phy SiteID/Userlabel"],
                         eNBId=row["eNBId"],
                         tnPortId=row["tnPortId"],
-                        fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                        fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                         CP_IP_IPV4=row["LTE_S1_IP_V4"],
                         CP_GW_IPV4=row["LTE_S1_GW_V4"],
                         UP_IP_IPV4=row["LTE_UP_IP_V4"],
@@ -6386,21 +7019,21 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                             # ABIS_* are not in every SiteBasic template; str.format ignores
                             # extras, so passing them keeps the 6631 IPv6 variant working
                             # without touching the other twelve.
-                            ABIS_vlan=row["ABIS_vlan"],
+                            ABIS_vlan=_xml_value(row["ABIS_vlan"]),
                             ABIS_IP=row["ABIS_IP"],
                             ABIS_GW=row["ABIS_GW"],
                             # IPv4 side of the dual-stack CP/UP (only the 6631 IPv6 template has these placeholders)
@@ -6490,18 +7123,18 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
 
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -6589,8 +7222,12 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
         ############################################################################### 5G Cell Scripts ##########################################################################
         # ---------------------------------------------------------------------------------------------------
         # MP Vi 5G: gNB on the NO01<site> node, EN-DC anchors = the site's LTE nodes (mp_vi_nr_scripts)
+        # running FDD node of a 5G layer addition (LTE_Existing): IPv4 -> IPv6 / dual stack, then the 04 anchor below
+        for _, existing_row in mp_vi_existing_df.iterrows():
+            mp_vi_ipv6_migration(base_path_url, current_time, existing_row)
         mp_vi_nr_scripts(base_path_url, current_time, site_basic_df, nr_cell_df,
-                         set(cell_mapped_node) if isinstance(cell_mapped_node, dict) else set())
+                         set(cell_mapped_node) if isinstance(cell_mapped_node, dict) else set(),
+                         existing_nodes=set(mp_vi_existing_df["eNodeBName"].astype(str)))
         # .......................................................................... NRCELL CONFIGRATION FOR CELL CREATION IN 5G ................................................
         ########################################## DEL Commissioning Scripts Generation Logic ###############################################################
         for node in site_basic_df["eNodeBName"].unique():
@@ -6672,7 +7309,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
                             # VLAN ids as integers: a site mix in one RF (gNB rows without ABIS / CP / UP) makes pandas
                             # read the column as float - <vlanId>947.0</vlanId> is rejected by the node
@@ -6790,18 +7427,18 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
 
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -6919,7 +7556,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                     if bbu_prefix in bbu_type:
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
                             OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
@@ -6987,19 +7624,19 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
 
             site_equipment_text = ""
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -7209,6 +7846,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 
                 oam_ip, subnet = row.get("OAM_IP", "UnknownOAMID").split("/")[0],row.get("OAM_IP", "UnknownOAMID").split("/")[1]
                 
@@ -7245,15 +7884,15 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                         )
@@ -7332,18 +7971,18 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
 
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -7517,6 +8156,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
             # sitebasic_df.replace('NA', '',inplace=True)
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 oam_ip, subnet = (row.get("OAM_IP", "UnknownOAMID").split("/")[0],row.get("OAM_IP", "UnknownOAMID").split("/")[1])
                 abis_ip = row.get("ABIS_IP", "NA")
                 print(abis_ip)
@@ -7562,7 +8203,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
 								fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
                             Bridge_tnPortId=row["Bridge_tnPortId"],
                             OAM_vlan=hr_vlan(row["OAM_vlan"]),
@@ -7647,7 +8288,7 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
@@ -7673,13 +8314,13 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in site_specific_rru_df.iterrows():
                 print(row['Radio_Type'])
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         print(rru)
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -7878,14 +8519,14 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
             bb_fru = sitebasic_df["fieldReplaceableUnitId"].values[0]
             r503 = "R503" in str(sitebasic_df["BB_Type"].values[0]).upper()
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         # 5216+R503: a radio on a numbered port is on the R503 (FBHR781: RiLink R503 RiPort 4..15)
                         on_r503 = r503 and str(_xml_value(row["RiPort_BB"])).strip().isdigit()
@@ -8089,6 +8730,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
 
             for idx, row in sitebasic_df.iterrows():
                 bbu_type = row.get("BB_Type", "UnknownType")
+                # BB_Type read as a number (6303) when every row holds a bare number: "6303" in 6303 raised TypeError
+                bbu_type = "" if pd.isna(bbu_type) else str(bbu_type)
                 
                 oam_ip, subnet = row.get("OAM_IP", "UnknownOAMID").split("/")[0],row.get("OAM_IP", "UnknownOAMID").split("/")[1]
                 
@@ -8125,15 +8768,15 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                         formatted_text = template.format(
                             eNodeBName=row["eNodeBName"],
                             fingerprint=fingerprint,
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             tnPortId=row["tnPortId"],
-                            OAM_vlan=row["OAM_vlan"],
+                            OAM_vlan=_xml_value(row["OAM_vlan"]),
                             OAM_IP=row["OAM_IP"],
                             OAM_GW=row["OAM_GW"],
-                            LTE_S1_vlan=row["LTE_S1_vlan"],
+                            LTE_S1_vlan=_xml_value(row["LTE_S1_vlan"]),
                             LTE_S1_IP=row["LTE_S1_IP"],
                             LTE_S1_GW=row["LTE_S1_GW"],
-                            LTE_UP_vlan=row["LTE_UP_vlan"],
+                            LTE_UP_vlan=_xml_value(row["LTE_UP_vlan"]),
                             LTE_UP_IP=row["LTE_UP_IP"],
                             LTE_UP_GW=row["LTE_UP_GW"],
                         )
@@ -8212,18 +8855,18 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
                 for bbu_prefix, template in bbu_mapped_script.items():
                     if bbu_prefix in str(row["BB_Type"]):
                         site_equipment_script_text += template.format(
-                            fieldReplaceableUnitId=row["fieldReplaceableUnitId"],
+                            fieldReplaceableUnitId=_xml_value(row["fieldReplaceableUnitId"]),
                             Phy_SiteID_Userlabel=row["Phy_SiteID_Userlabel"],
                         )
                         break
 
             for idx, row in site_specific_rru_df.iterrows():
-                for rru, rru_template in rru_type.items():
+                for rru, rru_template in radio_template_match(rru_type, row["Radio_Type"]):
                     if rru in str(row["Radio_Type"]).replace(" ", "").upper():
                         site_equipment_text += rru_template.format(
                             eNodeBName=row["eNodeBName"],
                             Radio_UnitId=row["Radio_UnitId"],
-                            fieldReplaceableUnitId=sitebasic_df["fieldReplaceableUnitId"].values[0],
+                            fieldReplaceableUnitId=_xml_value(sitebasic_df["fieldReplaceableUnitId"].values[0]),
                             RiPort_BB=row["RiPort_BB"],
                             RiPort_Radio=row["RiPort_Radio"],
                             sectorEquipmentFunctionId=row["sectorEquipmentFunctionId"],
@@ -8241,6 +8884,8 @@ def _generate_one(excel_path, circle, output_root, template_path=None, first=Tru
     # ---------------------------------------------------------------- JK Circle-specific Script Generation ----------------------------------------------------------------
 
     #####################################################################################################################################################
+    if circle in AIRTEL_AMOS_CIRCLES:       # Bridge / PIU, ABIS-TRX, alarms, anchor, RfBranch, NGS as RJ / AS / NE / JK
+        airtel_amos_completion(base_path_url, site_basic_df, rru_hw_df, lte_df, nr_cell_df, circle)
     # cascaded radios (one RRU on two BBUs of the site): NodeGroupSyncMember + isSharedWithExternalMe in LTE 01
     cascaded_radio_sync(base_path_url, site_basic_df, rru_hw_df, lte_df, nr_cell_df)
     if circle in SHARING_CIRCLES:       # multi-band radio shared by two nodes (KK too; idempotent for the others)

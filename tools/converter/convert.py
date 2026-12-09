@@ -13,6 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import template as tpl
+from .kget import discover_kgets, kgets_for
 from .sitedata import SiteData, available_sites, collect
 from .ssis import Naming, discover_inputs, site_candidates
 from .writer import write_workbook
@@ -159,6 +160,42 @@ VI_TEMPLATE_ADDITIONS = {
 VI_TEMPLATE_RENAMES = {"Site_Basic": {"Broker_IP": "BSC_Broker_IP"}}
 
 
+#: Airtel circles (user 2026-12-09): the converter output is the Airtel KK / NE / AS / RJ RF data layout exactly - as
+#: JPR800 RF Plan (RJ) / SMG301_RF_Data_Scripting_Template (KK): Site_Basic with 'Site Name', Bridge / PIU columns and
+#: Broker_IP (no Vi *_V4 columns), LTE-CELL as KK plus GSM_Sector_Name (the GSM sector of the L900 cell's sector, as
+#: RJ_Vi; the LTE tool names the GsmSector after it). Radio_HW / NR-CELL are the template's (= KK's).
+AIRTEL_LAYOUT = {
+    "Site_Basic": ["Site Name", "eNodeBName", "Fingerprint", "ENM", "Phy SiteID/Userlabel", "Configuration_in_Node",
+                   "BB_Type", "eNBId", "fieldReplaceableUnitId", "tnPortId", "Bridge_tnPortId", "PIU_tnPortId",
+                   "Bridge_OAM_vlan", "Bridge_CP_vlan", "Bridge_UP_vlan", "Bridge_ABIS_vlan", "OAM_vlan", "OAM_IP",
+                   "OAM_GW", "LTE_S1_vlan", "LTE_S1_IP", "LTE_S1_GW", "LTE_UP_vlan", "LTE_UP_IP", "LTE_UP_GW",
+                   "ABIS_vlan", "ABIS_IP", "ABIS_GW", "Broker_IP", "NR_PORT", "NR_vlan", "NR_IP", "NR_GW",
+                   "NR_ENDC_IP", "NR_ENDC_GW", "Anchor_ENDC_IP", "Anchor_ENDC_GW", "Anchor Gnb ID", "Anchor NR IP"],
+    "LTE-CELL": ["eNodeBName", "eUtranCellFDDId", "Eutrancell_Type", "Configuration_in_Node", "Script_Required",
+                 "sectorEquipmentFunctionId", "sectorCarrierId", "enbId", "earfcndl", "earfcnul", "dlChannelBandwidth",
+                 "ulChannelBandwidth", "Latitude", "Longitude", "cellId", "physicalLayerCellIdGroup",
+                 "physicalLayerSubCellId", "tac", "rachRootSequence", "configuredMaxTxPower", "noOfTxAntennas",
+                 "noOfRxAntennas", "crsGain", "MME", "GSM_Sector_Name", "No Of TRX"],
+}
+#: LTE-CELL of every circle, Vi included (user 2026-12-09): GSM_Sector_Name, then No Of TRX next to it - the GSM Trx of
+#: the sector per band ('G900-2,G1800-1' = 2 G900 Trx on the L900 SEF + 1 G1800 Trx on the L1800 SEF), read by the
+#: LTE tool on the L900 cell; blank = the circle's default Trx
+GSM_TRX_COLUMNS = {"LTE-CELL": ("GSM_Sector_Name", ("No Of TRX", "GSM_Sector_Name"))}
+GSM_TRX_NOTES = {"LTE-CELL": {"No Of TRX": "No Trx plan for the cell's GSM sector in the inputs, or not the L900 cell of "
+                                            "a GSM sector - blank = the LTE tool's default Trx (fill e.g. G900-2,G1800-1)."}}
+#: the mappings key the site as 'Site ID'; the Airtel RF names that column 'Site Name'
+AIRTEL_RENAMES = {"Site_Basic": {"Site ID": "Site Name"}}
+#: coverage notes of the Airtel layout's columns a circle's mapping says nothing about
+_BRIDGE_NOTE = "Bridge / PIU: not in the SSIS / plan - the integrator fills it for a bridged site (blank = no bridge)."
+AIRTEL_NOTES = {
+    "Site_Basic": {"PIU_tnPortId": _BRIDGE_NOTE, "Bridge_OAM_vlan": _BRIDGE_NOTE, "Bridge_CP_vlan": _BRIDGE_NOTE,
+                   "Bridge_UP_vlan": _BRIDGE_NOTE, "Bridge_ABIS_vlan": _BRIDGE_NOTE,
+                   "Broker_IP": "No BSC broker in the inputs (2G SSIS bscBrokerIpAddress) or no Abis on the node."},
+    "LTE-CELL": {"GSM_Sector_Name": "No GSM sector for the cell's sector in the inputs (2G SSIS gsmSectorName), "
+                                    "or not an L900 cell."},
+}
+
+
 def with_extra_columns(columns: list[str], extra) -> list[str]:
     """`columns` plus `extra` - names (appended) or (name, after) pairs (inserted after that column, appended when
     it is missing); names already there are kept where they are."""
@@ -218,6 +255,9 @@ def convert_site(site: str, circle: str, input_folder: Path,
 
     rules = _naming(mapping)
     data, workbooks = collect(site, inputs, rules)
+    # kgets (.txt / .log) of the site's running nodes, for a mapping that reads them (MP_Vi: the existing FDD node)
+    if getattr(mapping, "READS_KGETS", False) and data.hits:
+        data.kgets = kgets_for(data.key, discover_kgets(input_folder))
     if not data.hits:
         known = sorted(available_sites(workbooks, rules))
         raise SiteNotFound(
@@ -244,13 +284,22 @@ def convert_site(site: str, circle: str, input_folder: Path,
         additions = tuple((renames.get(name, name), after) for name, after in TEMPLATE_ADDITIONS.get(sheet, ()))
         if vi:
             additions += VI_TEMPLATE_ADDITIONS.get(sheet, ())
-        columns = with_extra_columns(columns, additions + tuple(getattr(mapping, "EXTRA_COLUMNS", {}).get(sheet, ())))
+        columns = with_extra_columns(columns, additions + tuple(getattr(mapping, "EXTRA_COLUMNS", {}).get(sheet, ()))
+                                     + GSM_TRX_COLUMNS.get(sheet, ()))
         rows = mapping.BUILDERS[sheet](data)
+        if not vi and sheet in AIRTEL_LAYOUT:
+            # Airtel circle: the KK / RJ RF data layout, whatever the reference template holds
+            columns = list(AIRTEL_LAYOUT[sheet])
+            moved = AIRTEL_RENAMES.get(sheet, {})
+            rows = [{moved.get(k, k): v for k, v in r.items()} for r in rows]
         sheet_rows[sheet] = rows
         sheet_columns[sheet] = columns
         row_counts[sheet] = len(rows)
-        coverage += _coverage(sheet, columns, _frame(columns, rows),
-                              mapping.UNMAPPED)
+        notes = {**mapping.UNMAPPED, **({sheet: {**GSM_TRX_NOTES[sheet], **mapping.UNMAPPED.get(sheet, {})}}
+                                       if sheet in GSM_TRX_NOTES else {})}
+        if not vi and sheet in AIRTEL_NOTES:
+            notes = {**notes, sheet: {**AIRTEL_NOTES[sheet], **notes.get(sheet, {})}}
+        coverage += _coverage(sheet, columns, _frame(columns, rows), notes)
 
     # Written by cloning the template so its colours, fonts, borders, column
     # widths and freeze panes carry over; pandas' writer would drop all of it.

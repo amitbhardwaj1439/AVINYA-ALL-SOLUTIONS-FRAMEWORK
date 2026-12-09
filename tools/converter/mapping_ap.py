@@ -213,6 +213,53 @@ def _router_block(data: SiteData, router: int, sheets: tuple[str, ...]) -> dict:
     return {"ip": ip, "gw": gw, "vlan": vlan}
 
 
+def gsm_sectors(data: SiteData) -> tuple[dict[str, str], str | None]:
+    """({sector letter: gsmSectorName}, BSC broker) from the GSM delta radio sheet: GsmSector(n) AbisIp(1)
+    gsmSectorName ('HY9532A') / bscBrokerIpAddress - the L900 cells of that sector letter carry it (LTE-CELL
+    GSM_Sector_Name, user 2026-12-09) and the LTE node's Site_Basic Broker_IP the broker"""
+    names = {}
+    for n in range(data.occurrence_count("gsmSectorName")):
+        name = data.value("gsmSectorName", occurrence=n)
+        if name and str(name).strip():
+            names.setdefault(str(name).strip()[-1:].upper(), str(name).strip())
+    return names, data.value("bscBrokerIpAddress")
+
+
+#: GSM delta Trx frequencyBand -> band name of LTE-CELL No Of TRX
+GSM_BAND_NAMES = {"8": "G900", "3": "G1800"}
+
+
+def gsm_trx_counts(data: SiteData) -> dict[str, str]:
+    """{sector letter: 'G900-2,G1800-1'} from the GSM delta radio sheet: GsmSector(n) Trx(m) trxId / frequencyBand,
+    counted per band for each GsmSector, keyed like gsm_sectors by the last letter of its gsmSectorName - the LTE-CELL
+    No Of TRX of that sector's L900 cell (user 2026-12-09)"""
+    sectors = {}                                        # n -> {"name", "trx": {m: {column: value}}}
+    for hit in data.hits:
+        if not hit.rows:
+            continue
+        row = hit.rows[0]
+        for col in hit.sheet.columns:
+            m = re.search(r"GsmSector\((\d+)\)", col.mo or "")
+            if not m or col.index >= len(row) or row[col.index] is None or not str(row[col.index]).strip():
+                continue
+            entry = sectors.setdefault(m.group(1), {"name": None, "trx": {}})
+            trx = re.search(r"Trx\((\d+)\)", col.mo)
+            if col.name == "gsmSectorName":
+                entry["name"] = entry["name"] or str(row[col.index]).strip()
+            elif trx and col.name in ("trxId", "frequencyBand"):
+                entry["trx"].setdefault(trx.group(1), {})[col.name] = str(row[col.index]).strip().split(".")[0]
+    out = {}
+    for entry in sectors.values():
+        counts = {}
+        for t in entry["trx"].values():
+            band = GSM_BAND_NAMES.get(t.get("frequencyBand", ""))
+            if t.get("trxId") and band:
+                counts[band] = counts.get(band, 0) + 1
+        if entry["name"] and counts:
+            out.setdefault(entry["name"][-1:].upper(), ",".join(f"{b}-{c}" for b, c in counts.items()))
+    return out
+
+
 def build_site_basic(data: SiteData) -> list[dict]:
     """One row per node: the LTE node, then the 5G node when the site has one."""
     rows = []
@@ -238,6 +285,8 @@ def build_site_basic(data: SiteData) -> list[dict]:
         "LTE_S1_vlan": s1["vlan"], "LTE_S1_IP": s1["ip"], "LTE_S1_GW": s1["gw"],
         "LTE_UP_vlan": up["vlan"], "LTE_UP_IP": up["ip"], "LTE_UP_GW": up["gw"],
         "ABIS_vlan": abis["vlan"], "ABIS_IP": abis["ip"], "ABIS_GW": abis["gw"],
+        # BSC end broker of the GSM AbisIp (GSM delta radio sheet), only with an Abis
+        "Broker_IP": gsm_sectors(data)[1] if abis["ip"] else None,
     }
     rows.append(lte)
 
@@ -566,8 +615,13 @@ def build_lte_cell(data: SiteData) -> list[dict]:
             })
 
     resolve_sectors(pending, units, names, prefix)
+    gsm, _ = gsm_sectors(data)
+    trx = gsm_trx_counts(data)
     for row, info in zip(rows, pending):
         row["sectorEquipmentFunctionId"] = info["sector"]
+        if info["band"] == "L900":
+            row["GSM_Sector_Name"] = gsm.get(info["suffix"] or "")
+            row["No Of TRX"] = trx.get(info["suffix"] or "") if row["GSM_Sector_Name"] else None
     return rows
 
 
