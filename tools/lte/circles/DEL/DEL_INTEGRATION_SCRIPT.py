@@ -4708,21 +4708,6 @@ priority 1
 end
 #END Transport=1,Synchronization=1,RadioEquipmentClock=1,RadioEquipmentClockReference=1 --------------------
 
-crn Transport=1,Synchronization=1,RadioEquipmentClock=1,RadioEquipmentClockReference=2
-adminQualityLevel qualityLevelValueOptionI=2,qualityLevelValueOptionII=2,qualityLevelValueOptionIII=1
-administrativeState 1
-encapsulation Transport=1,Ntp=1,NtpFrequencySync=NTP1
-priority 2
-end
-#END Transport=1,Synchronization=1,RadioEquipmentClock=1,RadioEquipmentClockReference=2 --------------------
-
-crn Transport=1,Synchronization=1,RadioEquipmentClock=1,RadioEquipmentClockReference=3
-adminQualityLevel qualityLevelValueOptionI=2,qualityLevelValueOptionII=2,qualityLevelValueOptionIII=1
-administrativeState 1
-encapsulation Transport=1,Ntp=1,NtpFrequencySync=NTP2
-priority 3
-end
-
 
 crn ENodeBFunction=1
 eNodeBPlmnId mcc=404,mnc=10,mncLength=2
