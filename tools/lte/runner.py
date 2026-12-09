@@ -2443,6 +2443,15 @@ def circle_site_basic_bridge(commissioning_dir, row):
     for kind, col in kinds:
         own = f"{tn}_{kind}"
         vlan = vlan_of(own)
+        if vlan is None and kind == "ABIS" and bridge_port:
+            # no Abis on this node's own port (5G node, no ABIS_IP): Bridge=ABIS is a pass-through - VlanPort {tn}_ABIS
+            # on the tnPortId EthernetPort + the bridge port's, both on Bridge_ABIS_vlan, no interface (DEL
+            # DL-NL49053-1 / DL-NL18179-1 kgets; user 2026-12-10)
+            first = re.search(rf"[ \t]*<VlanPort [^>]*>\s*<vlanPortId>{re.escape(tn)}_[^<]*</vlanPortId>.*?</VlanPort>", text, re.S)
+            eth = re.search(r"EthernetPort=([^<]+)</encapsulation>", first.group(0)) if first else None
+            if eth:
+                vlan = _site_value(row, col)
+                text = text[:first.end()] + vlan_port(own, eth.group(1), vlan, "ABIS") + text[first.end():]
         if vlan is None:
             continue
         ports, extra = [own], ""
