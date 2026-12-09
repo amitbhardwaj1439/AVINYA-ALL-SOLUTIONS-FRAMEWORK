@@ -2397,8 +2397,8 @@ def circle_site_basic_bridge(commissioning_dir, row):
     """AS / NE / RJ 01 SiteBasic: Bridge / PIU from the RF Site_Basic, laid out as on the 2G/4G nodes of all three
     circles (RJ LJP608 / LOGT03, AS LDP052, NE LDM346 / LNOE10): Bridge_tnPortId -> TnPort / EthernetPort {port} and
     VlanPorts {port}_CP / _UP / _OAM (VLAN = Bridge_CP/UP/OAM_vlan, else the tnPortId VLAN); Bridge=CP and Bridge=OAM
-    over the tnPortId VlanPort and the bridge port's, the UP bridge is named PIU (tnPortId UP, bridge port UP and the
-    PIU port); PIU_tnPortId -> TnPort {piu}, EthernetPort / VlanPort {piu}_PIU on the UP VLAN. The CP / UP (+ NR) / OAM
+    over the tnPortId VlanPort and the bridge port's, the UP bridge is named PIU when PIU_tnPortId is filled (tnPortId UP,
+    bridge port UP and the PIU port), else UP; PIU_tnPortId -> TnPort {piu}, EthernetPort / VlanPort {piu}_PIU on the UP VLAN. The CP / UP (+ NR) / OAM
     interfaces go on the bridges, Abis stays on its VlanPort (Bridge=ABIS over both ports only with Bridge_ABIS_vlan)."""
     path = _newest(commissioning_dir, "01_", "SiteBasic")
     bridge_port, piu_port = _site_value(row, "Bridge_tnPortId"), _site_value(row, "PIU_tnPortId")
@@ -2458,7 +2458,9 @@ def circle_site_basic_bridge(commissioning_dir, row):
             extra = eth_port(bridge_port, bridge_port) + extra
             added_eth = True
         # interfaces on the Bridge; the bridge right after the VlanPort element of the tnPortId (same transaction)
-        name = "PIU" if kind == "UP" else kind
+        # UP bridge = PIU only with a PIU port in it (DEL LD49053 Bridge=PIU over TN_B_UP + TN_A_PIU); two baseband
+        # ports only = Bridge=UP (DEL DL-NL49053-1 / DL-NL18179-1 / LD20992 kgets; user 2026-12-10, all circles)
+        name = "PIU" if kind == "UP" and piu_port else kind
         text = re.sub(rf"(<encapsulation>(?:ManagedElement=[^,]*,)?Transport=1,)VlanPort={re.escape(own)}(</encapsulation>)",
                       rf"\g<1>Bridge={name}\g<2>", text)
         m = re.search(rf"<vlanPortId>{re.escape(own)}</vlanPortId>.*?</VlanPort>", text, re.S)
