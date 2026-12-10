@@ -94,7 +94,9 @@ def write_workbook(template_path: Path, out_path: Path,
         widths = {i: ws.column_dimensions[get_column_letter(i)].width for i in range(1, len(names) + 1)}
         styles, src = {}, None
         for ci, name in enumerate(columns, start=1):
-            src = names.index(name) + 1 if name in names else src
+            # a renamed first column (Airtel layout: Site ID -> Site Name) has no column before it: the template
+            # column in its place lends the style, else it was written unformatted (no borders / font / alignment)
+            src = names.index(name) + 1 if name in names else src or (ci if ci <= len(names) else None)
             head = ws.cell(row=HEADER_ROW, column=ci)
             if head.value != name:
                 head.value = name

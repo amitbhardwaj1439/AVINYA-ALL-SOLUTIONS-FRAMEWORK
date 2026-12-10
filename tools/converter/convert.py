@@ -183,8 +183,8 @@ AIRTEL_LAYOUT = {
 GSM_TRX_COLUMNS = {"LTE-CELL": ("GSM_Sector_Name", ("No Of TRX", "GSM_Sector_Name"))}
 GSM_TRX_NOTES = {"LTE-CELL": {"No Of TRX": "No Trx plan for the cell's GSM sector in the inputs, or not the L900 cell of "
                                             "a GSM sector - blank = the LTE tool's default Trx (fill e.g. G900-2,G1800-1)."}}
-#: the mappings key the site as 'Site ID'; the Airtel RF names that column 'Site Name'
-AIRTEL_RENAMES = {"Site_Basic": {"Site ID": "Site Name"}}
+#: the mappings key the site as 'Site ID'; the RF names that column 'Site Name' in every circle (user 2026-12-10)
+SITE_NAME_RENAMES = {"Site_Basic": {"Site ID": "Site Name"}}
 #: coverage notes of the Airtel layout's columns a circle's mapping says nothing about
 _BRIDGE_NOTE = "Bridge / PIU: not in the SSIS / plan - the integrator fills it for a bridged site (blank = no bridge)."
 AIRTEL_NOTES = {
@@ -290,7 +290,9 @@ def convert_site(site: str, circle: str, input_folder: Path,
         if not vi and sheet in AIRTEL_LAYOUT:
             # Airtel circle: the KK / RJ RF data layout, whatever the reference template holds
             columns = list(AIRTEL_LAYOUT[sheet])
-            moved = AIRTEL_RENAMES.get(sheet, {})
+        moved = SITE_NAME_RENAMES.get(sheet, {})
+        if moved:
+            columns = [moved.get(c, c) for c in columns]
             rows = [{moved.get(k, k): v for k, v in r.items()} for r in rows]
         sheet_rows[sheet] = rows
         sheet_columns[sheet] = columns

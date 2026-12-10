@@ -1488,7 +1488,7 @@ set AnrFunction=1 cellRelHoAttRateThreshold 15
 set AnrFunction=1 problematicCellPolicy 1
 set AnrFunction=1 probCellDetectMedHoSuccTime 2
 set AnrFunction=1 probCellDetectLowHoSuccTime 4
-set AnrFunction=1 probCellDetectMedHoSuccThres 50
+set AnrFunction=1 probCellDetectMedHoSuccThres 98
 set AnrFunction=1 probCellDetectLowHoSuccThres 10
 set AnrFunction=1,AnrFunctionEUtran=1 anrInterFreqState 1
 set AnrFunction=1,AnrFunctionEUtran=1 anrIntraFreqState 1
@@ -5784,6 +5784,7 @@ set ENodeBFunction=1$   endcAllowed       true
 set ENodeBFunction=1$  upEndcX2IpAddressRef Router=LTEUP,InterfaceIPv6=NR,AddressIPv6=X2
 
 set  CXC4012095   featureState 1
+set  CXC4012835   featureState 1
 set  CXC4012504   featurestate 1
 set  CXC4012381   featurestate 1
 set  CXC4012385   featurestate 1 
@@ -5899,8 +5900,7 @@ set EUtranCell.DD=.*,GUtranFreqRelation=629952$ cellReselectionPriority 7
 set EUtranCell.DD=.*,GUtranFreqRelation=629952$ connectedModeMobilityPrio 7
 set EUtranCell.DD=.*,GUtranFreqRelation=629952$ qRxLevMin -110
 set EUtranCell.DD=.*,GUtranFreqRelation=629952$ threshXHigh 8
-set EUtranCellFDD=.*,GUtranFreqRelation=629952$ endcB1MeasPriority 7
-set EUtranCellTDD=.*,GUtranFreqRelation=629952$ endcB1MeasPriority 4
+set EUtranCell.DD=.*,GUtranFreqRelation=629952$ endcB1MeasPriority 7
 set CWA_CRP_2 cellReselectionPriority 2
 
 set ENodeBFunction=1$  endcAllowed  true                                                                                                                 
@@ -6476,7 +6476,7 @@ set GNBDUFunction=1,RadioBearerTable=1,DataRadioBearer=1 dlMaxRetxThreshold 32
 set GNBDUFunction=1,RadioBearerTable=1,SignalingRadioBearer=1 dlMaxRetxThreshold 32
 set GNBDUFunction=1,RadioBearerTable=1,DataRadioBearer=1 ulMaxRetxThreshold 32
 set GNBDUFunction=1,RadioBearerTable=1,SignalingRadioBearer=1 ulMaxRetxThreshold 32
-set Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base      epsFallbackOperation 2
+set Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base      epsFallbackOperation 5
 
 #### DFTS OFDM #####
 
@@ -7100,6 +7100,12 @@ ulStartCrb 0
 userLabel {gUtranCell}
 end
 
+# the cell's CG switch (made above) and the UlCgSwitch the node makes with the cell, as on the DEL 4G/5G kgets
+set GNBDUFunction=1,NRCellDU={gUtranCell}$ endcCgSwitchRef GNBDUFunction=1,UeCC=1,CgSwitch={gUtranCell}
+set GNBDUFunction=1,NRCellDU={gUtranCell}$ nrdcCgSwitchRef GNBDUFunction=1,UeCC=1,CgSwitch={gUtranCell}
+set GNBDUFunction=1,NRCellDU={gUtranCell}$ endcUlCgSwitchRef GNBDUFunction=1,UeCC=1,UlCgSwitch={gUtranCell}
+set GNBDUFunction=1,NRCellDU={gUtranCell}$ nrdcUlCgSwitchRef GNBDUFunction=1,UeCC=1,UlCgSwitch={gUtranCell}
+
 ############################################################################ Cell Specific Ended -- NRCellDU={gUtranCell}##########################################
 
 """
@@ -7117,14 +7123,9 @@ crn GNBDUFunction=1,UeCC=1,CgSwitchCfg={gUtranCell}
 dlCgSwitchMode 1
 dlScgCritQualHyst 100
 dlScgCritQualThresh
-dlScgLowQualHyst 50
-dlScgLowQualThresh 50
+dlScgLowQualHyst 30
+dlScgLowQualThresh 0
 dlScgNoDataAcsiPeriodicity 300
-ulCgSwitchMode 1
-ulScgCritQualHyst 100
-ulScgCritQualThresh
-ulScgLowQualHyst 60
-ulScgLowQualThresh 170
 userLabel
 end
 
@@ -7595,34 +7596,34 @@ gs+
 gs+
 
 
-crn GNBCUCPFunction=1,TermPointToAmf=2                                                                                                                       
-administrativeState 1                                                                                                                                        
-defaultAmf true                                                                                                                                              
-domainName                                                                                                                                                   
-ipv6Address1 2401:4900:c0:1::3013                                                                                                                            
-ipv6Address2 2401:4900:c0:1::3015                                                                                                                            
-operatorPLMNId                                                                                                                                               
-pwsRestartHandling 0                                                                                                                                         
-end                                                                                                                                                          
+crn GNBCUCPFunction=1,TermPointToAmf=1
+administrativeState 1
+defaultAmf true
+domainName
+ipv6Address1 2401:4900:0:c003::b853
+ipv6Address2 2401:4900:0:c003::b855
+operatorPLMNId
+pwsRestartHandling 0
+end
 
-crn GNBCUCPFunction=1,TermPointToAmf=3                                                                                                                       
-administrativeState 1                                                                                                                                        
-defaultAmf true                                                                                                                                              
-domainName                                                                                                                                                   
-ipv6Address1 2401:4900:c0:1::3263                                                                                                                            
-ipv6Address2 2401:4900:c0:1::3265                                                                                                                            
-operatorPLMNId                                                                                                                                               
-pwsRestartHandling 0                                                                                                                                         
-end 
+crn GNBCUCPFunction=1,TermPointToAmf=2
+administrativeState 1
+defaultAmf true
+domainName
+ipv6Address1 2401:4900:0:c003::b863
+ipv6Address2 2401:4900:0:c003::b865
+operatorPLMNId
+pwsRestartHandling 0
+end
 
-crn GNBCUCPFunction=1,TermPointToAmf=4                                                                                                                      
-administrativeState 1                                                                                                                                        
-defaultAmf true                                                                                                                                              
-domainName                                                                                                                                                   
-ipv6Address1 2401:4900:c0:1::3273                                                                                                                            
-ipv6Address2 2401:4900:c0:1::3275                                                                                                                            
-operatorPLMNId                                                                                                                                               
-pwsRestartHandling 0                                                                                                                                         
+crn GNBCUCPFunction=1,TermPointToAmf=3
+administrativeState 1
+defaultAmf true
+domainName
+ipv6Address1 2401:4900:0:c003::c454
+ipv6Address2 2401:4900:0:c003::c456
+operatorPLMNId
+pwsRestartHandling 0
 end
 
 
@@ -7928,9 +7929,9 @@ confbd+
 
 lbl nrcell
 
-hget CXC4012493|CXC4012534|CXC4012538|CXC4012549|CXC4012550|CXC4012591|CXC4012592|CXC4012637|CXC4012607|CXC4012475|CXC4012548|CXC4012724|CXC4012680|CXC4012688|CXC4012601|CXC4012330|CXC4012406|CXC4012510|CXC4012562|CXC4012593|CXC4012638|CXC4012590|CXC4012218 featurestate|description|licensestate
+hget CXC4012493|CXC4012534|CXC4012538|CXC4012549|CXC4012591|CXC4012592|CXC4012637|CXC4012607|CXC4012475|CXC4012548|CXC4012724|CXC4012680|CXC4012688|CXC4012330|CXC4012406|CXC4012510|CXC4012562|CXC4012593|CXC4012638|CXC4012590|CXC4012218 featurestate|description|licensestate
 
-set CXC4012493|CXC4012534|CXC4012538|CXC4012549|CXC4012550|CXC4012591|CXC4012592|CXC4012637|CXC4012607|CXC4012475|CXC4012548|CXC4012724|CXC4012680|CXC4012688|CXC4012601|CXC4012330|CXC4012406|CXC4012510|CXC4012562|CXC4012593|CXC4012638|CXC4012590|CXC4012218 featurestate 1
+set CXC4012493|CXC4012534|CXC4012538|CXC4012549|CXC4012591|CXC4012592|CXC4012637|CXC4012607|CXC4012475|CXC4012548|CXC4012724|CXC4012680|CXC4012688|CXC4012330|CXC4012406|CXC4012510|CXC4012562|CXC4012593|CXC4012638|CXC4012590|CXC4012218 featurestate 1
 
 
 set NRCellDU=.* secondaryCellOnly false
@@ -8221,14 +8222,14 @@ set NRCellCU=.*  mcfbCellProfileRef Mcfb=1,McfbCellProfile=1
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base epsFallbackOperationEm 1
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base epsFbTargetSearchTimer 500
 set  Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base epsFbAtSessionSetup 1
-set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base epsFallbackOperation 1                 
+set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base epsFallbackOperation 5                 
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base rejectVoiceIncHoAtEpsFb false
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base triggerQuantity 0
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base rsrpCriticalCoverage threshold=-109,hysteresis=10,timeToTrigger=160 
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base rsrpCellCandidate threshold=-104,hysteresis=10,timeToTrigger=40
 set  Mcfb=1  voiceEpsFbPossible true
 
-set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=.*,McfbCellProfileUeCfg=Base epsFallbackOperation 1                 
+set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=.*,McfbCellProfileUeCfg=Base epsFallbackOperation 5                 
 
 cr GNBCUCPFunction=1,UeGroupSelection=1
 
@@ -8448,13 +8449,13 @@ set GNBCUCPFunction=1,UeCovMeas=1,UcmNrFreqRelProfile=Default reportConfigPeriod
 ############################################!LTE#############################################
 
 set CXC4012578|CXC4012385|CXC4012371|CXC4010620 featurestate 1
-set CXC4012324|CXC4012580 featurestate 0
+set CXC4012580 featurestate 0
 
 set ENodeBFunction=1,EUtranCell.DD=.*,GUtranFreqRelation=.* anrMeasOn true
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1          anrStateNR  1
-set UePolicyOptimization=1               zzzTemporary1  1
+set UePolicyOptimization=1               zzzTemporary1  3
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 triggerQuantityB1NR 0
-set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 b1ThresholdRsrp -107
+set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 b1ThresholdRsrp -103
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 hysteresisB1 2
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 timeToTriggerB1 640
 
@@ -8617,7 +8618,7 @@ set NRCellCU=.*  mcfbCellProfileRef Mcfb=1,McfbCellProfile=1
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base epsFallbackOperationEm 1
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base epsFbTargetSearchTimer 500
 set  Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base      epsFbAtSessionSetup 1
-set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base epsFallbackOperation 1               
+set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base epsFallbackOperation 5               
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base rejectVoiceIncHoAtEpsFb false
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base triggerQuantity 0
 set  GNBCUCPFunction=1,Mcfb=1,McfbCellProfile=1,McfbCellProfileUeCfg=Base rsrpCriticalCoverage threshold=-109,hysteresis=10,timeToTrigger=160 
@@ -8756,14 +8757,14 @@ confb+
 
 
 set CXC4012578|CXC4012385|CXC4012371|CXC4010620 featurestate 1
-set CXC4012324|CXC4012580 featurestate 0
+set CXC4012580 featurestate 0
 
 
 set ENodeBFunction=1,EUtranCell.DD=.*,GUtranFreqRelation=.* anrMeasOn true
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1          anrStateNR  1
-set UePolicyOptimization=1               zzzTemporary1  1
+set UePolicyOptimization=1               zzzTemporary1  3
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 triggerQuantityB1NR 0
-set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 b1ThresholdRsrp -107
+set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 b1ThresholdRsrp -103
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 hysteresisB1 2
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1NR=1 timeToTriggerB1 640
 
@@ -9473,6 +9474,15 @@ set GNBDUFunction=1,RadioBearerTable=1,SignalingRadioBearer=1$ tReassemblyDl 50
 set GNBDUFunction=1,RadioBearerTable=1,SignalingRadioBearer=1$ tReassemblyUl 50
 set GNBDUFunction=1,UeCC=1,CgSwitchCfg=[^,]*$ dlScgLowQualHyst 30
 set GNBDUFunction=1,UeCC=1,CgSwitchCfg=[^,]*$ dlScgLowQualThresh 0
+set GNBDUFunction=1,UeCC=1,UlCgSwitchCfg=[^,]*$ ulCgSwitchMode 1
+set GNBDUFunction=1,UeCC=1,UlCgSwitchCfg=[^,]*$ ulScgLowQualThresh 120
+set GNBDUFunction=1,UeCC=1,UlCgSwitchCfg=[^,]*$ ulScgLowQualHyst 60
+set GNBDUFunction=1,UeCC=1,UlCgSwitchCfg=[^,]*$ ulCgSwitchMode 1
+set GNBDUFunction=1,UeCC=1,UlCgSwitchCfg=[^,]*$ ulScgLowQualThresh 120
+set GNBDUFunction=1,UeCC=1,UlCgSwitchCfg=[^,]*$ ulScgLowQualHyst 60
+set GNBDUFunction=1,UeCC=1,UlCgSwitchCfg=[^,]*$ ulCgSwitchMode 1
+set GNBDUFunction=1,UeCC=1,UlCgSwitchCfg=[^,]*$ ulScgLowQualThresh 120
+set GNBDUFunction=1,UeCC=1,UlCgSwitchCfg=[^,]*$ ulScgLowQualHyst 60
 set GNBDUFunction=1,UeCC=1,PdcchReuseForPdsch=Default,PdcchReuseForPdschUeCfg=Base$ pdcchReuseForPdschEnabled true
 set GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default,DrbRlcUeCfg=Base$ dlMaxRetxThreshold 32
 set GNBDUFunction=1,UeCC=1,RadioLinkControl=1,DrbRlc=Default,DrbRlcUeCfg=Base$ rlcSNLength 12
@@ -9584,13 +9594,13 @@ set NRCellDU=.* rimOffloadEnabled FALSE
 set NRCellDU=.* rimOffloadHighIpNThresh -105
 set NRCellDU=.* rimPdschSlotBlankCNOffset 0
 set NRCellDU=.* rimPdschSlotBlankCNSsThresh -105
-set NRCellDU=.* rimPdschSlotBlankSsThresh -105
+set NRCellDU=.* rimPdschSlotBlankSsThresh -107
 set NRCellDU=.* rimPdschSlotBlankStopThresh -111
 set NRCellDU=.* rimPdschSlotBlankTimer 1260
 set NRCellDU=.* rimRSDetectionThresholdOffset 10
 set NRCellDU=.* rimRSDetectionTime 3
 set NRCellDU=.* rimRSReportInterval 1000
-set NRCellDU=.* rimRS1FarThresh 30
+set NRCellDU=.* rimRS1FarThresh 0
 set NRCellDU=.* rimRS1NotEnoughDetectedThresh 2
 set NRCellDU=.* rimRS1PortionStartCNMitThresh 50
 set NRCellDU=.* rimRS1PortionStopCNMitThresh 20
@@ -9714,13 +9724,13 @@ set NRCellDU=.* rimOffloadEnabled FALSE
 set NRCellDU=.* rimOffloadHighIpNThresh -105
 set NRCellDU=.* rimPdschSlotBlankCNOffset 0
 set NRCellDU=.* rimPdschSlotBlankCNSsThresh -105
-set NRCellDU=.* rimPdschSlotBlankSsThresh -105
+set NRCellDU=.* rimPdschSlotBlankSsThresh -107
 set NRCellDU=.* rimPdschSlotBlankStopThresh -111
 set NRCellDU=.* rimPdschSlotBlankTimer 1260
 set NRCellDU=.* rimRSDetectionThresholdOffset 10
 set NRCellDU=.* rimRSDetectionTime 3
 set NRCellDU=.* rimRSReportInterval 1000
-set NRCellDU=.* rimRS1FarThresh 30
+set NRCellDU=.* rimRS1FarThresh 0
 set NRCellDU=.* rimRS1NotEnoughDetectedThresh 2
 set NRCellDU=.* rimRS1PortionStartCNMitThresh 50
 set NRCellDU=.* rimRS1PortionStopCNMitThresh 20
@@ -9853,13 +9863,13 @@ set NRCellDU=.* rimOffloadEnabled FALSE
 set NRCellDU=.* rimOffloadHighIpNThresh -105
 set NRCellDU=.* rimPdschSlotBlankCNOffset 0
 set NRCellDU=.* rimPdschSlotBlankCNSsThresh -105
-set NRCellDU=.* rimPdschSlotBlankSsThresh -105
+set NRCellDU=.* rimPdschSlotBlankSsThresh -107
 set NRCellDU=.* rimPdschSlotBlankStopThresh -111
 set NRCellDU=.* rimPdschSlotBlankTimer 1260
 set NRCellDU=.* rimRSDetectionThresholdOffset 10
 set NRCellDU=.* rimRSDetectionTime 3
 set NRCellDU=.* rimRSReportInterval 1000
-set NRCellDU=.* rimRS1FarThresh 30
+set NRCellDU=.* rimRS1FarThresh 0
 set NRCellDU=.* rimRS1NotEnoughDetectedThresh 2
 set NRCellDU=.* rimRS1PortionStartCNMitThresh 50
 set NRCellDU=.* rimRS1PortionStopCNMitThresh 20
@@ -9906,4 +9916,64 @@ gs-
 
 
 
+"""
+
+
+# 4G only DEL node: ENDC anchor part after the anchor transport (anchor_4g_only_amos), as the DEL 4G only kgets
+# (LD49053, LU48200, LU20992, LD20992, LD18179). EUtranFreqRelations / features / TwampResponder come from the GPL.
+DEL_ANCHOR_4G_ONLY_SCRIPT = """
+set ENodeBFunction=1$ endcAllowed true
+set ^EUtranCell.DD= endcAllowedPlmnList mcc=404,mnc=10,mnclength=2
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1 anrStateNR 1
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionNR=1 gNodebIdLength 26
+
+pr ENodeBFunction=1,EndcProfile=1$
+if $nr_of_mos = 0
+crn ENodeBFunction=1,EndcProfile=1
+meNbS1TermReqArpLev 0
+splitNotAllowedUeArpLev 0
+end
+fi
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci[6789]$ endcProfileRef ENodeBFunction=1,EndcProfile=1
+
+pr ENodeBFunction=1,UePolicyOptimization=1$
+if $nr_of_mos = 0
+crn ENodeBFunction=1,UePolicyOptimization=1
+end
+fi
+set ENodeBFunction=1,UePolicyOptimization=1$ ueCapPrioList 0
+set ENodeBFunction=1,UePolicyOptimization=1$ coverageAwareImc true
+
+pr ENodeBFunction=1,GUtraNetwork=1$
+if $nr_of_mos = 0
+crn ENodeBFunction=1,GUtraNetwork=1
+end
+fi
+
+pr ENodeBFunction=1,GUtraNetwork=1,GUtranSyncSignalFrequency=629952-30$
+if $nr_of_mos = 0
+crn ENodeBFunction=1,GUtraNetwork=1,GUtranSyncSignalFrequency=629952-30
+arfcn 629952
+band 78
+smtcDuration 1
+smtcScs 30
+end
+fi
+
+ma anchor_cells ^EUtranCell.DD=
+for $mo in anchor_cells
+$mordn = rdn($mo)
+pr ENodeBFunction=1,$mordn,GUtranFreqRelation=629952$
+if $nr_of_mos = 0
+crn ENodeBFunction=1,$mordn,GUtranFreqRelation=629952
+gUtranSyncSignalFrequencyRef ENodeBFunction=1,GUtraNetwork=1,GUtranSyncSignalFrequency=629952-30
+cellReselectionPriority 7
+connectedModeMobilityPrio 7
+qRxLevMin -110
+threshXHigh 8
+end
+fi
+done
+
+set EUtranCell.DD=.*,GUtranFreqRelation=629952$ endcB1MeasPriority 7
 """
