@@ -278,6 +278,7 @@ from tools.lte.circles.DEL.DEL_INTEGRATION_SCRIPT import (
     DEL_TN_RN_GPS_MME_SCRIPT,
     DEL_5G_Cell_creation_Sctp_Endpoint_Creation,
     DEL_Termpoint_GUtranFreqRelation_script,
+    DEL_ANCHOR_4G_ONLY_SCRIPT,
     DEL_GNBCUCPFunction,
     DEL_GNBDUFunction,
     DEL_NR_GPL_LMS_SCRIPT,
@@ -628,9 +629,10 @@ def _derive_site_id(lte_df, nr_cell_df, site_basic_df):
         if len(parts) >= 2 and parts[-2].lstrip("xX"):
             return parts[-2].lstrip("xX")
 
-    # VI circles: the workbook's own site id is the right name for the output.
-    if "Site ID" in site_basic_df:
-        for value in site_basic_df["Site ID"].dropna().astype(str):
+    # VI circles: the workbook's own site id is the right name for the output ('Site Name', older RFs 'Site ID').
+    col = site_column(site_basic_df)
+    if col:
+        for value in site_basic_df[col].dropna().astype(str):
             if value.strip():
                 return value.strip()
 
@@ -908,11 +910,12 @@ def mp_vi_nr_scripts(base_path_url, current_time, site_basic_df, nr_cell_df, lte
             print(f"MP_Vi 5G: {node} has no NR_ENDC_vlan - the NR_X2CP VlanPort gets no vlanId")
 
         # the site's other LTE nodes = EN-DC anchors; the first is the cascaded FDD node of the local link
-        site_id = _mp_vi_value(sb, "Site ID")
+        site_col = site_column(site_basic_df)       # 'Site Name' (converter), older RFs 'Site ID'
+        site_id = _mp_vi_value(sb, site_col) if site_col else ""
         anchors = []
         pool = site_basic_df
         if site_id:
-            same = pool[(pool["Site ID"].astype(str).str.strip() == site_id) & (pool["eNodeBName"] != node)]
+            same = pool[(pool[site_col].astype(str).str.strip() == site_id) & (pool["eNodeBName"] != node)]
             anchors = [r for _, r in same.iterrows() if _mp_vi_value(r, "eNodeBName")]
         # the running FDD baseband the gNB is added next to, when it is no node of this RF (5G layer addition,
         # converter: '5G RF Data' present BB), in the gNB row's Anchor columns: Anchor Gnb ID = anchor eNodeB name,
@@ -2232,6 +2235,9 @@ def anchor_termpoint_names(script, circle, site_basic_xml, made_here=False):
 # nodes: SctpEndpoint=NR on AddressIPv6=NR (= sctpEndcX2Ref), RouteTableIPv6Static=1,Dst=default,NextHop=NR with
 # bfdMonitoring true
 ANCHOR_4G_ONLY_IDS = {"DEL": {"sctp": "NR", "next_hop": "NR", "bfd": True}}
+# 4G only anchor part written from the circle's kgets in place of its NR 03 Termpoint (DEL: the Termpoint left
+# headers, empty gs+/gs-, cvms/get/ping lines, the template's EUtranFreqRelations and repeated sets in the script)
+ANCHOR_4G_ONLY_TAIL = {"DEL": DEL_ANCHOR_4G_ONLY_SCRIPT}
 
 
 def drop_anchor_creates(script, router, table="1"):
@@ -2295,7 +2301,9 @@ def anchor_4g_only_amos(site_row, site_basic_xml, termpoint_script, circle=None)
             [f"set Transport=1,{x2} address {ip}"] if have else ["crn Transport=1," + x2, f"address {ip}", "primaryAddress false", "end"]
     termpoint = re.sub(r"InterfaceIPv6=NR,AddressIPv6=X2\b", "InterfaceIPv6=NR,AddressIPv6=NR", termpoint_script) \
         if circle not in ANCHOR_NAMES else anchor_termpoint_names(termpoint_script, circle, site_basic_xml, True)
-    if ids:
+    if circle in ANCHOR_4G_ONLY_TAIL:
+        termpoint = ANCHOR_4G_ONLY_TAIL[circle].strip("\n") + "\n"
+    elif ids:
         # the Termpoint's own creates of what the anchor made, and its X2_ENDC refs on the circle's SctpEndpoint
         termpoint = drop_anchor_creates(termpoint, router, names["table"]).replace("SctpEndpoint=X2_ENDC", f"SctpEndpoint={sctp}")
     return "\n".join(made + [
@@ -2309,7 +2317,7 @@ def anchor_4g_only_amos(site_row, site_basic_xml, termpoint_script, circle=None)
         "", termpoint])
 
 
-SITE_COLUMNS = ("Site ID", "Site Name")      # standard Airtel RF: Site ID; older RFs: Site Name
+SITE_COLUMNS = ("Site Name", "Site ID")      # RF Site_Basic site column: Site Name (all circles), older RFs Site ID
 
 
 def site_column(site_basic_df):
@@ -2522,8 +2530,11 @@ CIRCLE_GSM_BANDS = {
 }
 # arfcn range of a band a circle has no default Trx on (only made when No Of TRX asks): (frequencyBand, min, max)
 CIRCLE_GSM_EXTRA_ARFCN = {"DEL": {"_F3_": (3, 539, 573)}}
-# Trx without rfBranchRxRef / rfBranchTxRef (the radio's SEF branches are used): all JK 2G/4G kgets
-CIRCLE_GSM_NO_RF_BRANCH = {"JK"}
+# Trx without rfBranchRxRef / rfBranchTxRef (the radio's SEF branches are used): all JK and DEL 2G/4G kgets
+CIRCLE_GSM_NO_RF_BRANCH = {"JK", "DEL"}
+# GsmSector id = the number of the sector's SEF of the first of these bands that has one (gsmSectorName keeps the site +
+# sector name): DEL 2G/4G kgets GsmSector=7..10 on the L1800 SEFs S7..S10, gsmSectorName X49053A..D
+CIRCLE_GSM_SECTOR_ID = {"DEL": ("_F3_", "_F8_")}
 CIRCLE_GSM_TX_ALTERNATE = {"RJ": True, "DEL": True}      # DEL 2G SSIS: G900-1 Tx RfBranch=1, G900-2 RfBranch=2
 # external alarms of these BBUs (user 2026-12-01, Downloads\External_alarm_6355_6303_6339.txt): (port, alarmSlogan,
 # perceivedSeverity) - replaces the circle's / KK's 8 ports on a node of that BB_Type
@@ -2590,7 +2601,8 @@ def circle_gsm_rpcs(node, row, cells, sef_branches, site_basic_text, circle):
     rpcs.append(KK_LTE_CONFIG_XML_RPC.format(mid="GSM_BtsFunction", node=node,
                                              body=bts + f"<userLabel>{plan['bts_label']}</userLabel>\n</BtsFunction>\n"))
     for name, trxs in plan["sectors"]:
-        body = (f'<GsmSector xc:operation="create">\n<gsmSectorId>{name}</gsmSectorId>\n'
+        sid = plan.get("sector_id", {}).get(name, name)
+        body = (f'<GsmSector xc:operation="create">\n<gsmSectorId>{sid}</gsmSectorId>\n'
                 f"<AbisIp>\n<abisIpId>1</abisIpId>\n<administrativeState>LOCKED</administrativeState>\n"
                 f"{f'<{broker_tag}>{broker}</{broker_tag}>' + chr(10) if broker else ''}"
                 f"<gsmSectorName>{name}</gsmSectorName>\n<{ip.lower()}Address>{plan['address_ref']}</{ip.lower()}Address>\n"
@@ -2606,7 +2618,7 @@ def circle_gsm_rpcs(node, row, cells, sef_branches, site_basic_text, circle):
                      f"</Trx>\n")
         rpcs.append(KK_LTE_CONFIG_XML_RPC.format(mid=f"GSM_{name}_create", node=node, body=bts + body + "</GsmSector>\n</BtsFunction>\n"))
     for name, trxs in plan["sectors"]:
-        unlock = (f"<GsmSector>\n<gsmSectorId>{name}</gsmSectorId>\n<AbisIp>\n<abisIpId>1</abisIpId>\n"
+        unlock = (f"<GsmSector>\n<gsmSectorId>{plan.get('sector_id', {}).get(name, name)}</gsmSectorId>\n<AbisIp>\n<abisIpId>1</abisIpId>\n"
                   f"<administrativeState>UNLOCKED</administrativeState>\n</AbisIp>\n"
                   + "".join(f"<Trx>\n<trxId>{trx['id']}</trxId>\n<administrativeState>UNLOCKED</administrativeState>\n</Trx>\n"
                             for trx in trxs) + "</GsmSector>\n")
@@ -2990,8 +3002,13 @@ def circle_gsm_plan(node, row, cells, sef_branches, site_basic_text, circle):
     plan = {"ip": ip, "features": KK_GSM_FEATURES + (KK_GSM_FEATURES_IPV6 if ip == "IPv6" else []), "broker": broker,
             "no_rf_branch": circle in CIRCLE_GSM_NO_RF_BRANCH,
             "address_ref": f"{me},Transport=1,Router=ABIS,Interface{ip}={m.group(2)},Address{ip}={m.group(3)}",
-            "bts_label": sectors[0][:-1], "sectors": []}
+            "bts_label": sectors[0][:-1], "sectors": [], "sector_id": {}}
     for name in sectors:
+        for key in CIRCLE_GSM_SECTOR_ID.get(circle, ()):
+            number = re.sub(r"\D", "", sef_of.get((name, key)) or "")
+            if number:
+                plan["sector_id"][name] = number
+                break
         trxs = []
         sector_bands = bands
         if name in given_of:
@@ -3033,13 +3050,15 @@ def circle_gsm_amos(plan):
              "confbd+", "gs+", "", "set " + "|".join(plan["features"]) + " featurestate 1", "",
              "pr BtsFunction=1$", "if $nr_of_mos = 0", "crn BtsFunction=1", "end", "fi", f"set BtsFunction=1$ userLabel {plan['bts_label']}"]
     broker_attr = "bscBrokerIpv6Address" if ":" in plan["broker"] else "bscBrokerIpAddress"
+    sid_of = plan.get("sector_id", {})
     for name, trxs in plan["sectors"]:
-        lines += ["", f"crn BtsFunction=1,GsmSector={name}", "end", f"crn BtsFunction=1,GsmSector={name},AbisIp=1", "administrativeState 0"]
+        sid = sid_of.get(name, name)
+        lines += ["", f"crn BtsFunction=1,GsmSector={sid}", "end", f"crn BtsFunction=1,GsmSector={sid},AbisIp=1", "administrativeState 0"]
         lines += [f"{broker_attr} {plan['broker']}"] if plan["broker"] else []
         lines += [f"gsmSectorName {name}", f"{ip.lower()}Address {_amos_ref(plan['address_ref'])}"]
         lines += [f"{k} {v}" for k, v in KK_GSM_ABIS_IP.items()] + ["end"]
         for trx in trxs:
-            lines += [f"crn BtsFunction=1,GsmSector={name},Trx={trx['id']}", "administrativeState 0",
+            lines += [f"crn BtsFunction=1,GsmSector={sid},Trx={trx['id']}", "administrativeState 0",
                       f"arfcnMin {trx['arfcnMin']}", f"arfcnMax {trx['arfcnMax']}", f"frequencyBand {trx['frequencyBand']}"]
             lines += [f"{k} {_AMOS_ENUM.get(v, v)}" for k, v in CIRCLE_GSM_TRX.items()]
             if not plan.get("no_rf_branch"):
@@ -3047,7 +3066,8 @@ def circle_gsm_amos(plan):
             lines += [f"sectorEquipmentFunctionRef NodeSupport=1,SectorEquipmentFunction={trx['sef']}", "end"]
     lines += [""]
     for name, trxs in plan["sectors"]:
-        lines += [f"deb BtsFunction=1,GsmSector={name},AbisIp=1$"] + [f"deb BtsFunction=1,GsmSector={name},Trx={t['id']}$" for t in trxs]
+        sid = sid_of.get(name, name)
+        lines += [f"deb BtsFunction=1,GsmSector={sid},AbisIp=1$"] + [f"deb BtsFunction=1,GsmSector={sid},Trx={t['id']}$" for t in trxs]
     return "\n".join(lines + ["", "gs-", "confbd-", ""])
 
 
@@ -3129,6 +3149,19 @@ def jk_anchor_4g_only_amos(row):
 
 
 
+# circles whose LTE 02 unlocks the SectorEquipmentFunctions of the node's LTE cells (02 SiteEquipment creates them LOCKED;
+# KK: kk_rf_branch_sef_amos) - DEL 2G/4G, 4G only and 4G/5G kgets: all UNLOCKED
+CIRCLE_SEF_UNLOCK = {"DEL"}
+
+
+def sef_unlock_amos(node_cells_df):
+    sefs = list(dict.fromkeys(str(s).strip() for s in node_cells_df.get("sectorEquipmentFunctionId", []) if not pd.isna(s)))
+    if not sefs:
+        return ""
+    return "\n".join(["", "####################### SectorEquipmentFunction unlock (SiteEquipment creates them LOCKED) #######################", ""]
+                     + [f"deb NodeSupport=1,SectorEquipmentFunction={s}$" for s in sefs] + [""])
+
+
 def circle_lte_amos_extras(base_path_url, site_basic_df, lte_df, nr_cell_df, circle):
     """AS / NE / RJ: append what their 04 LTE_Config (XML) has beyond the AMOS LTE scripts (user 2026-11-12) - 02 RfBranch
     refs of shared radios; 2G/4G site (RF ABIS_IP): 01 the circle's external alarms, 02 the GSM part; 4G only site with
@@ -3164,6 +3197,7 @@ def circle_lte_amos_extras(base_path_url, site_basic_df, lte_df, nr_cell_df, cir
                           "confbd+\ngs+\n\n" + anchor.rstrip("\n") + "\n\ngs-\nconfbd-\n")
             with open(lte02, "a") as file:
                 file.write(anchor + rf_branch_amos(kk_sector_rf_branch_refs(node, cells, sef_branches, shared_only=True))
+                           + (sef_unlock_amos(cells) if circle in CIRCLE_SEF_UNLOCK else "")
                            + circle_gsm_amos(circle_gsm_plan(node, row, cells, sef_branches, site_basic_text, circle)))
         if lte01 and _site_value(row, "ABIS_IP"):
             with open(lte01, "a") as file:
@@ -3242,6 +3276,8 @@ def airtel_amos_completion(base_path_url, site_basic_df, radio_hw_df, lte_df, nr
     cascaded_radio_sync(base_path_url, site_basic_df, radio_hw_df, lte_df, nr_cell_df)
     ensure_site_userlabel(base_path_url, site_basic_df)
     circle_lte_amos_extras(base_path_url, site_basic_df, lte_df, nr_cell_df, circle)
+    if circle in NR_TRANSPORT_FROM_SITE_BASIC:
+        nr_transport_from_site_basic(base_path_url, site_basic_df)
     if circle in ANCHOR_NAMES:
         # TN / CHN 4G+5G node: NR 03 Termpoint on the circle's anchor names (LTE_NR, X2_ENDC, ENM_SGW route)
         for node in site_basic_df["eNodeBName"].dropna().astype(str).str.strip().unique():
@@ -3251,6 +3287,44 @@ def airtel_amos_completion(base_path_url, site_basic_df, radio_hw_df, lte_df, nr
                 continue
             text = open(tp, encoding="utf-8", errors="replace").read()
             new = anchor_termpoint_names(text, circle, open(sb, encoding="utf-8", errors="replace").read())
+            if new != text:
+                with open(tp, "w", encoding="utf-8") as f:
+                    f.write(new)
+
+
+# circles whose 4G+5G node gets nr_transport_from_site_basic (DEL 4G/5G kgets DL-NL49053-1 / DL-NL18179-1 / DL-NL1514-1)
+NR_TRANSPORT_FROM_SITE_BASIC = {"DEL"}
+
+
+def nr_transport_from_site_basic(base_path_url, site_basic_df):
+    """4G+5G node of a NR_TRANSPORT_FROM_SITE_BASIC circle, as on its kgets: NR 01 Router=LTEUP,InterfaceIPv6=NR on
+    the encapsulation of the SiteBasic's LTE UP interface (Bridge=UP on a bridged node, else its UP VlanPort) in place of
+    the template's fixed 'cr ... VlanPort=TN_E_UP' (a port the node may not have: the cr fails and AddressIPv6=NR, the
+    NG / X2 / XN / F1 SctpEndpoints and LocalIpEndpoint with it), its ::/0 route in RouteTableIPv6Static=1; NR 03
+    Termpoint without the creates NR 01 has made (InterfaceIPv6=NR + addresses, RouteTableIPv6Static=1, SctpEndpoint=X2_ENDC)
+    and without the readinput of their X2 IP / next hop"""
+    for node in site_basic_df["eNodeBName"].dropna().astype(str).str.strip().unique():
+        paths = create_script_paths(base_path_url, node)
+        sb, nr01 = _newest(paths["commissioning"], "01_", "SiteBasic"), _newest(paths["nr"], "01_", "Sctp_Endpoint")
+        if not (sb and nr01):
+            continue
+        up = site_basic_up_interface(open(sb, encoding="utf-8", errors="replace").read(), "LTEUP")
+        if not up:
+            print(f"{node}: no Router=LTEUP UP interface in the 01 SiteBasic - NR 01 InterfaceIPv6=NR left as in the template")
+            continue
+        text = open(nr01, encoding="utf-8", errors="replace").read()
+        new = re.sub(r"cr Transport=1,Router=LTEUP,InterfaceIPv6=NR[ \t]*\n[ \t]*VlanPort=\S+[ \t]*\n[ \t]*false[ \t]*\n",
+                     "crn Transport=1,Router=LTEUP,InterfaceIPv6=NR\n"
+                     f"encapsulation {up[2]}\nbfdStaticRoutes 0\ndscpNdp 48\n"
+                     "egressQosMarking QosProfiles=1,DscpPcpMap=1\nmtu 1500\nend\n", text)
+        new = re.sub(r"(Router=LTEUP,RouteTableIPv6Static=)2\b", r"\g<1>1", new)
+        if new != text:
+            with open(nr01, "w", encoding="utf-8") as f:
+                f.write(new)
+        tp = _newest(paths["nr"], "03_", "Termpoint")
+        if tp:
+            text = open(tp, encoding="utf-8", errors="replace").read()
+            new = drop_anchor_creates(text, "LTEUP")
             if new != text:
                 with open(tp, "w", encoding="utf-8") as f:
                     f.write(new)

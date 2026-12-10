@@ -88,14 +88,14 @@ UNMAPPED = {
         "tnPortId": "no transport-port reference in the DEL SSIS: nothing names a "
                     "TN_ interface, and there is no upIpAddressRef column as in AP",
         "Bridge_tnPortId": "not present in any DEL sheet",
-        "NR_PORT": "no 5G data in the DEL inputs",
-        "NR_vlan": "no 5G data in the DEL inputs",
-        "NR_IP": "no 5G data in the DEL inputs",
-        "NR_GW": "no 5G data in the DEL inputs",
-        "NR_ENDC_IP": "no 5G data in the DEL inputs",
-        "NR_ENDC_GW": "no 5G data in the DEL inputs",
-        "Anchor_ENDC_IP": "no 5G data in the DEL inputs",
-        "Anchor_ENDC_GW": "no 5G data in the DEL inputs",
+        "NR_PORT": "no 5G IP plan in the inputs (5G mail: gNB IP1 / IP2, 5G VLAN / GW, Anchor eNB IP1)",
+        "NR_vlan": "no 5G IP plan in the inputs (5G mail: gNB IP1 / IP2, 5G VLAN / GW, Anchor eNB IP1)",
+        "NR_IP": "no 5G IP plan in the inputs (5G mail: gNB IP1 / IP2, 5G VLAN / GW, Anchor eNB IP1)",
+        "NR_GW": "no 5G IP plan in the inputs (5G mail: gNB IP1 / IP2, 5G VLAN / GW, Anchor eNB IP1)",
+        "NR_ENDC_IP": "no 5G IP plan in the inputs (5G mail: gNB IP1 / IP2, 5G VLAN / GW, Anchor eNB IP1)",
+        "NR_ENDC_GW": "no 5G IP plan in the inputs (5G mail: gNB IP1 / IP2, 5G VLAN / GW, Anchor eNB IP1)",
+        "Anchor_ENDC_IP": "no 5G IP plan in the inputs (5G mail: gNB IP1 / IP2, 5G VLAN / GW, Anchor eNB IP1)",
+        "Anchor_ENDC_GW": "no 5G IP plan in the inputs (5G mail: gNB IP1 / IP2, 5G VLAN / GW, Anchor eNB IP1)",
         "Anchor Gnb ID": "no 5G data in the DEL inputs",
         "Anchor NR IP": "no 5G data in the DEL inputs",
     },
@@ -113,10 +113,26 @@ UNMAPPED = {
                      "GSM sector",
     },
     "NR-CELL": {
-        "*": "no 5G data in the DEL inputs - the DEL CCR workbooks are 2G RF data "
-             "entry forms (BCCH/BSIC/CGI), and a 5G CCR would be needed",
+        "*": "no 5G mail sheet in the inputs: save the 5G mail table (Site Id, nRCellCUId, Cell, nrPCI, "
+             "nrRSI/RACH, Gnodeb, RIM ID) as an Excel and upload it with the SSIS",
     },
 }
+
+# NR-CELL: what the 5G mail gives per cell (Site Id, nRCellCUId, Cell, nrPCI, nrRSI/RACH, Gnodeb, RIM ID) and the rest
+# as on every DEL 4G+5G kget (DL-NL49053-1, DL-NL1514-1, DL-NL18179-1, 2026-12-10): the gNB is the node of the site's
+# TDD cells, sector N (A=1, B=2, C=3) on SectorEquipmentFunction SN_N1 / NRSectorCarrier SN_N11, cellLocalId 31N,
+# SSB 629952, arfcnDL/UL 630000, 100 MHz, 200 W, nRTAC = the node's LTE tac, lat / long = its LTE cells'.
+NR_MAIL_COLUMNS = {                 # template column -> mail headers (compared without case / spaces / punctuation)
+    "gUtranCell": ("nRCellCUId", "nRCellDUId", "gUtranCell", "NR Cell Name"),
+    "Cell": ("Cell", "Sector"),
+    "nRPCI": ("nrPCI", "nRPCI", "PCI"),
+    "rachRootSequence": ("nrRSI/RACH", "nrRSI", "RSI", "RACH", "rachRootSequence"),
+    "gNBId": ("Gnodeb", "gNodeB", "gNBId", "gNodeB ID", "Gnodeb ID"),
+    "SetID": ("RIM ID", "RIMID", "SetID", "Set ID"),
+}
+NR_RADIO_TYPE = "AIR 3268 B78AA"    # DL-NL18179-1; not in the mail (DL-NL49053-1 AIR 3268 B42, DL-NL1514-1 AIR 3255)
+NR_FIXED = {"ssbFrequency": 629952, "arfcnDL": 630000, "arfcnUL": 630000, "bSChannelBwDL/UL": 100,
+            "configuredMaxTxPower": 200000}
 
 
 # -- reading a tall sheet ----------------------------------------------------
@@ -390,7 +406,6 @@ def build_radio_hw(data: SiteData) -> list[dict]:
             "eNodeBName": node, "Configuration_in_Node": CONFIGURATION_IN_NODE, "sectorEquipmentFunctionId": sector,
             "Tech": band, "Radio_UnitId": unit, "riLinkId": unit, "RiPort_BB": None, "RiPort_Radio": "DATA_1",
         }))
-    _warn_shared_ports(rows)
     return rows
 
 
@@ -486,14 +501,248 @@ def build_lte_cell(data: SiteData) -> list[dict]:
 
 # -- NR-CELL -----------------------------------------------------------------
 
+def _norm(name) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(name or "").lower())
+
+
+def _mail_value(record: Record, column: str):
+    """A 5G mail value by template column (NR_MAIL_COLUMNS), whatever spelling the mail header has"""
+    wanted = {_norm(n) for n in NR_MAIL_COLUMNS[column]}
+    for col in record.hit.sheet.columns:
+        if _norm(col.name) in wanted and col.index < len(record.row) and record.row[col.index] is not None:
+            return record.row[col.index]
+    return None
+
+
+def _sector_number(cell_name, letter) -> int | None:
+    """A -> 1, B -> 2, C -> 3 ... from the mail's Cell column, else the last letter of the cell name"""
+    for v in (letter, str(cell_name or "").strip()[-1:]):
+        v = str(v or "").strip().upper()
+        if len(v) == 1 and v.isalpha():
+            return ord(v) - ord("A") + 1
+    return None
+
+
+def _mail_records(data: SiteData) -> list[Record]:
+    """Rows of the 5G mail sheet: a sheet with an NR cell name and a PCI column (header spellings vary per mail)"""
+    cell_names, pci_names = ({_norm(n) for n in NR_MAIL_COLUMNS[c]} for c in ("gUtranCell", "nRPCI"))
+    mail = [Record(hit, row) for hit in data.hits
+            if {_norm(c.name) for c in hit.sheet.columns} & cell_names
+            and {_norm(c.name) for c in hit.sheet.columns} & pci_names
+            for row in hit.rows]
+    # a cell name has letters: the IP plan row under the cell table (5G_DATA) has the site's 2G RA number there
+    return [r for r in mail if re.search(r"[A-Za-z]", str(_mail_value(r, "gUtranCell") or ""))]
+
+
+# -- 5G site layout ------------------------------------------------------------
+# The SSIS puts L900 / L1800 / TDD on LD<site> and L2100 on LU<site>. A DEL site with 5G runs it the other way (DEL
+# kgets LD49053 / LD18179 = F1+F3+F8 on eNBId 9<site>; DL-NL49053-1 / DL-NL18179-1 / DL-NL1514-1 = T1+T2 + the NR
+# cells on eNBId 6<site>, fingerprint = node name): with a 5G mail sheet in the inputs (user 2026-12-10) L2100 goes
+# to LD, TDD to the LU node, and the LU node takes the 5G BBU name DL-NL<site>-1, keeping its eNBId / transport.
+
+def nr_layout(data: SiteData) -> dict | None:
+    """{'ld', 'lu', 'gnb'} SSIS node names and 5G node name when the inputs carry a 5G mail sheet, else None"""
+    if not _mail_records(data):
+        return None
+    nodes = list(_enb_ids(data))
+    ld = next((n for n in nodes if re.fullmatch(r"LD\d+", str(n))), None)
+    lu = next((n for n in nodes if re.fullmatch(r"LU\d+", str(n))), None)
+    if not ld or not lu:
+        print(f"  WARN  5G site {data.key}: no LD + LU node pair in the SSIS ({nodes}) - 4G layout and names kept")
+        return None
+    return {"ld": ld, "lu": lu, "gnb": f"DL-NL{lu[2:]}-1"}
+
+
+def _layer_node(layout: dict, node, tdd: bool, band) -> str:
+    """The node a 4G layer sits on at a 5G site: TDD on the 5G node, L2100 on LD, the rest where the SSIS has it"""
+    if tdd:
+        return layout["gnb"]
+    if band == "L2100":
+        return layout["ld"]
+    return layout["gnb"] if node == layout["lu"] else node
+
+
+def site_basic_sheet(data: SiteData) -> list[dict]:
+    """Site_Basic; at a 5G site the LU node row becomes the 5G node DL-NL<site>-1 (Configuration_in_Node LTE_NR);
+    with the 5G IP plan in the inputs its addressing replaces the SSIS one (apply_ip_plan)"""
+    rows, layout = build_site_basic(data), nr_layout(data)
+    for row in rows if layout else []:
+        if row["eNodeBName"] == layout["lu"]:
+            row.update({"eNodeBName": layout["gnb"], "Fingerprint": layout["gnb"], "Configuration_in_Node": "LTE_NR"})
+    apply_ip_plan(data, rows, layout)
+    return rows
+
+
+# -- 5G IP plan ----------------------------------------------------------------
+# The 5G mail also carries the site's IP plan (user 2026-12-10, 5G_DATA): one row per site under 'Site ID', '2G UP
+# VLAN (ABIS)', '4G BBU1 UP VLAN', ... '5G VLAN', '5G GW', 'gNB IP1', 'gNB IP2', '5G Anchor GW', 'Anchor eNB IP1'. Its
+# GW columns carry the prefix length ('100.110.173.97/29'), the IP columns the bare host. BBU1 (MP1) = LD node,
+# BBU2 (MP2) = the 5G BBU; gNB IP1 = NR_IP, gNB IP2 = NR_ENDC_IP (X2), Anchor eNB IP1 = Anchor_ENDC_IP of LD.
+# The 5G runs on the UP VLAN (DEL 5G kgets: InterfaceIPv6=NR on the UP VlanPort / Bridge=UP), so NR_PORT = tnPortId.
+
+def ip_plan(data: SiteData) -> dict | None:
+    """{normalised header: value} of the site's IP plan row, from any input sheet: the plan may have a sheet of its
+    own or sit under the 5G cell table (header row inside the sheet body), None when no input has one"""
+    for wb in data.workbooks:
+        for sheet in wb.sheets:
+            tables = [[c.name for c in sheet.columns]] if _is_plan_header([c.name for c in sheet.columns]) else []
+            header = tables[0] if tables else None
+            for row in sheet.rows if header else []:
+                if _plan_site(row, header) == data.key:
+                    return _plan_row(header, row)
+            for i, row in enumerate(sheet.rows):
+                if not _is_plan_header(row):
+                    continue
+                for below in sheet.rows[i + 1:]:
+                    if _is_plan_header(below):
+                        break
+                    if _plan_site(below, row) == data.key:
+                        return _plan_row(row, below)
+    return None
+
+
+def _is_plan_header(row) -> bool:
+    names = {_norm(v) for v in row if v is not None}
+    return {"gnbip1", "4gbbu1mpip"} <= names
+
+
+def _plan_site(row, header) -> str | None:
+    i = next((n for n, h in enumerate(header) if _norm(h) == "siteid"), 0)
+    return re.sub(r"\.0$", "", str(row[i]).strip()) if i < len(row) and row[i] is not None else None
+
+
+def _plan_row(header, row) -> dict:
+    return {_norm(h): row[i] for i, h in enumerate(header) if h is not None and i < len(row) and row[i] is not None}
+
+
+def _ip_gw(plan: dict, ip_key: str, gw_key: str) -> tuple[str | None, str | None]:
+    """(ip/prefix, gw) from a plan pair whose GW column carries the prefix length"""
+    ip, gw = (str(plan[k]).strip() if plan.get(k) else None for k in (_norm(ip_key), _norm(gw_key)))
+    prefix = gw.split("/", 1)[1] if gw and "/" in gw else None
+    if ip and prefix and "/" not in ip:
+        ip = f"{ip}/{prefix}"
+    return ip, gw.split("/", 1)[0] if gw else None
+
+
+def _vlan(plan: dict, key: str):
+    v = plan.get(_norm(key))
+    return re.sub(r"\.0$", "", str(v).strip()) if v is not None else None
+
+
+def apply_ip_plan(data: SiteData, rows: list[dict], layout: dict | None) -> None:
+    """Site_Basic addressing from the 5G IP plan (see above), when an input carries it"""
+    plan = ip_plan(data)
+    if not plan or not rows:
+        return
+    names = [r["eNodeBName"] for r in rows]
+    ld = next((n for n in names if re.fullmatch(r"LD\d+", str(n))), names[0])
+    nr = layout["gnb"] if layout else next((n for n in names if re.fullmatch(r"LU\d+", str(n))), None)
+    for row in rows:
+        bbu = "4G BBU1" if row["eNodeBName"] == ld else "4G BBU2" if row["eNodeBName"] == nr else None
+        if not bbu:
+            continue
+        for plane, (vl, ip, gw) in (("MP", ("OAM_vlan", "OAM_IP", "OAM_GW")), ("CP", ("LTE_S1_vlan", "LTE_S1_IP", "LTE_S1_GW")),
+                                    ("UP", ("LTE_UP_vlan", "LTE_UP_IP", "LTE_UP_GW"))):
+            a, g = _ip_gw(plan, f"{bbu} {plane} IP", f"{bbu} {plane} GW")
+            if a:
+                row.update({vl: _vlan(plan, f"{bbu} {plane} VLAN"), ip: a, gw: g})
+        if row["eNodeBName"] == ld:
+            a, g = _ip_gw(plan, "2G UP IP (ABIS)", "2G UP GW (ABIS)")
+            if a:
+                row.update({"ABIS_vlan": _vlan(plan, "2G UP VLAN (ABIS)"), "ABIS_IP": a, "ABIS_GW": g})
+            a, g = _ip_gw(plan, "Anchor eNB IP1", "5G Anchor GW")
+            if a:
+                row.update({"Anchor_ENDC_IP": a, "Anchor_ENDC_GW": g})
+        else:
+            a, g = _ip_gw(plan, "gNB IP1", "5G GW")
+            x2, _ = _ip_gw(plan, "gNB IP2", "5G GW")
+            if a:
+                row.update({"NR_PORT": row.get("tnPortId"), "NR_vlan": _vlan(plan, "5G VLAN"), "NR_IP": a, "NR_GW": g,
+                            "NR_ENDC_IP": x2, "NR_ENDC_GW": g if x2 else None})
+
+
+# AIR on the 5G BBU, as on the DEL 5G kgets: FRU AAS-S<n>_N1, RiLink S<n>_N1-1 on baseband RiPort K / L / M, DATA_1
+NR_RI_PORTS = "KLM"
+
+
+def radio_hw_sheet(data: SiteData) -> list[dict]:
+    """Radio_HW; at a 5G site the radios follow their layer (nr_layout) and the NR cells' AIRs are added"""
+    rows, layout = build_radio_hw(data), nr_layout(data)
+    if layout:
+        tdd = {(c["eNodeBName"], c["sectorEquipmentFunctionId"]) for c in build_lte_cell(data)
+               if c["Eutrancell_Type"] == "TDD"}
+        for row in rows:
+            row["eNodeBName"] = _layer_node(layout, row["eNodeBName"],
+                                            (row["eNodeBName"], row["sectorEquipmentFunctionId"]) in tdd, row.get("Tech"))
+    for cell in build_nr_cell(data):
+        sef = cell.get("sectorEquipmentFunctionId")
+        n = int(re.match(r"S(\d+)_", sef).group(1)) if sef and re.match(r"S(\d+)_", sef) else 0
+        if not n or n > len(NR_RI_PORTS) or any(r["sectorEquipmentFunctionId"] == sef for r in rows):
+            continue
+        rows.append({
+            "eNodeBName": cell["gNodeBName"], "Configuration_in_Node": "LTE_NR", "sectorEquipmentFunctionId": sef,
+            "Tech": "NR", "Radio_Type": cell["Radio_Type"], "Radio_UnitId": f"AAS-{sef}", "riLinkId": f"{sef}-1",
+            "RiPort_BB": NR_RI_PORTS[n - 1], "RiPort_Radio": "DATA_1",
+        })
+    _warn_shared_ports(rows)
+    return rows
+
+
+def lte_cell_sheet(data: SiteData) -> list[dict]:
+    """LTE-CELL; at a 5G site the cells follow their layer (nr_layout), enbId = their node's eNBId"""
+    rows, layout = build_lte_cell(data), nr_layout(data)
+    if layout:
+        enbs = _enb_ids(data)
+        for row in rows:
+            node = _layer_node(layout, row["eNodeBName"], row["Eutrancell_Type"] == "TDD", band_label(row["earfcndl"]))
+            row["eNodeBName"], row["enbId"] = node, enbs.get(layout["lu"] if node == layout["gnb"] else node)
+    return rows
+
+
 def build_nr_cell(data: SiteData) -> list[dict]:
-    """Empty: the DEL inputs carry no 5G data."""
-    return []
+    """One row per NR cell of the 5G mail sheet (NR_MAIL_COLUMNS), the rest as on the DEL 4G+5G kgets"""
+    mail = _mail_records(data)
+    if not mail:
+        return []
+    layout = nr_layout(data)
+    lte = lte_cell_sheet(data)
+    tdd = [c for c in lte if c["Eutrancell_Type"] == "TDD"]
+    nodes = [r["eNodeBName"] for r in site_basic_sheet(data)]
+    gnb = layout["gnb"] if layout else tdd[0]["eNodeBName"] if tdd else (nodes[-1] if nodes else None)
+    node_cells = [c for c in lte if c["eNodeBName"] == gnb] or lte
+    first = lambda key: next((c[key] for c in node_cells if c.get(key)), None)
+    if not tdd:
+        print(f"  WARN  NR-CELL: no TDD cells on site {data.key} - gNodeBName {gnb} (last 4G node), check it")
+
+    rows, seen = [], set()
+    for record in mail:
+        cell = str(_mail_value(record, "gUtranCell")).strip()
+        if cell in seen:
+            continue
+        seen.add(cell)
+        n = _sector_number(cell, _mail_value(record, "Cell"))
+        rows.append({
+            "gNodeBName": gnb,
+            "gUtranCell": cell,
+            "Radio_Type": NR_RADIO_TYPE,
+            "gNBId": _mail_value(record, "gNBId"),
+            "sectorEquipmentFunctionId": f"S{n}_N1" if n else None,
+            "nRSectorCarrierId": f"S{n}_N11" if n else None,
+            "cellLocalId": 310 + n if n else None,
+            "nRPCI": _mail_value(record, "nRPCI"),
+            "nRTAC": first("tac"),
+            "rachRootSequence": _mail_value(record, "rachRootSequence"),
+            **NR_FIXED,
+            "Latitude": first("Latitude"),
+            "Longitude": first("Longitude"),
+            "SetID": _mail_value(record, "SetID"),
+        })
+    return rows
 
 
 BUILDERS = {
-    "Site_Basic": build_site_basic,
-    "Radio_HW": build_radio_hw,
-    "LTE-CELL": build_lte_cell,
+    "Site_Basic": site_basic_sheet,
+    "Radio_HW": radio_hw_sheet,
+    "LTE-CELL": lte_cell_sheet,
     "NR-CELL": build_nr_cell,
 }

@@ -1039,6 +1039,9 @@ class Replay:
                         if arx.search(a):
                             val = self.value_of(k, a)
                             break
+                    cls = mo["ldn"].rsplit(",", 1)[-1].split("=")[0]
+                    if not val and arx.search(cls[0].lower() + cls[1:] + "Id"):
+                        val = mo["ldn"].rsplit("=", 1)[-1]      # the MO's own id attribute (routeTableIPv4StaticId ...)
                     if val is not None:
                         break
                 self.nr = len(keys)

@@ -166,7 +166,16 @@ def strip_dot(value: str | None) -> str | None:
     if value is None:
         return None
     s = str(value).strip()
-    return s.replace(".", "") if s else None
+    if not s:
+        return None
+    if "." in s:
+        # degrees * 10^6: a float from Excel loses trailing zeros (77.305720 -> '77.30572'), dropping the dot alone
+        # would give 7730572
+        try:
+            return str(int(round(float(s) * 1_000_000)))
+        except ValueError:
+            pass
+    return s.replace(".", "")
 
 
 # EARFCN -> the band label used in the #Template strings
