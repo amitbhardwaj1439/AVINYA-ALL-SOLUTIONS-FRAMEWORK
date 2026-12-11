@@ -176,7 +176,7 @@ set ENodeBFunction=1 dnsLookupOnTai 1
 set ENodeBFunction=1$ zzzTemporary13 -2000000000
 set ENodeBFunction=1 caAwareMfbiIntraCellHo false
 set ENodeBFunction=1 mfbiSupportPolicy false
-set ENodeBFunction=1 s1HODirDataPathAvail true
+set ENodeBFunction=1 s1HODirDataPathAvail false
 set ENodeBFunction=1 gtpuErrorIndicationDscp 48
 set ENodeBFunction=1 timePhaseMaxDeviationIeNbCa 30
 set ENodeBFunction=1 s1GtpuEchoEnable 0
@@ -207,11 +207,11 @@ set ENodeBFunction=1 x2IpAddrViaS1Active true
 set ENodeBFunction=1 x2retryTimerMaxAuto 1440
 set ENodeBFunction=1 timeAndPhaseSynchAlignment true
 set ENodeBFunction=1 timeAndPhaseSynchCritical true
-set ENodeBFunction=1 csmMinHighHitThreshold 50
+set ENodeBFunction=1 csmMinHighHitThreshold 70
 set ENodeBFunction=1,RadioBearerTable=default,MACConfiguration=1$ ulMaxHARQTx 4
 set ENodeBFunction=1,AdmissionControl=1$ dlAdmDifferentiationThr 750
 set ENodeBFunction=1,AdmissionControl=1$ ulAdmDifferentiationThr 750
-set AutoCellCapEstFunction=1$ useEstimatedCellCap true
+set AutoCellCapEstFunction=1$ useEstimatedCellCap false
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionGeran=1$ anrStateGsm 1
 
 ################  QciProfilePredefined ########################
@@ -248,7 +248,7 @@ set QciTable=default,QciProfilePredefined=qci3$ drxPriority 0
 set QciTable=default,QciProfilePredefined=qci5$ drxPriority 1
 set QciTable=default,QciProfilePredefined=qci1$ drxProfileRef ENodeBFunction=1,DrxProfile=1
 set QciTable=default,QciProfilePredefined=qci2$ drxProfileRef ENodeBFunction=1,DrxProfile=2
-set QciTable=default,QciProfilePredefined=qci5$ drxProfileRef ENodeBFunction=1,DrxProfile=5
+set QciTable=default,QciProfilePredefined=qci5$ drxProfileRef ENodeBFunction=1,DrxProfile=0
 set QciTable=default,QciProfilePredefined=QCI6$ dscp 38
 set QciTable=default,QciProfilePredefined=QCI7$ dscp 36
 set QciTable=default,QciProfilePredefined=QCI8$ dscp 34
@@ -345,7 +345,7 @@ set QciTable=default,QciProfilePredefined=qci1$ resourceAllocationStrategy 1
 set QciTable=default,QciProfilePredefined=qci2$ resourceAllocationStrategy 0
 set QciTable=default,QciProfilePredefined=qci3$ resourceAllocationStrategy 0
 set QciTable=default,QciProfilePredefined=qci4$ resourceAllocationStrategy 0
-set QciTable=default,QciProfilePredefined=qci5$ resourceAllocationStrategy 1
+set QciTable=default,QciProfilePredefined=qci5$ resourceAllocationStrategy 0
 set QciTable=default,QciProfilePredefined=qci3$ schedulingAlgorithm 0
 set QciTable=default,QciProfilePredefined=qci4$ schedulingAlgorithm 0
 
@@ -356,14 +356,14 @@ set Transport=1,SctpProfile=1 assocMaxRtx 10
 set Transport=1,SctpProfile=1 heartbeatInterval 30000
 set Transport=1,SctpProfile=1 initRto 350
 set Transport=1,SctpProfile=1 maxRto 500
-set Transport=1,SctpProfile=1 maxInStreams 27
+set Transport=1,SctpProfile=1 maxInStreams 2
 set Transport=1,SctpProfile=1 maxInitRt 8
-set Transport=1,SctpProfile=1 maxOutStreams 27
+set Transport=1,SctpProfile=1 maxOutStreams 2
 set Transport=1,SctpProfile=1 transmitBufferSize 64
 set Transport=1,SctpProfile=1 minRto 300
 set Transport=1,SctpProfile=1 pathMaxRtx 5
-set Transport=1,SctpProfile=1 hbMaxBurst 0
-set Transport=1,SctpProfile=1 maxSctpPduSize 1460
+set Transport=1,SctpProfile=1 hbMaxBurst 1
+set Transport=1,SctpProfile=1 maxSctpPduSize 1480
 
 ##########  DRX Profile ##############
 
@@ -372,22 +372,22 @@ lset ENodeBFunction=1,DrxProfile=2$ drxInactivityTimer 6
 lset ENodeBFunction=1,DrxProfile=0$ drxInactivityTimer 14
 lset ENodeBFunction=1,DrxProfile=1$ drxRetransmissionTimer 1
 lset ENodeBFunction=1,DrxProfile=2$ drxRetransmissionTimer 1
-lset ENodeBFunction=1,DrxProfile=0$ drxRetransmissionTimer 4
-lset ENodeBFunction=1,DrxProfile=1$ longDrxCycle 3
-lset ENodeBFunction=1,DrxProfile=2$ longDrxCycle 3
+lset ENodeBFunction=1,DrxProfile=0$ drxRetransmissionTimer 1
+lset ENodeBFunction=1,DrxProfile=1$ longDrxCycle 7
+lset ENodeBFunction=1,DrxProfile=2$ longDrxCycle 9
 lset ENodeBFunction=1,DrxProfile=0$ longDrxCycle 9
-lset ENodeBFunction=1,DrxProfile=1$ longDrxCycleOnly 3
-lset ENodeBFunction=1,DrxProfile=2$ longDrxCycleOnly 3
-lset ENodeBFunction=1,DrxProfile=0$ longDrxCycleOnly 9
+lset ENodeBFunction=1,DrxProfile=1$ longDrxCycleOnly 7
+lset ENodeBFunction=1,DrxProfile=2$ longDrxCycleOnly 7
+lset ENodeBFunction=1,DrxProfile=0$ longDrxCycleOnly 7
 lset ENodeBFunction=1,DrxProfile=1$ onDurationTimer 7
-lset ENodeBFunction=1,DrxProfile=2$ onDurationTimer 6
+lset ENodeBFunction=1,DrxProfile=2$ onDurationTimer 7
 lset ENodeBFunction=1,DrxProfile=0$ onDurationTimer 7
 lset ENodeBFunction=1,DrxProfile=1$ shortDrxCycle 7
 lset ENodeBFunction=1,DrxProfile=2$ shortDrxCycle 7
 lset ENodeBFunction=1,DrxProfile=0$ shortDrxCycle 7
 lset ENodeBFunction=1,DrxProfile=1$ shortDrxCycleTimer 0
-lset ENodeBFunction=1,DrxProfile=2$ shortDrxCycleTimer 0
-lset ENodeBFunction=1,DrxProfile=0$ shortDrxCycleTimer 1
+lset ENodeBFunction=1,DrxProfile=2$ shortDrxCycleTimer 4
+lset ENodeBFunction=1,DrxProfile=0$ shortDrxCycleTimer 4
 lset ENodeBFunction=1,DrxProfile=1$ drxState 1
 set AnrPciConflictDrxProfile=1 anrPciConflictDrxInactivityTimer 8
 set AnrPciConflictDrxProfile=1 anrPciConflictOnDurationTimer 4
@@ -420,7 +420,7 @@ set ENodeBFunction=1,AnrFunction=1 removeNrelTime 2
 set ENodeBFunction=1,AnrFunction=1 probCellDetectMedHoSuccThres 60
 set ENodeBFunction=1,AnrFunction=1 plmnWhiteListEnabled false
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionEUtran=1 cellAddRsrpThresholdEutran -1080
-set ENodeBFunction=1,AnrFunction=1,AnrFunctionUtran=1 anrStateUtran 1
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionUtran=1 anrStateUtran 0
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionUtran=1 hoAllowedUtranPolicy true
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionEUtran=1 lbCellOffloadCapacityPolicy 1000
 set ENodeBFunction=1,AnrFunction=1$ removeNcellTime 1
@@ -433,31 +433,31 @@ set ENodeBFunction=1,AnrFunction=1$ probCellDetectMedHoSuccTime 2
 ######## Timer Profile ####################
 
 set QciTable=default,QciProfilePredefined=qci1 rlfProfileRef ENodeBFunction=1,RlfProfile=1
-set RlfProfile=1$ n310 20
+set RlfProfile=1$ n310 10
 set RlfProfile=1$ n311 1
 set RlfProfile=1$ t301 1000
 set RlfProfile=1$ t310 2000
-set RlfProfile=1$ t311 3000
-set Rrc=1 t311 3000
+set RlfProfile=1$ t311 10000
+set Rrc=1 t311 10000
 set Rrc=1 tRrcConnReest 2
-set Rrc=1 tWaitForRrcConnReest 9
+set Rrc=1 tWaitForRrcConnReest 10
 seti . tRrcConnectionSetup 3
-set Rrc=1 t301 400
+set Rrc=1 t301 1000
 set Rrc=1 t304 1000
 set Rrc=1 tRrcConnectionReconfiguration 10
 set Rcs=1 rlcDlDeliveryFailureAction 1
 set Rcs=1 tInactivityTimer 10
 set RlfProfile=0$ n310 20
-set RlfProfile=10$ n310 20
-set RlfProfile=11$ n310 20
-set RlfProfile=12$ n310 20
-set RlfProfile=13$ n310 20
-set RlfProfile=14$ n310 20
-set RlfProfile=15$ n310 20
-set RlfProfile=16$ n310 20
-set RlfProfile=17$ n310 20
-set RlfProfile=18$ n310 20
-set RlfProfile=19$ n310 20
+set RlfProfile=10$ n310 10
+set RlfProfile=11$ n310 10
+set RlfProfile=12$ n310 10
+set RlfProfile=13$ n310 10
+set RlfProfile=14$ n310 10
+set RlfProfile=15$ n310 10
+set RlfProfile=16$ n310 10
+set RlfProfile=17$ n310 10
+set RlfProfile=18$ n310 10
+set RlfProfile=19$ n310 10
 set RlfProfile=2$ n310 20
 set RlfProfile=20$ n310 20
 set RlfProfile=21$ n310 20
@@ -469,14 +469,14 @@ set RlfProfile=6$ n310 20
 set RlfProfile=7$ n310 20
 set RlfProfile=8$ n310 20
 set RlfProfile=9$ n310 20
-set RlfProfile=0$ t301 2000
+set RlfProfile=0$ t301 400
 set RlfProfile=0$ t310 2000
 set ENodeBFunction=1,RadioBearerTable=default,DataRadioBearer=1$ dlMaxRetxThreshold 16
 set ENodeBFunction=1,RadioBearerTable=default,DataRadioBearer=1$ ulMaxRetxThreshold 32
 set ENodeBFunction=1,RadioBearerTable=default,SignalingRadioBearer=1$ dlMaxRetxThreshold 16
 set ENodeBFunction=1,RadioBearerTable=default,SignalingRadioBearer=1$ ulMaxRetxThreshold 32
 set ENodeBFunction=1,RadioBearerTable=default,DataRadioBearer=1$ tPollRetransmitUl 120
-set RlfProfile=5$ t301 1000
+set RlfProfile=5$ t301 400
 
 ################   AdmissionControl #########################
 
@@ -519,7 +519,7 @@ set LoadBalancingFunction=1 lbThreshold 30
 set LoadBalancingFunction=1 lbHitRateEUtranAddThreshold 5
 set LoadBalancingFunction=1 lbHitRateEUtranMeasUeIntensity 10
 set LoadBalancingFunction=1 lbHitRateEUtranMeasUeThreshold 10
-set LoadBalancingFunction=1 lbHitRateEUtranRemoveThreshold 1
+set LoadBalancingFunction=1 lbHitRateEUtranRemoveThreshold 2
 set LoadBalancingFunction=1 lbMeasScalingLimit 30
 
 
@@ -533,38 +533,47 @@ set ENodeBFunction=1,EUtranCell.DD=.* dlBlerTargetEnabled true
 set ENodeBFunction=1,EUtranCell.DD=.* drxActive true
 set ENodeBFunction=1,EUtranCell.DD=.* enableServiceSpecificHARQ true
 set ENodeBFunction=1,EUtranCell.DD=.* pdcchCovImproveDtx true
-set ENodeBFunction=1,EUtranCell.DD=.* pdcchCovImproveSrb true
+set ENodeBFunction=1,EUtranCellTDD=.* pdcchCovImproveSrb true
+set L2100 pdcchCovImproveSrb true
+set L1800 pdcchCovImproveSrb false
+set L900 pdcchCovImproveSrb false
 set ENodeBFunction=1,EUtranCell.DD=.* pdcchTargetBler 24
 set ENodeBFunction=1,EUtranCell.DD=.* pdcchTargetBlerPCell 22
 set ENodeBFunction=1,EUtranCell.DD=.* pMaxServingCell 1000
 set ENodeBFunction=1,EUtranCell.DD=.* tReorderingAutoConfiguration true
-set ENodeBFunction=1,EUtranCell.DD=.* tTimeAlignmentTimer 1920
+set ENodeBFunction=1,EUtranCellTDD=.* tTimeAlignmentTimer 1920
+set L2100 tTimeAlignmentTimer 1920
+set L1800 tTimeAlignmentTimer 0
+set L900 tTimeAlignmentTimer 0
 set ENodeBFunction=1,EUtranCell.DD=.* ulBlerTargetEnabled true
 set L2100 ulHarqVolteBlerTarget 2
 set L1800 ulHarqVolteBlerTarget 2
 set L900 ulHarqVolteBlerTarget 2
-set TDD41 ulHarqVolteBlerTarget 3
+set TDD41 ulHarqVolteBlerTarget 2
 set ENodeBFunction=1,EUtranCell.DD=.* adaptiveCfiHoProhibit 0
-set ENodeBFunction=1,EUtranCell.DD=.* enableSinrUplinkClpc true
+set ENodeBFunction=1,EUtranCellTDD=.* enableSinrUplinkClpc true
+set L2100 enableSinrUplinkClpc true
+set L1800 enableSinrUplinkClpc false
+set L900 enableSinrUplinkClpc false
 set ENodeBFunction=1,EUtranCell.DD=.* pdcchCovImproveQci1 true
 set L2100 pdcchOuterLoopUpStepVolte 6
 set L1800 pdcchOuterLoopUpStepVolte 6
 set L900 pdcchOuterLoopUpStepVolte 6
-set TDD41 pdcchOuterLoopUpStepVolte 9
+set TDD41 pdcchOuterLoopUpStepVolte 6
 set ENodeBFunction=1,EUtranCell.DD=.* pdcchTargetBlerVolte 6
 set ENodeBFunction=1,EUtranCell.DD=.* alpha 10
-set L2100 pZeroNominalPucch -108
-set L1800 pZeroNominalPucch -108
+set L2100 pZeroNominalPucch -117
+set L1800 pZeroNominalPucch -117
 set L900 pZeroNominalPucch -117
 set TDD41 pZeroNominalPucch -117
 set ENodeBFunction=1,EUtranCell.DD=.* cfraEnable true
-set L2100 changeNotification changeNotificationSIB15=true
-set L1800 changeNotification changeNotificationSIB15=true
-set L900 changeNotification changeNotificationSIB15=true
+set L2100 changeNotification changeNotificationSIB15=false
+set L1800 changeNotification changeNotificationSIB15=false
+set L900 changeNotification changeNotificationSIB15=false
 set TDD41 changeNotification changeNotificationSIB15=false
-set L2100 changeNotification changeNotificationSIB16=true
-set L1800 changeNotification changeNotificationSIB16=true
-set L900 changeNotification changeNotificationSIB16=true
+set L2100 changeNotification changeNotificationSIB16=false
+set L1800 changeNotification changeNotificationSIB16=false
+set L900 changeNotification changeNotificationSIB16=false
 set TDD41 changeNotification changeNotificationSIB16=false
 set L2100 changeNotification changeNotificationSIB7=true
 set L1800 changeNotification changeNotificationSIB7=true
@@ -580,9 +589,9 @@ set ENodeBFunction=1,EUtranCell.DD=.* changeNotification changeNotificationSIB1=
 set ENodeBFunction=1,EUtranCell.DD=.* changeNotification changeNotificationSIB6=true
 set ENodeBFunction=1,EUtranCell.DD=.* changeNotification changeNotificationSIB5=true
 set ENodeBFunction=1,EUtranCell.DD=.* changeNotification changeNotificationSIB13=true
-set L2100 changeNotification changeNotificationSIB8=true
-set L1800 changeNotification changeNotificationSIB8=true
-set L900 changeNotification changeNotificationSIB8=true
+set L2100 changeNotification changeNotificationSIB8=false
+set L1800 changeNotification changeNotificationSIB8=false
+set L900 changeNotification changeNotificationSIB8=false
 set TDD41 changeNotification changeNotificationSIB8=false
 set ENodeBFunction=1,EUtranCell.DD=.* mappingInfoCe mappingInfoSIB10=0
 set ENodeBFunction=1,EUtranCell.DD=.* hoOptAdjThresholdAbs 5
@@ -596,18 +605,25 @@ set ENodeBFunction=1,EUtranCell.DD=.* servOrPrioTriggeredIFHo 0
 set ENodeBFunction=1,EUtranCell.DD=.* ul64qamEnabled true
 set ENodeBFunction=1,EUtranCell.DD=.* dl256QamEnabled true
 set ENodeBFunction=1,EUtranCell.DD=[^,]+$ qRxLevMinCe -140
-set ENodeBFunction=1,EUtranCell.DD=.* pdcchLaGinrMargin 30
+set ENodeBFunction=1,EUtranCellTDD=.* pdcchLaGinrMargin 30
+set L2100 pdcchLaGinrMargin 30
+set L1800 pdcchLaGinrMargin 100
+set L900 pdcchLaGinrMargin 100
 set ENodeBFunction=1,EUtranCell.DD=.* acBarringPresence acBarringForMmtelVideoPresence=0
 set ENodeBFunction=1,EUtranCell.DD=.* acBarringPresence acBarringForMmtelVoicePresence=0
 set ENodeBFunction=1,EUtranCell.DD=.* acBarringPresence acBarringPriorityMmtelVideo=0
 set ENodeBFunction=1,EUtranCell.DD=.* acBarringPresence acBarringPriorityMmtelVoice=0
 set ENodeBFunction=1,EUtranCell.DD=.* acBarringPresence acBarringForMoDataPresence=0
-set ENodeBFunction=1,EUtranCell.DD=.* noOfEnhAdptReTxCand -1
+set ENodeBFunction=1,EUtranCellTDD=.* noOfEnhAdptReTxCand -1
+set ENodeBFunction=1,EUtranCellFDD=.* noOfEnhAdptReTxCand 0
 set ENodeBFunction=1,EUtranCell.DD=.* dynUlResourceAllocEnabled false
 set ENodeBFunction=1,EUtranCell.DD=.* systemInformationBlock6 tReselectionUtra=2
 set ENodeBFunction=1,EUtranCell.DD=.* systemInformationBlock6 tReselectionUtraSfHigh=100
 set ENodeBFunction=1,EUtranCell.DD=.* systemInformationBlock6 tReselectionUtraSfMedium=100
-set ENodeBFunction=1,EUtranCell.DD=.* advCellSupAction 1
+set ENodeBFunction=1,EUtranCellTDD=.* advCellSupAction 1
+set L2100 advCellSupAction 1
+set L1800 advCellSupAction 0
+set L900 advCellSupAction 0
 set ENodeBFunction=1,EUtranCell.DD=.* primaryPlmnReserved false
 set ENodeBFunction=1,EUtranCell.DD=.* harqOffsetDl 3
 set ENodeBFunction=1,EUtranCell.DD=.* harqOffsetUl 3
@@ -617,8 +633,8 @@ set ENodeBFunction=1,EUtranCell.DD=.* prsTransmisScheme 0
 set ENodeBFunction=1,EUtranCell.DD=.* puschPwrOffset64qam 0
 set ENodeBFunction=1,EUtranCell.DD=.* systemInformationBlock3 tEvaluation=240
 set ENodeBFunction=1,EUtranCell.DD=.* cellRange 15
-set L2100 elcEnabled true
-set L1800 elcEnabled true
+set L2100 elcEnabled false
+set L1800 elcEnabled false
 set L900 elcEnabled false
 set TDD41 elcEnabled true
 set ENodeBFunction=1,EUtranCell.DD=.* preambleInitialReceivedTargetPower -110
@@ -653,7 +669,7 @@ set ENodeBFunction=1,EUtranCell.DD=.* systemInformationBlock3 threshServingLowQ=
 set ENodeBFunction=1,EUtranCell.DD=.* systemInformationBlock3 tHystNormal=240
 set L2100 systemInformationBlock7 tReselectionGeran=2
 set L1800 systemInformationBlock7 tReselectionGeran=2
-set L900 systemInformationBlock7 tReselectionGeran=3
+set L900 systemInformationBlock7 tReselectionGeran=2
 set TDD41 systemInformationBlock7 tReselectionGeran=2
 set ENodeBFunction=1,EUtranCell.DD=.* systemInformationBlock7 tReselectionGeranSfHigh=100
 set ENodeBFunction=1,EUtranCell.DD=.* tUeBlockingTimer 200
@@ -665,22 +681,34 @@ set ENodeBFunction=1,EUtranCell.DD=.* ulTxPsdDistrThr 40
 set ENodeBFunction=1,EUtranCell.DD=.* uncertAltitude 0
 set ENodeBFunction=1,EUtranCell.DD=.* uncertSemiMajor 0
 set ENodeBFunction=1,EUtranCell.DD=.* uncertSemiMinor 0
-set ENodeBFunction=1,EUtranCell.DD=.* covTriggerdBlindHoAllowed true
+set ENodeBFunction=1,EUtranCellTDD=.* covTriggerdBlindHoAllowed true
+set L2100 covTriggerdBlindHoAllowed true
+set L1800 covTriggerdBlindHoAllowed false
+set L900 covTriggerdBlindHoAllowed false
 set ENodeBFunction=1,EUtranCell.DD=[^,]+$ qQualMin -34
 set ENodeBFunction=1,EUtranCell.DD=[^,]+$ qRxLevMin -124
 set ENodeBFunction=1,EUtranCell.DD=.* srvccDelayTimer 3000
-set ENodeBFunction=1,EUtranCell.DD=.* dlInterferenceManagementActive true
-set ENodeBFunction=1,EUtranCell.DD=.* ulInterferenceManagementActive true
+set ENodeBFunction=1,EUtranCellTDD=.* dlInterferenceManagementActive true
+set L2100 dlInterferenceManagementActive true
+set L1800 dlInterferenceManagementActive true
+set L900 dlInterferenceManagementActive false
+set ENodeBFunction=1,EUtranCellTDD=.* ulInterferenceManagementActive true
+set L2100 ulInterferenceManagementActive true
+set L1800 ulInterferenceManagementActive true
+set L900 ulInterferenceManagementActive false
 set ENodeBFunction=1,EUtranCell.DD=.* dlFrequencyAllocationProportion 100
 set ENodeBFunction=1,EUtranCell.DD=.* ulConfigurableFrequencyStart 0
 set ENodeBFunction=1,EUtranCell.DD=.* ulFrequencyAllocationProportion 100
 set ENodeBFunction=1,EUtranCell.DD=.* outOfCoverageSparseGrantingBsr 4
 set ENodeBFunction=1,EUtranCell.DD=.* eUlFssSwitchThresh 100
 set L2100 pdcchPowerBoostMax 3
-set L1800 pdcchPowerBoostMax 3
+set L1800 pdcchPowerBoostMax 0
 set L900 pdcchPowerBoostMax 0
 set TDD41 pdcchPowerBoostMax 3
-set ENodeBFunction=1,EUtranCell.DD=.* dlMaxRetxRrcReleaseThr 2
+set ENodeBFunction=1,EUtranCellTDD=.* dlMaxRetxRrcReleaseThr 2
+set L2100 dlMaxRetxRrcReleaseThr 2
+set L1800 dlMaxRetxRrcReleaseThr -1
+set L900 dlMaxRetxRrcReleaseThr -1
 set ENodeBFunction=1,EUtranCell.DD=.* sCellHandlingAtVolteCall 1
 
 
@@ -691,7 +719,9 @@ set ENodeBFunction=1,EUtranCellFDD=.* pdcchOuterLoopUpStepPCell 6
 set ENodeBFunction=1,EUtranCellFDD=.* ttiBundlingAfterHo 1
 set ENodeBFunction=1,EUtranCellFDD=.* ttiBundlingAfterReest 1
 set ENodeBFunction=1,EUtranCellFDD=.* ttiBundlingSwitchThres 90
-set ENodeBFunction=1,EUtranCellFDD=.* ttiBundlingSwitchThresHyst 20
+set L2100 ttiBundlingSwitchThresHyst 20
+set L1800 ttiBundlingSwitchThresHyst 10
+set L900 ttiBundlingSwitchThresHyst 10
 set ENodeBFunction=1,EUtranCellFDD=.* cellDownlinkCaCapacity 0
 set ENodeBFunction=1,EUtranCellFDD=.* mappingInfo mappingInfoSIB12=7
 set ENodeBFunction=1,EUtranCellFDD=.* mappingInfo mappingInfoSIB5=3
@@ -708,20 +738,20 @@ set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB5=
 set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB6=true
 set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB7=true
 set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB13=true
-set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB15=true
-set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB16=true
-set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB8=true
-set L2100 pZeroNominalPusch -100
-set L1800 pZeroNominalPusch -100
+set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB15=false
+set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB16=false
+set ENodeBFunction=1,EUtranCellFDD=.* changeNotification changeNotificationSIB8=false
+set L2100 pZeroNominalPusch -103
+set L1800 pZeroNominalPusch -103
 set L900 pZeroNominalPusch -103
 set ENodeBFunction=1,EUtranCellFDD=.* crsGain 0
 set ENodeBFunction=1,EUtranCellFDD=.* ulTrigActive true
-set ENodeBFunction=1,EUtranCellFDD=.* pdschTypeBGain 0
+set ENodeBFunction=1,EUtranCellFDD=.* pdschTypeBGain 1
 set ENodeBFunction=1,EUtranCellFDD=.* lbEUtranAcceptOffloadThreshold 50
 set ENodeBFunction=1,EUtranCellFDD=.* systemInformationBlock3 sNonIntraSearch=10
 set L2100 systemInformationBlock3 sNonIntraSearchP=12
 set L1800 systemInformationBlock3 sNonIntraSearchP=10
-set L900 systemInformationBlock3 sNonIntraSearchP=12
+set L900 systemInformationBlock3 sNonIntraSearchP=10
 
 
 ################  Common Cell Parameters TDD Technology   ###########################
@@ -745,7 +775,7 @@ set ENodeBFunction=1,EUtranCellTDD=.* lbEUtranAcceptOffloadThreshold 50
 set ENodeBFunction=1,EUtranCellTDD=.* systemInformationBlock3 sNonIntraSearch=10
 set ENodeBFunction=1,EUtranCellTDD=.* systemInformationBlock3 sNonIntraSearchQ=0
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1$ inhibitB2RsrqConfig true
-set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA2CriticalRsrp 0
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA2CriticalRsrp 10
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ a3offsetAnrDelta 3
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigA5=1$ timeToTriggerA5 480
 set ENodeBFunction=1,EUtranCellTDD=.* alpha 10
@@ -753,14 +783,14 @@ set ENodeBFunction=1,EUtranCellTDD=.* cellCapMaxCellSubCap 36000
 set ENodeBFunction=1,EUtranCellTDD=.* cellCapMinCellSubCap 12000
 set ENodeBFunction=1,EUtranCellTDD=.* drxActive true
 set ENodeBFunction=1,EUtranCellTDD=.* pdcchLaGinrMargin 30
-set ENodeBFunction=1,EUtranCellTDD=.* pdcchOuterLoopUpStepVolte 9
+set ENodeBFunction=1,EUtranCellTDD=.* pdcchOuterLoopUpStepVolte 6
 set ENodeBFunction=1,EUtranCellTDD=.* pdcchPowerBoostMax 3
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA1Search 480
 set ENodeBFunction=1,EUtranCellTDD=.* ulBlerTargetEnabled true
 set ENodeBFunction=1,EUtranCellTDD=.* enableServiceSpecificHARQ true
 set ENodeBFunction=1,EUtranCellTDD=.* tReorderingAutoConfiguration true
 set ENodeBFunction=1,EUtranCellTDD=.* srvccDelayTimer 3000
-set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold2Geran -101
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold2Geran -105
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Utra=1$ hysteresisB2 20
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Utra=1$ timeToTriggerB2 480
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 320
@@ -772,7 +802,7 @@ set ENodeBFunction=1,EUtranCellTDD=.* advCellSupAction 1
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ timeToTriggerB2 640
 set ENodeBFunction=1,EUtranCellTDD=.* dlBlerTargetEnabled true
 set ENodeBFunction=1,EUtranCellTDD=.* pdcchCovImproveDtx true
-set ENodeBFunction=1,EUtranCellTDD=.* ulHarqVolteBlerTarget 3
+set ENodeBFunction=1,EUtranCellTDD=.* ulHarqVolteBlerTarget 2
 set ENodeBFunction=1,EUtranCellTDD=.* ns05FullBandUsersInCellThres 10
 set ENodeBFunction=1,EUtranCellTDD=.* puschNcpChannelEstWindowSize 0
 set ENodeBFunction=1,EUtranCellTDD=.* noOfEnhAdptReTxCand -1
@@ -799,11 +829,71 @@ set ENodeBFunction=1,EUtranCellTDD=.* changeNotification changeNotificationSIB16
 
 ###############  Relation Parameters #################
 
-set ENodeBFunction=1,EUtranCell.DD=.*,EUtranFreqRelation=1451$ tReselectionEutra 1
-set ENodeBFunction=1,EUtranCell.DD=.*,EUtranFreqRelation=265$ tReselectionEutra 1
-set ENodeBFunction=1,EUtranCell.DD=.*,EUtranFreqRelation=3666$ tReselectionEutra 2
-set ENodeBFunction=1,EUtranCell.DD=.*,EUtranFreqRelation=3678$ tReselectionEutra 2
-set ENodeBFunction=1,EUtranCell.DD=.*,EUtranFreqRelation=40940$ tReselectionEutra 1
+set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=1451$ tReselectionEutra 1
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=1451$ tReselectionEutra 3
+done
+for $mo in L1800
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=1451$ tReselectionEutra 1
+done
+for $mo in L900
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=1451$ tReselectionEutra 1
+done
+set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=265$ tReselectionEutra 1
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=265$ tReselectionEutra 3
+done
+for $mo in L1800
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=265$ tReselectionEutra 1
+done
+for $mo in L900
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=265$ tReselectionEutra 1
+done
+set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=3666$ tReselectionEutra 2
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=3666$ tReselectionEutra 3
+done
+for $mo in L1800
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=3666$ tReselectionEutra 2
+done
+for $mo in L900
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=3666$ tReselectionEutra 2
+done
+set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=3678$ tReselectionEutra 2
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=3678$ tReselectionEutra 3
+done
+for $mo in L1800
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=3678$ tReselectionEutra 2
+done
+for $mo in L900
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=3678$ tReselectionEutra 2
+done
+set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=40940$ tReselectionEutra 1
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=40940$ tReselectionEutra 3
+done
+for $mo in L1800
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=40940$ tReselectionEutra 1
+done
+for $mo in L900
+ $mordn = rdn($mo)
+ set $mordn,EUtranFreqRelation=40940$ tReselectionEutra 1
+done
 set ENodeBFunction=1,EUtranCell.DD=.*,EUtranFreqRelation=.*$ anrMeasOn true
 set ENodeBFunction=1,EUtranCell.DD=.*,GeranFreqGroupRelation=1$ anrMeasOn true
 set ENodeBFunction=1,EUtranCell.DD=.*,EUtranFreqRelation=.*,EUtranCellRelation=.*$ isHoAllowed true
@@ -827,9 +917,9 @@ set ENodeBFunction=1,EUtranCell.DD=.*,EUtranFreqRelation=40940$ allowedMeasBandw
 set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=.*$ threshXHigh 12
 
 
-set ENodeBFunction=1,EUtranCellTDD=.*,GeranFreqGroupRelation=1$ threshXLow 0
+set ENodeBFunction=1,EUtranCellTDD=.*,GeranFreqGroupRelation=1$ threshXLow 10
 
-set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=.*$ threshXLow 12
+set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=.*$ threshXLow 10
 set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=.*$ threshXLow 12
 
 
@@ -845,7 +935,7 @@ done
 
 for $mo in L900
  $mordn = rdn($mo)
- set $mordn,GeranFreqGroupRelation=1$ threshXLow 0
+ set $mordn,GeranFreqGroupRelation=1$ threshXLow 10
 done
 
 ##################### UeMeasControl=1 ##############################
@@ -857,7 +947,19 @@ set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5=1$ hysteres
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB2Utra=1$ hysteresisB2 20
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA1Search 480
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA1SearchRsrq -1
-set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Critical 320
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Critical 320
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Critical 480
+done
+for $mo in L1800
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Critical 320
+done
+for $mo in L900
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Critical 320
+done
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2CriticalRsrq -1
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2Search 480
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2SearchRsrq -1
@@ -899,7 +1001,8 @@ set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ time
 set ENodeBFunction=1,EUtranCellFDD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2UlSearch 40
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ timeToTriggerA2UlSearch 40
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigA5=1$ hysteresisA5RsrqOffset 0
-set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold2Geran -101
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold2Geran -105
+set ENodeBFunction=1,EUtranCellFDD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold2Geran -105
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold1Rsrp -116
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThrQci1RsrqOffset -50
 set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ a1a2UlSearchThreshold -150
@@ -907,7 +1010,19 @@ set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigSearch=1$ hyst
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1$ csfbHoTargetSearchTimer 500
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1$ bothA5RsrpRsrqCheck false
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1$ inhibitB2RsrqConfig true
-set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold1Rsrp -122
+set ENodeBFunction=1,EUtranCellTDD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold1Rsrp -124
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold1Rsrp -124
+done
+for $mo in L1800
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold1Rsrp -124
+done
+for $mo in L900
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigB2Geran=1$ b2Threshold1Rsrp -124
+done
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB1Geran=1$ b1ThresholdGeran -110
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB2GeranUlTrig=1$ reportIntervalB2 12
 set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ hysteresisB2 20
@@ -916,27 +1031,27 @@ set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ b2T
 
 for $mo in L2100
  $mordn = rdn($mo)
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThresholdRsrp -122
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThresholdRsrp -123
  set $mordn,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA2CriticalRsrp 10
  set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 320
  set $mordn,UeMeasControl=1$ zzzTemporary13 1
- set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1$ hysteresisA1A2RsrpBidirectional 10
+ set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1$ hysteresisA1A2RsrpBidirectional 20
 done
 
 for $mo in L1800
  $mordn = rdn($mo)
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThresholdRsrp -122
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThresholdRsrp -123
  set $mordn,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA2CriticalRsrp 10
  set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 320
  set $mordn,UeMeasControl=1$ zzzTemporary13 -2000000000
- set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1$ hysteresisA1A2RsrpBidirectional 10
+ set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1$ hysteresisA1A2RsrpBidirectional 20
 done
 
 for $mo in L900
  $mordn = rdn($mo)
  set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThresholdRsrp -123
  set $mordn,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA2CriticalRsrp 10
- set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 256
+ set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 320
  set $mordn,UeMeasControl=1$ zzzTemporary13 1
  set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1$ hysteresisA1A2RsrpBidirectional 20
 done
@@ -944,7 +1059,7 @@ done
 for $mo in TDD41
  $mordn = rdn($mo)
  set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a2CriticalThresholdRsrp -122
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA2CriticalRsrp 0
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ hysteresisA2CriticalRsrp 10
  set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1$ timeToTriggerA3 320
  set $mordn,UeMeasControl=1$ zzzTemporary13 -2000000000
  set $mordn,UeMeasControl=1,ReportConfigSCellA1A2=1$ hysteresisA1A2RsrpBidirectional 20
@@ -952,8 +1067,8 @@ done
 
 ######################  AnrFunction=1 ############################
 
-set ENodeBFunction=1,AnrFunction=1,AnrFunctionUtran=1 cellAddEcNoThresholdUtranDelta 0
-set ENodeBFunction=1,AnrFunction=1,AnrFunctionUtran=1 cellAddRscpThresholdUtranDelta 0
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionUtran=1 cellAddEcNoThresholdUtranDelta -10
+set ENodeBFunction=1,AnrFunction=1,AnrFunctionUtran=1 cellAddRscpThresholdUtranDelta -1
 set ENodeBFunction=1,AnrFunction=1,AnrFunctionGeran=1 problematicCellPolicy 0
 set ENodeBFunction=1,AnrFunction=1 zzzTemporary13 -2000000000
 
@@ -1212,10 +1327,16 @@ set L900 dlFrequencyAllocationProportion 88
 set L900 ulFrequencyAllocationProportion 88
 set L900 dlConfigurableFrequencyStart 10
 set L900 ulConfigurableFrequencyStart 10
-set ENodeBFunction=1,EUtranCellFDD=.* dlInterferenceManagementActive true
-set ENodeBFunction=1,EUtranCellFDD=.* ulInterferenceManagementActive true
+set L2100 dlInterferenceManagementActive true
+set L1800 dlInterferenceManagementActive true
+set L900 dlInterferenceManagementActive false
+set L2100 ulInterferenceManagementActive true
+set L1800 ulInterferenceManagementActive true
+set L900 ulInterferenceManagementActive false
 set ENodeBFunction=1,EUtranCellFDD=.* ulSrsEnable false
-set ENodeBFunction=1,EUtranCellFDD=.* pucchOverdimensioning 0
+set L2100 pucchOverdimensioning 0
+set L1800 pucchOverdimensioning 0
+set L900 pucchOverdimensioning 3
 set ENodeBFunction=1,EUtranCellFDD=.* dlCchAndRefSigBlockActive false
 set ENodeBFunction=1,EUtranCellFDD=.* dlCchAndRefSigBoost false
 
@@ -1232,12 +1353,12 @@ set ENodeBFunction=1,EUtranCell.DD=.*,GeranFreqGroupRelation=1$ mobilityAction 0
 
 for $mo in L2100
  $mordn = rdn($mo)
- set $mordn,GeranFreqGroupRelation=1$ mobilityActionCsfb 1
+ set $mordn,GeranFreqGroupRelation=1$ mobilityActionCsfb 0
 done
 
 for $mo in L1800
  $mordn = rdn($mo)
- set $mordn,GeranFreqGroupRelation=1$ mobilityActionCsfb 1
+ set $mordn,GeranFreqGroupRelation=1$ mobilityActionCsfb 0
 done
 
 for $mo in L900
@@ -1258,9 +1379,9 @@ set ENodeBFunction=1,EUtranCell.DD=.*,MimoSleepFunction=1$ sleepStartTime 18:30
 
 for $mo in L2100
  $mordn = rdn($mo)
- set $mordn,MimoSleepFunction=1$ sleepMode 2
+ set $mordn,MimoSleepFunction=1$ sleepMode 4
  set $mordn,MimoSleepFunction=1$ sleepEndTime 17:30
- set $mordn,MimoSleepFunction=1$ sleepPowerControl 0
+ set $mordn,MimoSleepFunction=1$ sleepPowerControl 1
  set $mordn,MimoSleepFunction=1$ switchDownMonitorDurTimer 30
  set $mordn,MimoSleepFunction=1$ switchDownPrbThreshold 10
  set $mordn,MimoSleepFunction=1$ switchDownRrcConnThreshold 5
@@ -1271,9 +1392,9 @@ done
 
 for $mo in L1800
  $mordn = rdn($mo)
- set $mordn,MimoSleepFunction=1$ sleepMode 2
+ set $mordn,MimoSleepFunction=1$ sleepMode 4
  set $mordn,MimoSleepFunction=1$ sleepEndTime 17:30
- set $mordn,MimoSleepFunction=1$ sleepPowerControl 0
+ set $mordn,MimoSleepFunction=1$ sleepPowerControl 1
  set $mordn,MimoSleepFunction=1$ switchDownMonitorDurTimer 30
  set $mordn,MimoSleepFunction=1$ switchDownPrbThreshold 10
  set $mordn,MimoSleepFunction=1$ switchDownRrcConnThreshold 5
@@ -1315,16 +1436,27 @@ done
 set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ sleepStartTime 18:30
 set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ sleepEndTime 00:30
 set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ capCellSleepMonitorDurTimer 15
-set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ capCellDlPrbSleepThreshold 10
+set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ capCellDlPrbSleepThreshold 30
 set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ capCellRrcConnSleepThreshold 5
 set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ covCellWakeUpMonitorDurTimer 15
-set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ covCellDlPrbWakeUpThreshold 25
-set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ covCellRrcConnWakeUpThreshold 30
+set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ covCellDlPrbWakeUpThreshold 30
+set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ covCellRrcConnWakeUpThreshold 20
 set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ coverageCellDiscovery true
-set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ capCellSleepProhibitInterval 0
+set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ capCellSleepProhibitInterval 24
 set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ isAllowedMsmOnCovCell true
 
-set ENodeBFunction=1,EUtranCellFDD=.*,CellSleepFunction=1$ capCellSleepProhibitInterval 0
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,CellSleepFunction=1$ capCellSleepProhibitInterval 24
+done
+for $mo in L1800
+ $mordn = rdn($mo)
+ set $mordn,CellSleepFunction=1$ capCellSleepProhibitInterval 24
+done
+for $mo in L900
+ $mordn = rdn($mo)
+ set $mordn,CellSleepFunction=1$ capCellSleepProhibitInterval 24
+done
 
 
 for $mo in L2100
@@ -1339,7 +1471,7 @@ done
 
 for $mo in L900
  $mordn = rdn($mo)
- set $mordn,CellSleepFunction=1$ sleepMode 0
+ set $mordn,CellSleepFunction=1$ sleepMode 1
 done
 
 #################### TDD  ############################
@@ -1348,11 +1480,11 @@ set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ sleepMode 1
 set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ sleepStartTime 18:30
 set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ sleepEndTime 00:30
 set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ capCellSleepMonitorDurTimer 15
-set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ capCellDlPrbSleepThreshold 10
+set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ capCellDlPrbSleepThreshold 30
 set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ capCellRrcConnSleepThreshold 5
 set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ covCellWakeUpMonitorDurTimer 15
-set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ covCellDlPrbWakeUpThreshold 25
-set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ covCellRrcConnWakeUpThreshold 30
+set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ covCellDlPrbWakeUpThreshold 30
+set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ covCellRrcConnWakeUpThreshold 20
 set ENodeBFunction=1,EUtranCellTDD=.*,CellSleepFunction=1$ coverageCellDiscovery true
 
 # ----------------  cellSleepCovCellMeasOn ---------------------------
@@ -1387,12 +1519,12 @@ done
 
 for $mo in L1800
  $mordn = rdn($mo)
- set $mordn,GeranFreqGroupRelation=1$ voicePrio 0
+ set $mordn,GeranFreqGroupRelation=1$ voicePrio 2
 done
 
 for $mo in L900
  $mordn = rdn($mo)
- set $mordn,GeranFreqGroupRelation=1$ voicePrio 0
+ set $mordn,GeranFreqGroupRelation=1$ voicePrio 2
 done
 
 #######################  22.Q2 Feature Massification #######################
@@ -1481,8 +1613,8 @@ set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=40940$ connectedModeMob
 
 set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=1451$ voicePrio 6
 set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=265$ voicePrio 7
-set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=3666$ voicePrio 5
-set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=3678$ voicePrio 5
+set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=3666$ voicePrio 4
+set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=3678$ voicePrio 4
 set ENodeBFunction=1,EUtranCellFDD=.*,EUtranFreqRelation=40940$ voicePrio -1
 set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=1451$ voicePrio 6
 set ENodeBFunction=1,EUtranCellTDD=.*,EUtranFreqRelation=265$ voicePrio 7
@@ -1592,10 +1724,10 @@ done
 
 for $mo in L900
  $mordn = rdn($mo)
- set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a1a2SearchThresholdRsrp -105
- set $mordn,EUtranFreqRelation=1451$ a5Thr1RsrpFreqOffset 8
- set $mordn,EUtranFreqRelation=265$ a5Thr1RsrpFreqOffset 8
- set $mordn,EUtranFreqRelation=40940$ a5Thr1RsrpFreqOffset 8
+ set $mordn,UeMeasControl=1,ReportConfigSearch=1$ a1a2SearchThresholdRsrp -110
+ set $mordn,EUtranFreqRelation=1451$ a5Thr1RsrpFreqOffset 0
+ set $mordn,EUtranFreqRelation=265$ a5Thr1RsrpFreqOffset 0
+ set $mordn,EUtranFreqRelation=40940$ a5Thr1RsrpFreqOffset 0
  set $mordn,EUtranFreqRelation=3666$ a5Thr2RsrpFreqOffset 0
  set $mordn,EUtranFreqRelation=3678$ a5Thr2RsrpFreqOffset 0
 done
@@ -1627,9 +1759,9 @@ set TDD41 cellCapMaxCellSubCap 36000
 set L2100 cellCapMinCellSubCap 12740
 set L1800 cellCapMinCellSubCap 8500
 set L900 cellCapMinCellSubCap 4240
-set L2100 cellCapMinMaxWriProt true
-set L1800 cellCapMinMaxWriProt true
-set L900 cellCapMinMaxWriProt true
+set L2100 cellCapMinMaxWriProt false
+set L1800 cellCapMinMaxWriProt false
+set L900 cellCapMinMaxWriProt false
 set TDD41 cellCapMinMaxWriProt false
 
 
@@ -1792,6 +1924,78 @@ set Lm=1,FeatureState=CXC4040016$ featureState 1
 $date = `date +%y%m%d_%H%M`
 cvms Post_Vi_Features_$date
 
+#################### Vi GPL (LTE_VIL_GPL_NEW) parameters, values as on the live RJ_Vi nodes ####################
+set ENodeBFunction=1 prachConfigEnabled true
+set ENodeBFunction=1,EUtranCell.DD=.* ulVolteCovMobDetect 1
+set ENodeBFunction=1,EUtranCell.DD=.* pdcchFlexibleBlerEnabled true
+set ENodeBFunction=1,CarrierAggregationFunction=1$ caPCellOnlyInitialSetup true
+set ENodeBFunction=1,CarrierAggregationFunction=1$ caPreemptionThreshold 70
+set ENodeBFunction=1,CarrierAggregationFunction=1$ caPreference 0
+set ENodeBFunction=1,CarrierAggregationFunction=1$ caRateAdjustCoeff 3
+set ENodeBFunction=1,CarrierAggregationFunction=1$ sCellActDeactDataThres 20
+set ENodeBFunction=1,CarrierAggregationFunction=1$ sCellActDeactDataThresHyst 40
+set ENodeBFunction=1,CarrierAggregationFunction=1$ sCellActDeactUlDataThresh 20
+set ENodeBFunction=1,CarrierAggregationFunction=1$ sCellActDeactUlDataThreshHyst 40
+set ENodeBFunction=1,CarrierAggregationFunction=1$ sCellDeactProhibitTimer 400
+set ENodeBFunction=1,CarrierAggregationFunction=1$ sCellScheduleSinrThres -25
+set ENodeBFunction=1,CarrierAggregationFunction=1$ sCellSelectionMode 2
+set ENodeBFunction=1,CarrierAggregationFunction=1$ waitForCaOpportunity 2000
+set ENodeBFunction=1,EUtranCell.DD=.*,CellSleepFunction=1$ capCellWakeUpDlPrbOffset 5
+set ENodeBFunction=1,EUtranCell.DD=.*,CellSleepFunction=1$ capCellWakeUpRrcOffset 5
+set ENodeBFunction=1,EUtranCell.DD=.*,CellSleepFunction=1$ covCellRrcConnWakeUpThresHigh 30
+set ENodeBFunction=1,EUtranCell.DD=.*,CellSleepFunction=1$ wakeUpTrafficCriteria 0
+set ENodeBFunction=1,CellSleepNodeFunction=1$ seqWakeUpEnabled true
+set ENodeBFunction=1,EUtranCell.DD=.*,MimoSleepFunction=1$ portMerging4TxOpMode 1
+set ENodeBFunction=1,EUtranCell.DD=.*,MimoSleepFunction=1$ portMergingOptionFor4TxTo2Tx 0
+set ENodeBFunction=1,EUtranCell.DD=.*,MimoSleepFunction=1$ portMergingEnabled true
+set ENodeBFunction=1,TimerProfile=.* tRrcConnReest 2
+set ENodeBFunction=1,TimerProfile=.* tWaitForRrcConnReest 9
+set ENodeBFunction=1,Paging=1$ nB 2
+set ENodeBFunction=1,LoadBalancingFunction=1$ coverageAwareLbdar true
+set ENodeBFunction=1,LoadBalancingFunction=1$ targetLoadAwareLbdar true
+set ENodeBFunction=1,LoadBalancingFunction=1,IdleModePrioAtRelease=1$ lowLoadThreshold 400
+set ENodeBFunction=1,LoadBalancingFunction=1,IdleModePrioAtRelease=1$ lowMediumLoadThreshold 600
+set ENodeBFunction=1,LoadBalancingFunction=1,IdleModePrioAtRelease=1$ mediumLoadThreshold 600
+set ENodeBFunction=1,AnrFunction=1$ pciConflictDetectionEcgiMeas true
+set ENodeBFunction=1,AnrFunction=1$ pciConflictMobilityEcgiMeas true
+set ENodeBFunction=1,GeraNetwork=1,ExternalGeranCell=.* rimCapable 0
+set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1$ measQuantityUtraFDD 1
+set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB2Utra=1$ triggerQuantityB2 0
+set ENodeBFunction=1,EUtranCell.DD=.*,UeMeasControl=1,ReportConfigB2Geran=1$ triggerQuantityB2 0
+# RlfProfile 10-19 / DrxProfile 10-18 as RlfProfile=1 / DrxProfile=1 (live nodes)
+set ENodeBFunction=1,RlfProfile=1[0-9]$ t301 1000
+set ENodeBFunction=1,RlfProfile=1[0-9]$ t311 10000
+set ENodeBFunction=1,DrxProfile=1[0-8]$ longDrxCycle 7
+set ENodeBFunction=1,DrxProfile=1[0-8]$ longDrxCycleOnly 7
+set ENodeBFunction=1,DrxProfile=1[0-8]$ shortDrxCycle 7
+set ENodeBFunction=1,DrxProfile=1[0-8]$ shortDrxCycleTimer 0
+set ENodeBFunction=1,DrxProfile=1[0-8]$ drxRetransmissionTimer 1
+set ENodeBFunction=1,DrxProfile=1[0-8]$ drxInactivityTimer 6
+set ENodeBFunction=1,DrxProfile=1[0-8]$ onDurationTimer 7
+# cell template values (02 Cell_Def, shared Vi template) as on the live RJ_Vi nodes
+set L2100 advCellSupSensitivity 10
+set L1800 advCellSupSensitivity 0
+set L900 advCellSupSensitivity 0
+set ENodeBFunction=1,EUtranCellFDD=.*,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold2EcNoUtra -160
+set ENodeBFunction=1,EUtranCellFDD=.*,UeMeasControl=1,ReportConfigB2Utra=1$ b2Threshold2RscpUtra -107
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigB2Utra=1$ timeToTriggerB2 640
+done
+set ENodeBFunction=1,EUtranCellFDD=.*,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ a3offsetAnrDelta 3
+for $mo in L2100
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ hysteresisA3 0
+done
+for $mo in L1800
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ hysteresisA3 10
+done
+for $mo in L900
+ $mordn = rdn($mo)
+ set $mordn,UeMeasControl=1,ReportConfigEUtraBestCell=1,ReportConfigEUtraBestCellAnr=1$ hysteresisA3 10
+done
+
 $date = `date +%y%m%d_%H%M`
 cvms Baseline_Updated_$date
 
@@ -1800,22 +2004,22 @@ gs-
 
 for $mo in L2100
  $mordn = rdn($mo)
- set $mordn,EUtranFreqRelation=3666$ voicePrio 5
- set $mordn,EUtranFreqRelation=3678$ voicePrio 5
+ set $mordn,EUtranFreqRelation=3666$ voicePrio 4
+ set $mordn,EUtranFreqRelation=3678$ voicePrio 4
  set $mordn,EUtranFreqRelation=40940$ voicePrio -1
 done
 
 for $mo in L1800
  $mordn = rdn($mo)
- set $mordn,EUtranFreqRelation=3666$ voicePrio 5
- set $mordn,EUtranFreqRelation=3678$ voicePrio 5
+ set $mordn,EUtranFreqRelation=3666$ voicePrio 4
+ set $mordn,EUtranFreqRelation=3678$ voicePrio 4
  set $mordn,EUtranFreqRelation=40940$ voicePrio -1
 done
 
 for $mo in L900
  $mordn = rdn($mo)
- set $mordn,EUtranFreqRelation=3666$ voicePrio 5
- set $mordn,EUtranFreqRelation=3678$ voicePrio 5
+ set $mordn,EUtranFreqRelation=3666$ voicePrio 4
+ set $mordn,EUtranFreqRelation=3678$ voicePrio 4
  set $mordn,EUtranFreqRelation=40940$ voicePrio -1
 done
 
@@ -2386,7 +2590,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ essResourceAll
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ harqPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ inactivityTimerOffset 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ laaSupported true
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ lessMaxDelayThreshold 6
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ lessMaxDelayThreshold 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ logicalChannelGroupRef ENodeBFunction=1,QciTable=default,LogicalChannelGroup=1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ paPartitionOverride false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ pdb 300
@@ -2397,7 +2601,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ priority 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ priorityFraction 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ qciACTuning 1000
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ qciSubscriptionQuanta 200
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ relativePriority 40
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ relativePriority 60
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ resourceAllocationStrategy 1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ rlcSNLength 10
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci6$ rlfPriority 0
@@ -2585,7 +2789,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ essResourceAll
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ harqPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ inactivityTimerOffset 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ laaSupported false
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ lessMaxDelayThreshold 6
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ lessMaxDelayThreshold 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ logicalChannelGroupRef ENodeBFunction=1,QciTable=default,LogicalChannelGroup=1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ paPartitionOverride false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci7$ pdb 100
@@ -2629,7 +2833,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dlMinBitRate 
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dlResourceAllocationStrategy 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ drxPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ drxProfileRef ENodeBFunction=1,DrxProfile=0
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dscp 38
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ dscp 34
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ endcProfileRef ENodeBFunction=1,EndcProfilePredefined=1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ essResourceAllocationMode 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci70$ harqPriority 0
@@ -2684,7 +2888,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ essResourceAll
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ harqPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ inactivityTimerOffset 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ laaSupported true
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ lessMaxDelayThreshold 6
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ lessMaxDelayThreshold 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ logicalChannelGroupRef ENodeBFunction=1,QciTable=default,LogicalChannelGroup=1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ paPartitionOverride false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci8$ pdb 300
@@ -2733,7 +2937,7 @@ lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ essResourceAll
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ harqPriority 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ inactivityTimerOffset 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ laaSupported true
-lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ lessMaxDelayThreshold 6
+lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ lessMaxDelayThreshold 0
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ logicalChannelGroupRef ENodeBFunction=1,QciTable=default,LogicalChannelGroup=1
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ paPartitionOverride false
 lset ENodeBFunction=1,QciTable=default,QciProfilePredefined=qci9$ pdb 300

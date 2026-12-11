@@ -4626,18 +4626,6 @@ set Transport=1,EthernetPort= egressQosMarking Transport=1,QosProfiles=1,DscpPcp
 set Transport=1,Router=.*,InterfaceIPv4= egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
 set Transport=1,VlanPort= egressQosMarking Transport=1,QosProfiles=1,DscpPcpMap=1
 
-crn Transport=1,Router=LTEUP,RouteTableIPv4Static=2,Dst=TWAMP                                                                                                     
-dst 0.0.0.0/0                                                                                                                                               
-end                                                                                                                                                               
-
-crn Transport=1,Router=LTEUP,RouteTableIPv4Static=2,Dst=TWAMP,NextHop=1                                                                                           
-address {LTE_UP_GW}                                                                                                                                               
-adminDistance 1                                                                                                                                                   
-bfdMonitoring true                                                                                                                                              
-discard false                                                                                                                                                     
-reference                                                                                                                                                         
-end
-
 crn Transport=1,Router=LTEUP,TwampResponder=1
 ipAddress Transport=1,Router=LTEUP,InterfaceIPv4={tnPortId}_UP,AddressIPv4={tnPortId}_UP
 udpPort 4001
@@ -4863,24 +4851,6 @@ get Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=.*,NextHop= add
 
 
 ##MME10                                                                                                                                                      
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME10-Pri                                                                                    
-10.103.44.12/32                                                                                                                                              
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME10-Pri,NextHop=1                                                                          
-$X2CP_Nexthop                                                                                                                                                
-false                                                                                                                                                        
-                                                                                                                                                             
-1                                                                                                                                                            
-true                                                                                                                                                         
-                                                                                                                                                             
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME10-Sec                                                                                    
-10.103.44.13/32                                                                                                                                              
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME10-sec,NextHop=1                                                                          
-$X2CP_Nexthop                                                                                                                                                
-false                                                                                                                                                        
-                                                                                                                                                             
-1                                                                                                                                                            
-true                                                                                                                                                         
-                                                                                                                                                             
 cr ENodeBFunction=1,TermPointToMme=MME10                                                                                                                     
 set ENodeBFunction=1,TermPointToMme=MME10 ipAddress1 10.103.44.12                                                                                            
 set ENodeBFunction=1,TermPointToMme=MME10 ipAddress2 10.103.44.13                                                                                            
@@ -4888,24 +4858,6 @@ y
 ldeb ENodeBFunction=1,TermPointToMme=MME10                                                                                                                   
 y                                                                                                                                                            
 ##MME11                                                                                                                                                      
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME11-Pri                                                                                    
-10.103.44.23/32                                                                                                                                              
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME11-Pri,NextHop=1                                                                          
-$X2CP_Nexthop                                                                                                                                                
-false                                                                                                                                                        
-                                                                                                                                                             
-1                                                                                                                                                            
-true                                                                                                                                                         
-                                                                                                                                                             
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME11-Sec                                                                                    
-10.103.44.24/32                                                                                                                                              
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME11-sec,NextHop=1                                                                          
-$X2CP_Nexthop                                                                                                                                                
-false                                                                                                                                                        
-                                                                                                                                                             
-1                                                                                                                                                            
-true                                                                                                                                                         
-                                                                                                                                                             
 cr ENodeBFunction=1,TermPointToMme=MME11                                                                                                                     
 set ENodeBFunction=1,TermPointToMme=MME11 ipAddress1 10.103.44.23                                                                                            
 set ENodeBFunction=1,TermPointToMme=MME11 ipAddress2 10.103.44.24                                                                                            
@@ -4914,24 +4866,6 @@ ldeb ENodeBFunction=1,TermPointToMme=MME11
 y                                                                                                                                                            
                                                                                                                                                              
 ##MME12                                                                                                                                                      
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME12-Pri                                                                                    
-10.103.44.1/32                                                                                                                                               
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME12-Pri,NextHop=1                                                                          
-$X2CP_Nexthop                                                                                                                                                
-false                                                                                                                                                        
-                                                                                                                                                             
-1                                                                                                                                                            
-true                                                                                                                                                         
-                                                                                                                                                             
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME12-Sec                                                                                    
-10.103.44.2/32                                                                                                                                               
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME12-sec,NextHop=1                                                                          
-$X2CP_Nexthop                                                                                                                                                
-false                                                                                                                                                        
-                                                                                                                                                             
-1                                                                                                                                                            
-true                                                                                                                                                         
-                                                                                                                                                             
 cr ENodeBFunction=1,TermPointToMme=MME12                                                                                                                     
 set ENodeBFunction=1,TermPointToMme=MME12 ipAddress1 10.103.44.1                                                                                             
 set ENodeBFunction=1,TermPointToMme=MME12 ipAddress2 10.103.44.2                                                                                             
@@ -4940,24 +4874,6 @@ ldeb ENodeBFunction=1,TermPointToMme=MME12
 y                                                                                                                                                            
                                                                                                                                                              
 ##MME13                                                                                                                                                      
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME13-Pri                                                                                    
-10.103.44.34/32                                                                                                                                              
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME13-Pri,NextHop=1                                                                          
-$X2CP_Nexthop                                                                                                                                                
-false                                                                                                                                                        
-                                                                                                                                                             
-1                                                                                                                                                            
-true                                                                                                                                                         
-                                                                                                                                                             
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME13-Sec                                                                                    
-10.103.44.35/32                                                                                                                                              
-cr Transport=1,Router=LTECP,RouteTableIPv4Static=$MME_ROUTE,Dst=MME13-sec,NextHop=1                                                                          
-$X2CP_Nexthop                                                                                                                                                
-false                                                                                                                                                        
-                                                                                                                                                             
-1                                                                                                                                                            
-true                                                                                                                                                         
-                                                                                                                                                             
 cr ENodeBFunction=1,TermPointToMme=MME13                                                                                                                     
 set ENodeBFunction=1,TermPointToMme=MME13 ipAddress1 10.103.44.34                                                                                            
 set ENodeBFunction=1,TermPointToMme=MME13 ipAddress2 10.103.44.35                                                                                            

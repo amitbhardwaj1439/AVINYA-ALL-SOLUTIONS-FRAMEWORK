@@ -16,8 +16,9 @@ Two workbooks:
                     bands, so blocks are found by position: each starts at an
                     'eNodeB Cell Name 1' column. The TDD (L2500) block says
                     'TDD' in its cell-name header.
-        'Sheet1'    new-site list with Lat/Long per SAP ID - used only for
-                    coordinates when the site is on it.
+        'Sheet1'    new-site list with Lat/Long per SAP ID - not used: every
+                    cell gets the fixed RJ Vi dummy coordinates
+                    (RJ_VI_LATITUDE / RJ_VI_LONGITUDE).
         'MME', 'SGW', 'MIMO Configuration', 'RET User Lable'
                     circle-wide reference tabs, not site data.
 
@@ -59,8 +60,12 @@ VI_NODE_PREFIX = True
 KEY_COLUMNS = ("sap id", "nss id")
 
 RF_SHEETS = ("rf data",)
-COORD_SHEETS = ("sheet1",)
 IP_SHEETS = ("sheet1",)
+
+#: Dummy cell coordinates for every RJ_Vi cell (user 2026-12-11; the Vi RJ kgets carry 0 or site values, the
+#: sources none for most sites) - in the node's encoding, as the LTE tool writes them to EUtranCell latitude / longitude.
+RJ_VI_LATITUDE = "3765552"
+RJ_VI_LONGITUDE = "2796202"
 
 CONFIGURATION_IN_NODE = "LTE"
 SCRIPT_REQUIRED = "YES"
@@ -116,12 +121,6 @@ UNMAPPED = {
         "Anchor Gnb ID": _NO_5G, "Anchor NR IP": _NO_5G,
         "NR_PORT": _NO_5G, "NR_vlan": _NO_5G, "NR_IP": _NO_5G, "NR_GW": _NO_5G,
         "NR_ENDC_IP": _NO_5G, "NR_ENDC_GW": _NO_5G,
-    },
-    "LTE-CELL": {
-        "Latitude": "The RF Data sheet has no coordinates and the site is not "
-                    "on Sheet1 (the only tab with Lat/Long).",
-        "Longitude": "The RF Data sheet has no coordinates and the site is not "
-                     "on Sheet1 (the only tab with Lat/Long).",
     },
     "NR-CELL": {"*": _NO_5G},
 }
@@ -240,15 +239,6 @@ def _rf_sites(data: SiteData) -> list[tuple[dict, list[dict]]]:
                     })
             out.append((site, cells))
     return out
-
-
-def _coordinates(data: SiteData) -> tuple:
-    """(lat, long) from the new-site list, when the site is on it."""
-    for row, _label in _rows(data, COORD_SHEETS):
-        if "lat" in row and "long" in row:
-            return (vi_defaults.without_decimal(_get(row, "lat")),
-                    vi_defaults.without_decimal(_get(row, "long")))
-    return (None, None)
 
 
 def _broker_ip(ip_row: dict):
@@ -370,7 +360,6 @@ def build_radio_hw(data: SiteData) -> list[dict]:
 
 
 def build_lte_cell(data: SiteData) -> list[dict]:
-    lat, lon = _coordinates(data)
     rows = []
     for site, cells in _rf_sites(data):
         node = site.get("enodeb name")
@@ -408,8 +397,8 @@ def build_lte_cell(data: SiteData) -> list[dict]:
                 "earfcnul": earfcnul,
                 "dlChannelBandwidth": dl_bw,
                 "ulChannelBandwidth": ul_bw,
-                "Latitude": lat,
-                "Longitude": lon,
+                "Latitude": RJ_VI_LATITUDE,
+                "Longitude": RJ_VI_LONGITUDE,
                 "cellId": c["cellId"],
                 "physicalLayerCellIdGroup": group,
                 "physicalLayerSubCellId": sub,

@@ -2234,7 +2234,8 @@ def anchor_termpoint_names(script, circle, site_basic_xml, made_here=False):
 # 4G only anchor: SctpEndpoint / NextHop ids and route BFD per circle (default X2_ENDC / NextHop=1). DEL 4G only
 # nodes: SctpEndpoint=NR on AddressIPv6=NR (= sctpEndcX2Ref), RouteTableIPv6Static=1,Dst=default,NextHop=NR with
 # bfdMonitoring true
-ANCHOR_4G_ONLY_IDS = {"DEL": {"sctp": "NR", "next_hop": "NR", "bfd": True}}
+ANCHOR_4G_ONLY_IDS = {"DEL": {"sctp": "NR", "next_hop": "NR", "bfd": True}, "UPW": {"sctp": "NR", "next_hop": "NR", "bfd": True},      # UPW 4G only kget UW_BB1_KAS91: as DEL
+                      "AP": {"sctp": "NR", "next_hop": "NR", "bfd": True}}       # AP 4G only kgets LPRT075 / LWAR499: as DEL
 # 4G only anchor part written from the circle's kgets in place of its NR 03 Termpoint (DEL: the Termpoint left
 # headers, empty gs+/gs-, cvms/get/ping lines, the template's EUtranFreqRelations and repeated sets in the script)
 ANCHOR_4G_ONLY_TAIL = {"DEL": DEL_ANCHOR_4G_ONLY_SCRIPT}
@@ -2381,7 +2382,7 @@ def write_circle_config_xmls(base_path_url, nodes, current_time, system, site_ba
                 row = row.copy()
                 row["Broker_IP"] = brokers[0]
         if row is not None:
-            circle_site_basic_bridge(paths["commissioning"], row)
+            circle_site_basic_bridge(paths["commissioning"], row, system)
         anchor = None
         if not has_nr and row is not None and system in ANCHOR_TERMPOINT:
             anchor = lambda sb, row=row: anchor_4g_only_amos(row, sb, ANCHOR_TERMPOINT[system], system)
@@ -2401,7 +2402,13 @@ def _newest(folder, prefix, part=""):
     return max(found, key=os.path.getmtime) if found else None
 
 
-def circle_site_basic_bridge(commissioning_dir, row):
+# circles whose OAM is bridged only with Bridge_OAM_vlan filled (AP 2G/4G kgets LPRT075 / LWAR499: Bridge=CP + Bridge=PIU,
+# OAM on its own VlanPort - the 4G+5G node behind the bridge port has its OAM on NR) and the PIU EthernetPort mode
+BRIDGE_OAM_ONLY_WITH_VLAN = {"AP"}
+PIU_PORT_MODE = {"AP": "100M_FULL"}      # AP kgets: TN_E_PIU / TN_D_PIU admOperatingMode 100M_FULL (DEL LD49053: 1G_FULL)
+
+
+def circle_site_basic_bridge(commissioning_dir, row, circle=None):
     """AS / NE / RJ 01 SiteBasic: Bridge / PIU from the RF Site_Basic, laid out as on the 2G/4G nodes of all three
     circles (RJ LJP608 / LOGT03, AS LDP052, NE LDM346 / LNOE10): Bridge_tnPortId -> TnPort / EthernetPort {port} and
     VlanPorts {port}_CP / _UP / _OAM (VLAN = Bridge_CP/UP/OAM_vlan, else the tnPortId VLAN); Bridge=CP and Bridge=OAM
@@ -2424,9 +2431,9 @@ def circle_site_basic_bridge(commissioning_dir, row):
         return (f'\n            <TnPort xmlns="urn:com:ericsson:ecim:ReqTnPort">\n              <tnPortId>{p}</tnPortId>'
                 '\n            </TnPort>')     # no userLabel on the bridge / PIU ports (all 2G/4G kgets)
 
-    def eth_port(pid, p):
+    def eth_port(pid, p, mode="1G_FULL"):
         return (f'\n          <EthernetPort xmlns="urn:com:ericsson:ecim:RtnL2EthernetPort">\n            <ethernetPortId>{pid}</ethernetPortId>'
-                f'\n            <administrativeState>UNLOCKED</administrativeState>\n            <admOperatingMode>1G_FULL</admOperatingMode>'
+                f'\n            <administrativeState>UNLOCKED</administrativeState>\n            <admOperatingMode>{mode}</admOperatingMode>'
                 f'\n            <autoNegEnable>true</autoNegEnable>'
                 f'\n            <encapsulation>{me},Equipment=1,FieldReplaceableUnit={fru},TnPort={p}</encapsulation>'
                 '\n          </EthernetPort>')
@@ -2445,7 +2452,9 @@ def circle_site_basic_bridge(commissioning_dir, row):
         return m.group(1) if m else None
 
     added_eth = False
-    kinds = [("CP", "Bridge_CP_vlan"), ("UP", "Bridge_UP_vlan"), ("OAM", "Bridge_OAM_vlan")]
+    kinds = [("CP", "Bridge_CP_vlan"), ("UP", "Bridge_UP_vlan")]
+    if circle not in BRIDGE_OAM_ONLY_WITH_VLAN or _site_value(row, "Bridge_OAM_vlan"):
+        kinds.append(("OAM", "Bridge_OAM_vlan"))
     if _site_value(row, "Bridge_ABIS_vlan"):
         kinds.append(("ABIS", "Bridge_ABIS_vlan"))
     for kind, col in kinds:
@@ -2468,7 +2477,7 @@ def circle_site_basic_bridge(commissioning_dir, row):
             extra += vlan_port(f"{bridge_port}_{kind}", bridge_port, _site_value(row, col) or vlan, f"{kind}_Bridge")
         if piu_port and kind == "UP":
             ports.append(f"{piu_port}_PIU")
-            extra += eth_port(f"{piu_port}_PIU", piu_port) + vlan_port(f"{piu_port}_PIU", f"{piu_port}_PIU", vlan, "PIU")
+            extra += eth_port(f"{piu_port}_PIU", piu_port, PIU_PORT_MODE.get(circle, "1G_FULL")) + vlan_port(f"{piu_port}_PIU", f"{piu_port}_PIU", vlan, "PIU")
         if len(ports) < 2:
             continue
         if bridge_port and not added_eth:
@@ -2506,6 +2515,11 @@ CIRCLE_ALARMS = {
     "JK": [("MAINS FAIL", "CRITICAL"), ("SITE ON BATTERY", "MAJOR"), ("RECTIFIER FAIL", "MAJOR"), ("LOW BATTERY VOLTAGE", "MAJOR"),
            ("DG ON LOAD", "MAJOR"), ("DG FAILED TO START", "CRITICAL"), ("FIRE AND SMOKE", "MAJOR"),
            ("DG FUEL LEVEL LOW", "MAJOR")],                                        # JK FSRI347 / FVIJ781 kgets 301126
+    # AP 2G/4G kgets LPRT075 / LWAR499 (261210, DU-1 AlarmPort 1-8); severities as LPRT075 (LWAR499: SITE ON BATTERY
+    # MINOR, RECTIFIER FAIL MAJOR, DG ON LOAD CRITICAL)
+    "AP": [("MAINS FAIL", "CRITICAL"), ("SITE ON BATTERY", "MAJOR"), ("RECTIFIER FAIL", "MINOR"), ("LOW BATTERY VOLTAGE", "MAJOR"),
+           ("DG ON LOAD", "MAJOR"), ("DG FAILED TO START", "CRITICAL"), ("FIRE AND SMOKE", "CRITICAL"),
+           ("DG FUEL LEVEL LOW", "CRITICAL")],
 }
 
 
@@ -2527,6 +2541,8 @@ CIRCLE_GSM_BANDS = {
     # DEL 2G SSIS (S_2G_RN): G900 arfcn 51-80 on the L900 SEF, G1800 539-573 on the L1800 SEF; G1800 Trx only when
     # LTE-CELL No Of TRX asks for them
     "DEL": {"_F8_": ("G900", 8, 51, 80, 2)},
+    # AP 2G/4G kgets LPRT075 / LWAR499: G900 arfcn 26-110 x1 on the L900 SEF, G1800 562-668 x3 on the L1800 SEF
+    "AP": {"_F8_": ("G900", 8, 26, 110, 1), "_F3_": ("G1800", 3, 562, 668, 3)},
 }
 # arfcn range of a band a circle has no default Trx on (only made when No Of TRX asks): (frequencyBand, min, max)
 CIRCLE_GSM_EXTRA_ARFCN = {"DEL": {"_F3_": (3, 539, 573)}}
@@ -2535,7 +2551,12 @@ CIRCLE_GSM_NO_RF_BRANCH = {"JK", "DEL"}
 # GsmSector id = the number of the sector's SEF of the first of these bands that has one (gsmSectorName keeps the site +
 # sector name): DEL 2G/4G kgets GsmSector=7..10 on the L1800 SEFs S7..S10, gsmSectorName X49053A..D
 CIRCLE_GSM_SECTOR_ID = {"DEL": ("_F3_", "_F8_")}
-CIRCLE_GSM_TX_ALTERNATE = {"RJ": True, "DEL": True}      # DEL 2G SSIS: G900-1 Tx RfBranch=1, G900-2 RfBranch=2
+CIRCLE_GSM_TX_ALTERNATE = {"RJ": True, "DEL": True, "AP": True}      # DEL 2G SSIS: G900-1 Tx RfBranch=1, G900-2 RfBranch=2
+# GsmSector id = this number + the sector's place (1st sector 31, 2nd 32 ...): AP kgets GsmSector=31..33 (gsmSectorName
+# PRT075A..C)
+CIRCLE_GSM_SECTOR_BASE = {"AP": 30}
+# numeric Trx ids, first id per band (AP kgets: G900 Trx=0, G1800 Trx=4, 5, 6); other circles G900-1, G1800-1 ...
+CIRCLE_GSM_TRX_FIRST_ID = {"AP": {"G900": 0, "G1800": 4}}
 # external alarms of these BBUs (user 2026-12-01, Downloads\External_alarm_6355_6303_6339.txt): (port, alarmSlogan,
 # perceivedSeverity) - replaces the circle's / KK's 8 ports on a node of that BB_Type
 BBU_ALARMS = {
@@ -2544,7 +2565,7 @@ BBU_ALARMS = {
     "6339": [(1, "MAINS FAIL", "MAJOR"), (2, "DG ON LOAD", "MINOR"), (3, "SITE ON BATTERY", "MAJOR"),
              (4, "LOW BATTERY VOLTAGE", "MAJOR")],
 }
-BBU_ALARM_SETTINGS_AMOS = "alarmInExternalMe false filterAlgorithm 0 filterDelay 60 filterTime 0 normallyOpen true"
+BBU_ALARM_SETTINGS_AMOS = "alarmInExternalMe false filterAlgorithm 0 filterDelay 60 normallyOpen true"
 
 
 def bbu_alarms(bb_type):
@@ -2687,14 +2708,14 @@ def gpl_routes_for_oam_ip(gpl_text, site_basic_df, node):
 CIRCLE_BRIDGE_FEATURE_AMOS = "set SystemFunctions=1,Lm=1,FeatureState=CXC4011915 featureState 1"
 
 
-def circle_commissioning_bridges(base_path_url, site_basic_df, radio_hw_df=None):
+def circle_commissioning_bridges(base_path_url, site_basic_df, radio_hw_df=None, circle=None):
     """AS / NE / RJ after the 01 SiteBasic / 02 SiteEquipment are written: Bridge / PIU in the SiteBasic from the RF
     (as KK), a multi-band radio shared by two nodes of the site isSharedWithExternalMe true in the SiteEquipment, and
     the bridging feature in the LTE 01 TN_RN_GPS_MME of a bridged node"""
     circle_site_equipment_shared(base_path_url, site_basic_df, radio_hw_df)
     for node in site_basic_df["eNodeBName"].dropna().unique():      # a stray cell below the RF rows: no eNodeBName
         paths = create_script_paths(base_path_url, node)
-        circle_site_basic_bridge(paths["commissioning"], site_basic_df[site_basic_df["eNodeBName"] == node].iloc[0])
+        circle_site_basic_bridge(paths["commissioning"], site_basic_df[site_basic_df["eNodeBName"] == node].iloc[0], circle)
         sb = _newest(paths["commissioning"], "01_", "SiteBasic")
         lte01 = _newest(paths["lte"], "01_")
         if not sb or not lte01 or "<bridgeId>" not in open(sb, encoding="utf-8", errors="replace").read():
@@ -2834,7 +2855,8 @@ def _amos_ref(ldn):
 
 
 def external_alarm_amos(fru, alarms, settings):
-    """AlarmPort 1-8 of the baseband: alarms [(port, alarmSlogan, perceivedSeverity number)], settings 'attr value ...'"""
+    """AlarmPort 1-8 of the baseband: alarms [(port, alarmSlogan, perceivedSeverity number)], settings 'attr value ...'
+    (no filterTime: the node refuses it while filterAlgorithm is NONE, DEL 46772 run; it stays 0 as on the kgets)"""
     lines = ["", "####################### External alarms: AlarmPort 1-8 of the baseband (as 04 LTE_Config) #######################", ""]
     for port, slogan, severity in alarms:
         mo = f"Equipment=1,FieldReplaceableUnit={fru},AlarmPort={port}"
@@ -2847,7 +2869,7 @@ def kk_external_alarm_amos(fru, bb_type=""):
     alarms = bbu_alarms(bb_type)        # 6355 / 6303 / 6339: their own alarm set
     if alarms:
         return external_alarm_amos(fru, [(n, slogan, AMOS_SEVERITY[sev]) for n, slogan, sev in alarms], BBU_ALARM_SETTINGS_AMOS)
-    return external_alarm_amos(fru, KK_EXTERNAL_ALARMS, "alarmInExternalMe false filterAlgorithm 0 filterDelay 60 filterTime 0 normallyOpen true")
+    return external_alarm_amos(fru, KK_EXTERNAL_ALARMS, "alarmInExternalMe false filterAlgorithm 0 filterDelay 60 normallyOpen true")
 
 
 def rf_branch_amos(refs):
@@ -3003,7 +3025,9 @@ def circle_gsm_plan(node, row, cells, sef_branches, site_basic_text, circle):
             "no_rf_branch": circle in CIRCLE_GSM_NO_RF_BRANCH,
             "address_ref": f"{me},Transport=1,Router=ABIS,Interface{ip}={m.group(2)},Address{ip}={m.group(3)}",
             "bts_label": sectors[0][:-1], "sectors": [], "sector_id": {}}
-    for name in sectors:
+    for place, name in enumerate(sectors, 1):
+        if circle in CIRCLE_GSM_SECTOR_BASE:
+            plan["sector_id"][name] = str(CIRCLE_GSM_SECTOR_BASE[circle] + place)
         for key in CIRCLE_GSM_SECTOR_ID.get(circle, ()):
             number = re.sub(r"\D", "", sef_of.get((name, key)) or "")
             if number:
@@ -3036,7 +3060,8 @@ def circle_gsm_plan(node, row, cells, sef_branches, site_basic_text, circle):
                 branches = [f"{me},Equipment=1,AntennaUnitGroup={aug},RfBranch={n}" for n in (1, 2)]
             for n in range(1, count + 1):
                 tx = branches[1] if CIRCLE_GSM_TX_ALTERNATE.get(circle) and n % 2 == 0 else branches[0]
-                trxs.append({"id": f"{prefix}-{n}", "arfcnMin": arfcn_min, "arfcnMax": arfcn_max, "frequencyBand": band,
+                first = CIRCLE_GSM_TRX_FIRST_ID.get(circle, {}).get(prefix)
+                trxs.append({"id": f"{prefix}-{n}" if first is None else str(first + n - 1), "arfcnMin": arfcn_min, "arfcnMax": arfcn_max, "frequencyBand": band,
                              "rx": branches, "tx": tx, "sef": sef})
         plan["sectors"].append((name, trxs))
     return plan
@@ -3205,7 +3230,7 @@ def circle_lte_amos_extras(base_path_url, site_basic_df, lte_df, nr_cell_df, cir
                 file.write(external_alarm_amos(_site_value(row, "fieldReplaceableUnitId") or "1",
                                                [(n, slogan, AMOS_SEVERITY[sev]) for n, slogan, sev in bbu] if bbu else
                                                [(n, slogan, AMOS_SEVERITY[sev]) for n, (slogan, sev) in enumerate(circle_alarms(circle), 1)],
-                                               BBU_ALARM_SETTINGS_AMOS if bbu else "filterAlgorithm 0 filterTime 0 normallyOpen true"))
+                                               BBU_ALARM_SETTINGS_AMOS if bbu else "filterAlgorithm 0 normallyOpen true"))
         if lte03:
             text = ""
             if circle in LTE_GPL_OVERWRITE:
@@ -3272,12 +3297,14 @@ def airtel_amos_completion(base_path_url, site_basic_df, radio_hw_df, lte_df, nr
     for node in site_basic_df["eNodeBName"].dropna().unique():
         unbridge_site_basic(create_script_paths(base_path_url, node)["commissioning"],
                             site_basic_df[site_basic_df["eNodeBName"] == node].iloc[0])
-    circle_commissioning_bridges(base_path_url, site_basic_df, radio_hw_df)
+    circle_commissioning_bridges(base_path_url, site_basic_df, radio_hw_df, circle)
     cascaded_radio_sync(base_path_url, site_basic_df, radio_hw_df, lte_df, nr_cell_df)
     ensure_site_userlabel(base_path_url, site_basic_df)
     circle_lte_amos_extras(base_path_url, site_basic_df, lte_df, nr_cell_df, circle)
     if circle in NR_TRANSPORT_FROM_SITE_BASIC:
         nr_transport_from_site_basic(base_path_url, site_basic_df)
+    if circle in NR_ROUTER_LAYOUT:
+        nr_router_layout(base_path_url, site_basic_df)      # AP 4G+5G node: Router=NR, OAM on the NR address
     if circle in ANCHOR_NAMES:
         # TN / CHN 4G+5G node: NR 03 Termpoint on the circle's anchor names (LTE_NR, X2_ENDC, ENM_SGW route)
         for node in site_basic_df["eNodeBName"].dropna().astype(str).str.strip().unique():
@@ -3293,7 +3320,7 @@ def airtel_amos_completion(base_path_url, site_basic_df, radio_hw_df, lte_df, nr
 
 
 # circles whose 4G+5G node gets nr_transport_from_site_basic (DEL 4G/5G kgets DL-NL49053-1 / DL-NL18179-1 / DL-NL1514-1)
-NR_TRANSPORT_FROM_SITE_BASIC = {"DEL"}
+NR_TRANSPORT_FROM_SITE_BASIC = {"DEL", "UPW"}      # UPW 4G/5G kget UW-NLPTGR53-1: same NR layout as DEL
 
 
 def nr_transport_from_site_basic(base_path_url, site_basic_df):
@@ -3328,6 +3355,126 @@ def nr_transport_from_site_basic(base_path_url, site_basic_df):
             if new != text:
                 with open(tp, "w", encoding="utf-8") as f:
                     f.write(new)
+
+
+# circles whose 4G+5G node has one Router=NR (AP 4G/5G kgets AP-NLPRT075-1 / AP-NLWAR499-1): IPv4 UP + IPv6 NR / X2 on
+# VlanPort=NR, no OAM router - the OamAccessPoint is the NR address
+NR_ROUTER_LAYOUT = {"AP"}
+
+
+def _same_ip(a, b):
+    try:
+        return ipaddress.ip_address(str(a).split("/")[0].strip()) == ipaddress.ip_address(str(b).split("/")[0].strip())
+    except ValueError:
+        return False
+
+
+def _drop_crn_blocks(script, pattern):
+    """script without the 'crn <MO> ... end' blocks whose crn line matches pattern"""
+    rx, lines, kept, i = re.compile(pattern), script.split("\n"), [], 0
+    while i < len(lines):
+        if rx.match(lines[i].strip()):
+            while i < len(lines) and lines[i].strip() != "end":
+                i += 1
+        else:
+            kept.append(lines[i])
+        i += 1
+    return "\n".join(kept)
+
+
+def nr_router_site_basic(text, tn, nr_ip, nr_gw, nr_vlan=None):
+    """01 SiteBasic of a NR_ROUTER_LAYOUT 4G+5G node: Router=OAM and Router=LTEUP become Router=NR; the OAM VlanPort /
+    InterfaceIPv6 / AddressIPv6 become VlanPort / InterfaceIPv6 / AddressIPv6=NR (address NR_IP, VLAN of the UP
+    VlanPort), the UP VlanPort {tn}_UP goes (IPv4 TN_E_UP on VlanPort=NR), the ::/0 route Dst=default via NR_GW, the
+    OamAccessPoint on the NR address. None when the SiteBasic has no OAM InterfaceIPv6 on {tn}_OAM."""
+    oam = f"{tn}_OAM"
+    if f"<interfaceIPv6Id>{oam}</interfaceIPv6Id>" not in text:
+        return None
+    up = re.search(rf"[ \t]*<VlanPort [^>]*>\s*<vlanPortId>{re.escape(tn)}_UP</vlanPortId>.*?</VlanPort>[ \t]*\r?\n?", text, re.S)
+    # VLAN of the NR VlanPort: the UP plane's, else NR_vlan, else the OAM VlanPort's own (5G only row: no LTE UP VLAN)
+    up_vlan = re.search(r"<vlanId>(\d+)</vlanId>", up.group(0)) if up else None
+    vlan = up_vlan.group(1) if up_vlan else nr_vlan
+    if up:
+        text = text.replace(up.group(0), "", 1)
+        text = text.replace(f"VlanPort={tn}_UP</encapsulation>", "VlanPort=NR</encapsulation>")
+    text = re.sub(r"<routerId>(OAM|LTEUP)</routerId>", "<routerId>NR</routerId>", text)
+    text = re.sub(r"Router=(OAM|LTEUP),", "Router=NR,", text)        # refs: OamAccessPoint, NTP / route references
+    for tag in ("vlanPortId", "interfaceIPv6Id", "addressIPv6Id"):
+        text = text.replace(f"<{tag}>{oam}</{tag}>", f"<{tag}>NR</{tag}>")
+    for mo in ("VlanPort", "InterfaceIPv6", "AddressIPv6"):
+        text = text.replace(f"{mo}={oam}", f"{mo}=NR")
+    # the NR VlanPort / interface: no OAM labels (kget), VLAN of the UP plane
+    text = re.sub(r"(<vlanPortId>NR</vlanPortId>.*?)\s*<userLabel>OAM</userLabel>", r"\1", text, count=1, flags=re.S)
+    text = re.sub(r"(<interfaceIPv6Id>NR</interfaceIPv6Id>.*?)\s*<userLabel>OAM</userLabel>", r"\1", text, count=1, flags=re.S)
+    if vlan:
+        text = re.sub(r"(<vlanPortId>NR</vlanPortId>.*?<vlanId>)\d+(</vlanId>)", rf"\g<1>{vlan}\2", text, count=1, flags=re.S)
+    if nr_ip:
+        text = re.sub(r"(<addressIPv6Id>NR</addressIPv6Id>\s*<address>)[^<]*(</address>)", rf"\g<1>{nr_ip}\2", text, count=1)
+    # IPv6 ::/0 route: Dst=default via NR_GW (kget); IPv4 routes Dst=UP_Default / CP_Default
+    m = re.search(r"<RouteTableIPv6Static [^>]*>.*?</RouteTableIPv6Static>", text, re.S)
+    if m:
+        route = re.sub(r"<dstId>[^<]*</dstId>", "<dstId>default</dstId>", m.group(0), count=1)
+        if nr_gw:
+            route = re.sub(r"(<NextHop>.*?<address>)[^<]*(</address>)", rf"\g<1>{nr_gw}\2", route, count=1, flags=re.S)
+        route = re.sub(r"(<adminDistance>1</adminDistance>)(\s*)(</NextHop>)", r"\1\2<bfdMonitoring>true</bfdMonitoring>\2\3", route, count=1)
+        text = text.replace(m.group(0), route, 1)
+    text = text.replace("<dstId>UP</dstId>", "<dstId>UP_Default</dstId>").replace("<dstId>CP</dstId>", "<dstId>CP_Default</dstId>")
+    return text
+
+
+def nr_router_layout(base_path_url, site_basic_df):
+    """4G+5G node of a NR_ROUTER_LAYOUT circle (AP), as on its kgets: Router=NR holds InterfaceIPv4 TN_E_UP and
+    InterfaceIPv6=NR (AddressIPv6=NR primary, X2), both on VlanPort=NR, DnsClient, TwampResponders and the ::/0 route; no
+    OAM router (OamAccessPoint = NR address). 01 SiteBasic rebuilt (nr_router_site_basic); LTE 01 / NR 01 / NR 03 on
+    Router=NR, NR 01 / NR 03 without the creates the SiteBasic has made (InterfaceIPv6=NR, AddressIPv6=NR, the ::/0
+    route; NR 03 also X2 / X2_ENDC, made in NR 01); TwampResponder=1 on the NR address, udpPort 4002 (kget). Only when
+    Site_Basic OAM_IP is empty or the NR_IP (OAM on NR)."""
+    for _, row in site_basic_df.dropna(subset=["eNodeBName"]).iterrows():
+        node = str(row["eNodeBName"]).strip()
+        nr_ip, tn = _site_value(row, "NR_IP"), _site_value(row, "tnPortId") or _site_value(row, "NR_PORT")
+        paths = create_script_paths(base_path_url, node)
+        sb, nr01 = _newest(paths["commissioning"], "01_", "SiteBasic"), _newest(paths["nr"], "01_", "Sctp_Endpoint")
+        if not (nr_ip and tn and sb and nr01):
+            continue
+        oam_ip = _site_value(row, "OAM_IP")
+        if oam_ip and not _same_ip(oam_ip, nr_ip):
+            print(f"{node}: OAM_IP {oam_ip} is not the NR_IP {nr_ip} - OAM router kept, Router=NR layout not applied")
+            continue
+        text = open(sb, encoding="utf-8", errors="replace").read()
+        new = nr_router_site_basic(text, tn, nr_ip, _site_value(row, "NR_GW"), _site_value(row, "NR_vlan"))
+        if new is None:
+            print(f"{node}: no OAM InterfaceIPv6 {tn}_OAM in the 01 SiteBasic - Router=NR layout not applied")
+            continue
+        with open(sb, "w", encoding="utf-8") as f:
+            f.write(new)
+        made = r"crn Transport=1,Router=NR,(InterfaceIPv6=NR|InterfaceIPv6=NR,AddressIPv6=NR|RouteTableIPv6Static=1(,\S*)?)\s*$"
+        twamp = "Router=NR,InterfaceIPv6=NR,AddressIPv6=NR"
+        # LTE GPL (03, later part of LTE 02) / NR 02 GPL: their TwampResponders on Router=NR too (made already by LTE 01 / NR 01: the crn only reports it)
+        for path in (_newest(paths["lte"], "01_"), nr01, _newest(paths["nr"], "03_", "Termpoint"),
+                     _newest(paths["lte"], "03_", "GPL"), _newest(paths["nr"], "02_"), _newest(paths["nr"], "06_")):
+            if not path:
+                continue
+            text = open(path, encoding="utf-8", errors="replace").read()
+            new = text.replace("Router=LTEUP,", "Router=NR,")
+            if path == nr01:
+                new = _drop_crn_blocks(new, made + r"|crn Transport=1,Router=NR,TwampResponder=1\b")
+                new = re.sub(r"[ \t]*get Router=NR,InterfaceIPv4=\S+\s+encapsulation\s*>\s*\$encapsulation[ \t]*\n", "", new)
+            elif "GPL" in os.path.basename(path):
+                pass
+            elif os.path.basename(path).startswith("06_"):
+                # AP 06 SA template: XN SctpEndpoint on the TN / CHN anchor names - here the NR address (kget)
+                new = new.replace("Router=LTE_NR,InterfaceIPv6=NR,AddressIPv6=NR_S1U_OAM", twamp)
+            elif "Termpoint" in os.path.basename(path):
+                new = drop_anchor_creates(new, "NR")
+                # the X2 next hop / UP encapsulation inputs were only for those creates
+                new = re.sub(r"[ \t]*(\$reqipX2Gw\s*=\s*readinput\(.*|get Router=NR,InterfaceIPv4=\S+\s+encapsulation\s*>\s*\$encapsulation.*)\n", "", new)
+            else:       # LTE 01: 'cr ...TwampResponder=1' + positional ipAddress / udpPort
+                new = re.sub(r"(cr Transport=1,Router=NR,TwampResponder=1[ \t]*\n)[ \t]*Transport=1,Router=NR,InterfaceIPv4=\S+[ \t]*\n[ \t]*\d+",
+                             rf"\g<1>Transport=1,{twamp}\n4002", new)
+            if new != text:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(new)
+        print(f"{node}: Router=NR layout (OAM on the NR address) in 01 SiteBasic, LTE 01, NR 01, NR 03")
 
 
 def generic_radio_template(radio_type):
