@@ -204,7 +204,7 @@ UPW_SiteBasic_ipv6_6631 = """
             <RouteTableIPv6Static xmlns="urn:com:ericsson:ecim:RtnRoutesStaticRouteIPv6">
               <routeTableIPv6StaticId>1</routeTableIPv6StaticId>
               <Dst>
-                <dstId>OAM</dstId>
+                <dstId>OSS</dstId>
                 <dst>::/0</dst>
                 <NextHop>
                   <nextHopId>1</nextHopId>
@@ -1303,7 +1303,7 @@ UPW_SiteBasic_ipv6_6651 = """
             <RouteTableIPv6Static xmlns="urn:com:ericsson:ecim:RtnRoutesStaticRouteIPv6">
               <routeTableIPv6StaticId>1</routeTableIPv6StaticId>
               <Dst>
-                <dstId>OAM</dstId>
+                <dstId>OSS</dstId>
                 <dst>::/0</dst>
                 <NextHop>
                   <nextHopId>1</nextHopId>
@@ -1596,7 +1596,7 @@ UPW_SiteBasic_ipv6_6630 = """
             <RouteTableIPv6Static xmlns="urn:com:ericsson:ecim:RtnRoutesStaticRouteIPv6">
               <routeTableIPv6StaticId>1</routeTableIPv6StaticId>
               <Dst>
-                <dstId>OAM</dstId>
+                <dstId>OSS</dstId>
                 <dst>::/0</dst>
                 <NextHop>
                   <nextHopId>1</nextHopId>
@@ -1888,7 +1888,7 @@ UPW_SiteBasic_ipv6_6339 = """
             <RouteTableIPv6Static xmlns="urn:com:ericsson:ecim:RtnRoutesStaticRouteIPv6">
               <routeTableIPv6StaticId>1</routeTableIPv6StaticId>
               <Dst>
-                <dstId>OAM</dstId>
+                <dstId>OSS</dstId>
                 <dst>::/0</dst>
                 <NextHop>
                   <nextHopId>1</nextHopId>
